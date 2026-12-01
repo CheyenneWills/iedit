@@ -1,0 +1,8 @@
+// the fake language server for the screen tests (tests/fakelsp.py; the
+// command is found through PATH, which tools/runtests.sh sets)
+{
+  "command": ["fakelsp.py"],
+  "extensions": ["fake"],
+  "languageId": "fake",
+  "settings": {"fake.greeting": "hello"}
+}

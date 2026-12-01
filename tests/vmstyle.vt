@@ -1,0 +1,24 @@
+# vt: -r 14 -c 60 -a
+# files: vmstyle.ieditrc
+# iedit: -p vmstyle.ieditrc
+# A profile written like a PROFILE XEDIT: colors, a reserved line,
+# CURLINE ON 5, LINEND ` for several commands, a synonym, TRUNC 20
+# (the keys as they were when this test was written: Tab and Shift-Tab
+# jump between the areas, Enter is Enter everywhere)
+text set key tab areanext
+keys enter
+text set key btab areaprev
+keys enter
+text set key enter
+keys enter
+screen
+text :2`c/line/LINE/
+keys enter
+screen
+# typing stops at TRUNC 20
+keys tab end
+text 12345678901234567890
+cursor
+keys f12
+text qquit
+keys enter

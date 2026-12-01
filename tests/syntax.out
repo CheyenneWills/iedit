@@ -1,0 +1,132 @@
++------------------------------------------------------------+
+| sample.c  Size=7 Line=3 Col=1 Alt=0                        |
+|SYNTAX AUTO C                                               |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== #include <stdio.h>                                    |
+|===== /* a comment */                                       |
+|===== int main(void)                                        |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== {                                                     |
+|=====         char *s = "hello";      // greet              |
+|=====         return printf("%s %d\n", s, 42) < 0;          |
+|===== }                                                     |
+|===== * * * End of File * * *                               |
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+dddddeggggggggggggggggggdddddddddddddddddddddddddddddddddddd
+dddddehhhhhhhhhhhhhhhddddddddddddddddddddddddddddddddddddddd
+bbbbbeiiibjjjjbiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddeddddddddiiiiddddddkkkkkkkdddddddhhhhhhhhdddddddddddddd
+dddddeddddddddaaaaaaddddddddkkkkkkkkkdddddllddddlddddddddddd
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+aaaaacdddddddddddddddddddddddddddddddddddddddddddddddddddddd
+aaaaaaaaaaaaaaaaaaccccccccccccccccccccccccaaaaaaaaaaaaaaaaac
+  a = B,b0,f7
+  b = B,b0,f1
+  c = b0
+  d = b0,f2
+  e = b235,f4
+  f = b0,f4
+  g = B,b0,f5
+  h = b0,f6
+  i = B,b0,f2
+  j = B,b0,f4
+  k = b0,f3
+  l = b0,f5
++------------------------------------------------------------+
+| sample.c  Size=7 Line=3 Col=1 Alt=1                        |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== #include <stdio.h>                                    |
+|===== /* a comment */                                       |
+|===== /*t main(void)                                        |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== {                                                     |
+|=====         char *s = "hello";      // greet              |
+|=====         return printf("%s %d\n", s, 42) < 0;          |
+|===== }                                                     |
+|===== * * * End of File * * *                               |
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+cccccdffffffffffffffffffcccccccccccccccccccccccccccccccccccc
+cccccdgggggggggggggggccccccccccccccccccccccccccccccccccccccc
+hhhhhdgggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+bbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+cccccdgccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccdggggggggggggggggggggggggggggggggggggggggcccccccccccccc
+cccccdggggggggggggggggggggggggggggggggggggggggggggcccccccccc
+cccccdgccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+aaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b0,f2
+  d = b235,f4
+  e = b0,f4
+  f = B,b0,f5
+  g = b4,f3
+  h = B,b0,f1
++------------------------------------------------------------+
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  a = plain
+cursor 15,12
+---- sample.c after the run:
+#include <stdio.h>
+/* a comment */
+int main(void)
+{
+	char *s = "hello";	// greet
+	return printf("%s %d\n", s, 42) < 0;
+}

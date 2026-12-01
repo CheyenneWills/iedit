@@ -1,0 +1,28 @@
+# vt: -r 16 -c 60
+# Prefix commands typed in the prefix area: a pending DD shown until its
+# pair arrives, C with F, A putting the cursor on the new line
+text :1
+keys enter
+# DD on line 1 (current line, row 8): pending
+keys tab tab text:dd enter
+screen
+# the other DD on line 2 (row 10, below the scale)
+keys tab tab down text:dd enter
+screen
+# C on line 1 (now "indented..."), F on line 2: the cursor goes to the
+# copy; PF12 (CURSOR HOME) takes it back to the command line
+keys tab tab text:c down text:f enter
+screen
+keys f12
+# in Ins mode the prefix area still takes what is typed (it overtypes)
+keys tab tab ins text:d enter
+keys ins
+screen
+# A on the current line: the cursor goes to the new line
+keys tab tab text:a enter
+cursor
+screen
+# PF12 (CURSOR HOME) back to the command line
+keys f12
+text qquit
+keys enter

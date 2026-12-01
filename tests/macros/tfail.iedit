@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+# fails: stderr is shown, with the return code
+import sys, iedit
+iedit.cmd(":2")
+sys.stderr.write("tfail: first problem\ntfail: second problem\n")
+sys.exit(4)

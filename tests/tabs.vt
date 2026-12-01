@@ -1,0 +1,31 @@
+# vt: -r 14 -c 60
+# files: tabs.txt
+# edit: tabs.txt
+# Tabs are kept: shown expanded to tab stops of 8, saved as tabs.  Typing
+# over a tab replaces it, a tab typed with Ctrl-Tab expands at once, and
+# text typed in front of a tab moves it to the next stop.
+# (the keys as they were when this test was written: Tab and Shift-Tab
+# jump between the areas, Enter is Enter everywhere)
+text set key tab areanext
+keys enter
+text set key btab areaprev
+keys enter
+text set key enter
+keys enter
+text :2
+keys enter
+screen
+# Ctrl-Tab inserts a tab before "cc" on line 2
+keys tab right right right right right right right right ins c-tab ins
+cursor
+screen
+# type in front of the tab at the start of line 3: it stays at column 9
+keys enter
+text :3
+keys enter
+keys tab ins
+text xyz
+keys ins enter
+screen
+text file
+keys enter

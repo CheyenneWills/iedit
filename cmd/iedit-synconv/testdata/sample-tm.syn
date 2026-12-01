@@ -1,0 +1,43 @@
+# TMSample: converted from sample.tmLanguage.json by iedit-synconv
+# 22 rules converted; 0 not (left as comments, # not converted),
+# 2 only approximately (# approximately).
+syntax TMSAMPLE
+extensions tms
+keywords KEYWORD else if return
+
+state INIT
+   "//" rem rpos(0)                       => COMMENT
+   "\""                                   => STRING -> push STRING_4
+   "<<" span(letters digits "_") $ g1     => none -> push HEREDOC_1
+   # approximately: while: as the start of a line that it does not match
+   pos(1) "> "                            => COMMENT -> push QUOTE_3
+   "("                                    => none -> push PARENS_2
+   span(digits) ~(any(letters digits "_")) => NUMBER
+   ("fn" : TYPE) span(blank) (span(letters digits "_") : FUNCTION) => none
+   any(letters "_") [span(letters digits "_")] => keywords
+
+state HEREDOC_1
+   pos(1) *g1 rpos(0)                     => none -> pop
+   len(1)                                 => STRING
+
+state PARENS_2
+   "//" rem rpos(0)                       => COMMENT
+   "\""                                   => STRING -> push STRING_4
+   "<<" span(letters digits "_") $ g1     => none -> push HEREDOC_1
+   # approximately: while: as the start of a line that it does not match
+   pos(1) "> "                            => COMMENT -> push QUOTE_3
+   "("                                    => none -> push PARENS_2
+   span(digits) ~(any(letters digits "_")) => NUMBER
+   ("fn" : TYPE) span(blank) (span(letters digits "_") : FUNCTION) => none
+   ")"                                    => none -> pop
+   any(letters "_") [span(letters digits "_")] => keywords
+
+state QUOTE_3
+   pos(1) ~("> ")                         => COMMENT -> pop
+   pos(1) "> "                            => COMMENT
+   len(1)                                 => COMMENT
+
+state STRING_4
+   "\""                                   => STRING -> pop
+   "\\" len(1)                            => STRING
+   len(1)                                 => STRING

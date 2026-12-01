@@ -1,0 +1,22 @@
+# vt: -r 12 -c 60
+# covers: cmd/iedit/keyline.go cmd/iedit/core.go
+# A key's commands leave the current line where it is: PF11 (SPLTJOIN)
+# splits the line the cursor is on, below the current line, and joins it
+# again; a key given DUPLICAT (SET KEY) too.  PF8 (FORWARD), for moving,
+# moves it.
+text set key a-d command dup
+keys enter
+text :2
+keys enter
+mouse press 9 12
+mouse release 9 12
+keys f11
+screen
+keys f11
+screen
+mouse press 9 12
+mouse release 9 12
+keys a-d
+screen
+keys f8
+screen

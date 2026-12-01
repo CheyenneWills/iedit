@@ -1,0 +1,90 @@
+# m4 (and autoconf's configure.ac and aclocal.m4)
+#
+# m4 reads quoted text again after it substitutes it, so the quotes
+# themselves are colored, and what is inside them is colored as m4
+# too.  Quotes nest: Q1 .. Q6 are the depths, so a # inside quotes
+# (where it does not start a comment) is told from one outside.
+syntax M4
+extensions m4 ac
+names configure.ac configure.in
+keywords BUILTIN define undefine defn pushdef popdef indir builtin ifdef
+keywords BUILTIN ifelse shift dumpdef traceon traceoff debugmode
+keywords BUILTIN debugfile changequote changecom changeword m4wrap
+keywords BUILTIN include sinclude divert undivert divnum len index regexp
+keywords BUILTIN substr translit patsubst format incr decr eval syscmd
+keywords BUILTIN esyscmd sysval mkstemp maketemp errprint m4exit
+keywords BUILTIN __file__ __line__ __program__ dnl
+
+set idc = letters digits "_"
+
+ident     ::= any(letters "_") [span(idc)]
+ws        ::= span(blank)
+# autoconf's, automake's, libtool's and GNU m4's own macros
+prefixed  ::= ("AC_" | "AM_" | "AS_" | "AH_" | "AT_" | "AU_" | "LT_" | "m4_") [span(idc)]
+# the name a macro is defined with: define(`NAME', ...)
+defword   ::= "define" | "pushdef" | "AC_DEFUN" | "AU_DEFUN" | "m4_define"
+macrodef  ::= (defword : BUILTIN) "(" [ws] ["`" | "["] (ident : FUNCTION)
+
+state INIT
+   "dnl" ~(any(idc)) rem          => COMMENT
+   "#" rem                        => COMMENT
+   "`"                            => STRING -> Q1
+   "$" any(digits "#@*")          => LABEL       # arguments
+   any(digits) [span(digits)]     => NUMBER
+   macrodef                       => none
+   prefixed                       => BUILTIN
+   ident                          => keywords
+
+state Q1
+   "`"                            => STRING -> Q2
+   "'"                            => STRING -> INIT
+   "$" any(digits "#@*")          => LABEL       # arguments
+   any(digits) [span(digits)]     => NUMBER
+   macrodef                       => none
+   prefixed                       => BUILTIN
+   ident                          => keywords
+
+state Q2
+   "`"                            => STRING -> Q3
+   "'"                            => STRING -> Q1
+   "$" any(digits "#@*")          => LABEL       # arguments
+   any(digits) [span(digits)]     => NUMBER
+   macrodef                       => none
+   prefixed                       => BUILTIN
+   ident                          => keywords
+
+state Q3
+   "`"                            => STRING -> Q4
+   "'"                            => STRING -> Q2
+   "$" any(digits "#@*")          => LABEL       # arguments
+   any(digits) [span(digits)]     => NUMBER
+   macrodef                       => none
+   prefixed                       => BUILTIN
+   ident                          => keywords
+
+state Q4
+   "`"                            => STRING -> Q5
+   "'"                            => STRING -> Q3
+   "$" any(digits "#@*")          => LABEL       # arguments
+   any(digits) [span(digits)]     => NUMBER
+   macrodef                       => none
+   prefixed                       => BUILTIN
+   ident                          => keywords
+
+state Q5
+   "`"                            => STRING -> Q6
+   "'"                            => STRING -> Q4
+   "$" any(digits "#@*")          => LABEL       # arguments
+   any(digits) [span(digits)]     => NUMBER
+   macrodef                       => none
+   prefixed                       => BUILTIN
+   ident                          => keywords
+
+state Q6
+   "`"                            => STRING -> Q6
+   "'"                            => STRING -> Q5
+   "$" any(digits "#@*")          => LABEL       # arguments
+   any(digits) [span(digits)]     => NUMBER
+   macrodef                       => none
+   prefixed                       => BUILTIN
+   ident                          => keywords

@@ -1,0 +1,13 @@
+# INI files (and others like them: .desktop, systemd units, .gitconfig)
+syntax INI
+extensions ini cfg conf desktop service socket timer mount target path
+names .gitconfig .editorconfig .npmrc
+
+ws        ::= span(blank)
+key       ::= pos(1) [ws] (break("=:;#[ \t") : TYPE) &([ws] any("=:"))
+
+state INIT
+   pos(1) [ws] any(";#") rem      => COMMENT
+   pos(1) [ws] "[" break("]") "]" => LABEL       # sections
+   key                            => none
+   quoted('"')                    => STRING

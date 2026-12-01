@@ -1,0 +1,26 @@
+# vt: -r 12 -c 60
+# setup: printf 'one\ntwo\n' > g.txt
+# iedit: -noprof -readonly
+# covers: cmd/iedit/readonly.go cmd/iedit/edit.go cmd/iedit/iedit.go
+# Iedit -readonly: the ID line says R/O; the cursor goes into
+# the text, but what is typed there is refused at the next attention
+# (the line as it was, Alt=0), and so is a prefix D; IEDIT g.txt
+# (READONLY opens another file read-only.
+# (Tab and Shift-Tab in the text moving field by field, as when this
+# test was written)
+text set key filearea tab
+keys enter
+text set key filearea btab
+keys enter
+keys up up
+text XYZ
+keys f12
+screen
+keys up up btab
+text d
+keys enter
+screen
+keys f12
+text iedit g.txt (readonly
+keys enter
+screen

@@ -1,0 +1,92 @@
+%YAML 1.2
+---
+# A grammar for the converter's tests: what it converts, in small.
+name: Sample
+file_extensions: [smp]
+first_line_match: ^#!.*\bsample\b
+scope: source.sample
+variables:
+  ident: '[A-Za-z_]\w*'
+contexts:
+  prototype:
+    - include: comments
+  main:
+    - match: \b(if|else|while|return)\b
+      scope: keyword.control.sample
+    - match: '\b(def)\s+({{ident}})'
+      captures:
+        1: storage.type.sample
+        2: entity.name.function.sample
+    - match: '"'
+      scope: punctuation.definition.string.begin.sample
+      push: string
+    - match: '<<(\w+)'
+      scope: keyword.operator.heredoc.sample
+      push: heredoc
+    - match: (?=\()
+      push: parens
+    - match: \d+(\.\d+)?
+      scope: constant.numeric.sample
+    - match: (?<=\.){{ident}}
+      scope: variable.function.sample
+    # an embedded block, <? ... ?>: with_prototype ends it in any context
+    # pushed from it (a string here)
+    - match: '<\?'
+      scope: meta.preprocessor.sample
+      push: embedded
+      with_prototype:
+        - match: (?=\?>)
+          pop: true
+    - match: '\?>'
+      scope: meta.preprocessor.sample
+    # [a, b] -> x is a lambda's parameters, [a, b] a list: a branch,
+    # decided at the "]"
+    - match: (?=\[)
+      branch_point: list
+      branch: [list-lambda, list-plain]
+  comments:
+    - match: '#'
+      scope: punctuation.definition.comment.sample
+      push:
+        - meta_scope: comment.line.sample
+        - match: $\n?
+          pop: true
+  string:
+    - meta_include_prototype: false
+    - meta_scope: string.quoted.double.sample
+    - match: \\.
+      scope: constant.character.escape.sample
+    - match: '"'
+      pop: true
+  heredoc:
+    - meta_include_prototype: false
+    - meta_scope: string.unquoted.heredoc.sample
+    - match: ^\1$
+      pop: true
+  parens:
+    - match: \(
+      scope: punctuation.section.parens.begin.sample
+    - match: \)
+      pop: true
+    - include: main
+  embedded:
+    - match: '"'
+      push: string
+    - match: '{{ident}}'
+      scope: storage.type.sample
+  list-lambda:
+    - match: \[
+    - match: '{{ident}}'
+      scope: variable.parameter.sample
+    - match: \]\s*->
+      pop: true
+    - match: \]
+      fail: list
+    - match: ',\s*'
+  list-plain:
+    - match: \[
+    - match: '{{ident}}'
+      scope: constant.numeric.sample
+    - match: \]
+      pop: true
+    - match: ',\s*'

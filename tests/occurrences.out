@@ -1,0 +1,150 @@
++------------------------------------------------------------+
+| occ.fake  Size=5 Line=0 Col=1 Alt=0                        |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== count = 0                                             |
+|===== ~ left out by #if                                     |
+|===== ~ and this                                            |
+|===== total = count + count                                 |
+|====>                                                       |
+|4,9                                       I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+eeeeedfffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeedgggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeedggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeedeeeeeeeehhhhheeehhhhheeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+aaaaabeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = B,b0,f1
+  d = b235,f4
+  e = b0,f2
+  f = U,b238,f2
+  g = b0,f244
+  h = b238,f2
++------------------------------------------------------------+
+| occ.fake  Size=5 Line=1 Col=1 Alt=1                        |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== count = 1                                             |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== ~ left out by #if                                     |
+|===== ~ and this                                            |
+|===== total = count + count                                 |
+|===== count = total                                         |
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+fffffdffffffffffffffffffffffffffffffffffffffffffffffffffffff
+bbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+cccccdgggggggggggggggggccccccccccccccccccccccccccccccccccccc
+cccccdggggggggggcccccccccccccccccccccccccccccccccccccccccccc
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b0,f2
+  d = b235,f4
+  e = b0,f4
+  f = B,b0,f1
+  g = b0,f244
++------------------------------------------------------------+
+| occ.fake  Size=5 Line=1 Col=1 Alt=1                        |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== count = 1                                             |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== ~ left out by #if                                     |
+|===== ~ and this                                            |
+|===== total = count + count                                 |
+|===== count = total                                         |
+|====>                                                       |
+|4,9                                       I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+fffffdffffffffffffffffffffffffffffffffffffffffffffffffffffff
+bbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+cccccdgggggggggggggggggccccccccccccccccccccccccccccccccccccc
+cccccdggggggggggcccccccccccccccccccccccccccccccccccccccccccc
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b0,f2
+  d = b235,f4
+  e = b0,f4
+  f = B,b0,f1
+  g = b0,f244
++------------------------------------------------------------+
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  a = plain
+cursor 13,12
+---- occ.fake after the run:
+count = 0
+~ left out by #if
+~ and this
+total = count + count
+count = total

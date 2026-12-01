@@ -1,0 +1,156 @@
+NEW TO IEDIT -- A FIRST TOUR
+
+  IEDIT is a full-screen editor in the style of IBM's XEDIT.  It works
+  differently from editors such as vi, nano or VS Code: you change the
+  text by typing over it on the screen, and you give commands -- to
+  find, change, copy, save -- on a command line.  What you type on the
+  screen is applied when you press Enter or a function key (F1 to F12).
+
+  This tour takes ten minutes.  HELP GUIDE then explains how to do
+  things, task by task; HELP alone is the reference for every command.
+  Esc or Enter closes this box; Up, Down, PgUp and PgDn scroll it.
+
+THE SCREEN
+
+     notes.txt  Size=3 Line=1 Col=1 Alt=0          the ID line
+                                                   messages
+     ===== * * * Top of File * * *
+     ===== first line                              the current line
+           |...+....1....+....2....+....3          the scale
+     ===== second line
+     ===== third line
+     ===== * * * End of File * * *
+     ====>                                         the command line
+                              I E D I T  1 File    the status area
+
+  The ID line names the file, its size in lines, the current line and
+  column, and Alt=, the changes not yet saved.  The ===== markers down
+  the left form the prefix area, one per line.  Top of File and End of
+  File mark the ends: they are not part of the file.
+
+  The current line is the one just above the scale.  Most commands
+  start from it: a search looks down from there (or up with -/text/),
+  and DELETE deletes it and the lines below it (or above: see TARGETS).
+  Moving the current line moves the text up and down the screen; the
+  scale stays put.
+
+THREE PLACES TO TYPE
+
+  The text.  Put the cursor on a line (with the arrow keys or by
+  clicking) and type over it.  The Insert key toggles insert mode
+  (marked by ^ on the status row).  Del and Backspace delete.  Nothing
+  changes in the file until you press Enter or a function key; then
+  everything you typed, on every line, is applied at once.
+
+  The command line, after ====>.  Type a command and press Enter.
+  F12 takes the cursor between the command line and the text; Esc
+  clears the command line.  Commands may be abbreviated: the capitals
+  in HELP's names are the shortest form (Locate is L, CHange is CH).
+
+  The prefix area.  Type a prefix command over a line's =====, then
+  press Enter:
+        d    delete the line           dd ... dd   a block of lines
+        i    insert a line after it    i5          five lines
+        a    the same (add)
+        "    duplicate it              "" ... ""   a block
+        c    copy it, then f (after) or p (before) on another line
+        m    move it, the same way     cc/mm ... cc/mm, f or p: blocks
+        /    make it the current line
+  HELP PREFIX COMMANDS lists them all.
+
+THE KEYS TO KNOW
+
+        Enter    apply what was typed; run the command line
+        F1       help                   F3    quit the file
+        F7 F8    a screen up / down     F12   to the command line and
+                                              back
+        F2       add a line after the current one
+        Esc      clear the command line; in the text, RESET ALL
+        Ctrl-Z   take back typing, then UNDO
+  These are the default bindings.  Any function key can be rebound in
+  your profile (see NEXT STEPS and HELP KEYS): SET F3 changes F3, and
+  F13 to F24 are Shift-F1 to Shift-F12.  (XEDIT calls them PF keys, and
+  SET PF3 works too.)
+
+MOVING AROUND
+
+        TOP  BOTTOM        the top or end of the file
+        :25                line 25
+        5  -5              five lines down / up
+        /text              the next line with text in it
+        -/text             the line before with it
+        FORWARD  BACKWARD  a screen down / up (F8, F7)
+
+TARGETS
+
+  :25, 5, -5, /text and -/text above are targets: a target identifies a
+  line relative to the current line (or by line number or name).  Typed
+  alone on the command line, it makes that line current.  Given to a
+  command, it says how far the command goes: from the current line up to
+  the target line, but not that line itself -- down the file, or upward
+  for a backward target.
+
+        5  -5              five lines: down, or up
+        :25                line 25
+        /end/  -/end/      the next line with end in it, or the one
+                           before
+        *  -*              the end of the file, or the top
+        .here              the line named by POINT .here
+
+        DELETE             the current line (no target: one line)
+        DELETE 3           the current line and the two after it
+        DELETE -3          the current line and the two before it
+        DELETE /end/       down to the line before the one with end
+        C/a/b/ :25         change the first a to b on each line, down
+                           to line 24
+        COPY 3 :10         copy three lines to after line 10: the
+                           second target says where they go
+  HELP TARGETS says all a target can be (/a/ & /b/, /a/ | /b/ ...).
+
+CHANGING TEXT
+
+        C/old/new/         change the first old on the current line
+        C/old/new/ * *     every old, on every line to the end
+        INPUT              type new lines after the current one
+                           (Enter with nothing typed ends it)
+        DELETE 3           delete three lines from the current one
+        UNDO  REDO         take back the last change, or do it again
+  A failed search or change says so on the message line and leaves the
+  file as it was.
+
+FILES
+
+        SAVE               write the file
+        FILE               write it and close it
+        QUIT               close it -- refused if it has unsaved changes
+                           (QQUIT discards them)
+        IEDIT other.txt    edit another file too (the ring of files;
+                           IEDIT alone goes to the next one)
+  The editor ends when the last file is closed.  If the terminal or
+  the editor dies, your changes are not lost: the journal keeps them
+  (HELP GUIDE SAVING).
+
+GETTING HELP
+
+        HELP name          one command, SET option or key: HELP CHANGE,
+                           HELP SET ZONE, HELP PREFIX D
+        HELP GUIDE         how to do things, task by task
+        HELP TOPICS        the longer help: configuration, macros ...
+  Inside a help box, / searches it (n, N: the next, the previous; / and
+  Enter alone search again), and :name jumps to other help.
+
+NEXT STEPS
+
+  Settings are SET commands (SET NUMBER ON: line numbers in the prefix
+  area).  Put the ones you always want in your profile,
+  ~/.config/iedit/profile.iedit, one per line; HELP CONFIGURATION says
+  how, and profile.sample (in docs/, or share/doc/iedit/examples
+  where installed) lists them all with their defaults.  A few that make
+  IEDIT feel like other editors:
+
+        SET LINEJOIN ON    Enter (inserting) splits a line, Del at its
+                           end and Backspace at its start join lines
+        SET CASE MIXED IGNORE   searches ignore case
+        SET INDENT 4       Tab and Shift-Tab go by indentation levels
+
+  Then HELP GUIDE, from the start.

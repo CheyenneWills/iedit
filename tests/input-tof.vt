@@ -1,0 +1,14 @@
+# vt: -r 12 -c 40
+# INPUT at Top of File (autoindent on, as by default) is input mode, not
+# a crash; and a terminal made very small, then large again, is drawn.
+text input
+keys enter
+screen
+text new first line
+keys enter
+keys enter
+screen
+resize 3 6
+screen
+resize 12 40
+screen

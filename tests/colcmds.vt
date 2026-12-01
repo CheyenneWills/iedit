@@ -1,0 +1,30 @@
+# vt: -r 16 -c 60
+# files: numbers.txt
+# edit: sample.txt numbers.txt
+# Column commands on the current line (the column pointer shows as | on
+# the scale and Col= on the ID line); PUT in one file and GET in another
+text :2
+keys enter
+text clocate /two/
+keys enter
+screen
+text cinsert NUMBER-
+keys enter
+text clast
+keys enter
+text cappend !
+keys enter
+screen
+text put 2
+keys enter
+text x numbers.txt
+keys enter
+text :1
+keys enter
+text get
+keys enter
+screen
+text qquit
+keys enter
+text qquit
+keys enter

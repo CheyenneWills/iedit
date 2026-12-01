@@ -1,0 +1,36 @@
+# vt: -r 12 -c 64
+# covers: cmd/iedit/output.go cmd/iedit/cmds.go macros/run.iedit
+# RUN (macros/run.iedit) runs a shell command with SHELL -TERMINAL: what
+# it writes, standard error too, comes in a read-only file kept in
+# memory called !command, the return code on the row at its bottom; run
+# again, the same file is used.  QUERY RING lists it, FILE without a
+# fileid is refused.  SHELL command (without -TERMINAL) runs it with
+# the terminal and comes back after Enter, its return code a message.
+# In the output, Alt-X edits the place a line names (sample.txt:2:3, as
+# a compiler says it).
+text run printf 'one\ttab\nsample.txt:2:3: error here\n'; echo err >&2; exit 2
+keys enter
+wait 0.5
+screen
+text q ring
+keys enter
+screen
+keys esc
+text file
+keys enter
+screen
+keys esc
+text shell exit 3
+keys enter
+keys enter
+screen
+text run printf 'one\ttab\nsample.txt:2:3: error here\n'; echo err >&2; exit 2
+keys enter
+wait 0.5
+keys up up up
+keys a-x
+screen
+cursor
+keys f12
+text qquit
+keys enter

@@ -1,0 +1,30 @@
+# make (GNU make's makefiles)
+syntax MAKE
+extensions mk mak make
+names Makefile makefile GNUmakefile
+keywords KEYWORD include -include sinclude ifeq ifneq ifdef ifndef else
+keywords KEYWORD endif define endef export unexport override vpath
+keywords BUILTIN subst patsubst strip findstring filter filter-out sort
+keywords BUILTIN word words wordlist firstword lastword dir notdir suffix
+keywords BUILTIN basename addsuffix addprefix join wildcard realpath
+keywords BUILTIN abspath if or and foreach call value eval origin flavor
+keywords BUILTIN shell error warning info file
+
+set idc = letters digits "_.-"
+
+word      ::= any(letters "_.-") [span(idc)]
+ws        ::= span(blank)
+# a variable or function: $(NAME) ${NAME} $X $(function args)
+var       ::= "$" ("(" break(")") ")" | "{" break("}") "}" | len(1))
+# NAME = value, :=, ::=, ?=, +=, !=
+assign    ::= pos(1) [ws] [(("export" | "override") : KEYWORD) ws] (word : TYPE) [ws] ("=" | ":=" | "::=" | "?=" | "+=" | "!=")
+# a rule's targets, at the start of a line, up to the colon
+target    ::= pos(1) (break(":=\t#$") : FUNCTION) ":" ~("=")
+
+state INIT
+   "#" rem                        => COMMENT
+   assign                         => none
+   target                         => none
+   var                            => BUILTIN
+   pos(1) word                    => keywords
+   any(digits) [span(digits)]     => NUMBER

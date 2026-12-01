@@ -1,0 +1,27 @@
+# vt: -r 10 -c 60
+# covers: cmd/iedit/core.go cmd/iedit/cmds.go cmd/iedit/colcmds.go
+# setup: seq 1 20 > n.txt
+# edit: n.txt
+# Commands that take no operands refuse them, as XEDIT's do: TOP
+# #DOWN 3 with LINEND OFF is an error, not TOP (the line stays 5);
+# so are BOTTOM, CFIRST and the like with operands.  QUIT takes a
+# return code only.
+text set linend off
+keys enter
+text :5
+keys enter
+text top#down 3
+keys enter
+screen
+keys home c-e
+text bottom x
+keys enter
+screen
+keys home c-e
+text quit now
+keys enter
+screen
+keys home c-e
+text top
+keys enter
+screen

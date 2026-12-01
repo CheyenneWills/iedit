@@ -1,0 +1,262 @@
++----------------------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                                      |
+| ┌ Messages ──────────────────────────────────────────────────────────────┐ |
+| │ IEDIT HELP                                                             │ |
+| │                                                                        │ |
+| │   IEDIT is a full-screen text editor in the style of IBM's z/VM CMS    │ |
+| │   XEDIT.                                                               │ |
+|=│                                                                        │ |
+| │   In this box: Up, Down, PgUp, PgDn scroll; / searches (n, N, or / and │7|
+|=│   Enter alone: the next, the previous, the next again); :name shows    │ |
+|=│   other help (:set key, :new); Esc or Enter closes.                    │ |
+|=│                                                                        │ |
+|=│   Where to start:                                                      │a|
+|=└ /spell_ ───────────────────────────────────────────────────────────────┘ |
+|                                                          I E D I T  1 File |
++----------------------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccddddddddddccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+ecccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+bcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+fccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+fccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+fccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+fccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+accccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b4,f7
+  d = B,b4,f3
+  e = B,b0,f1
+  f = b0,f2
++----------------------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                                      |
+| ┌ Messages ──────────────────────────────────────────────────────────────┐ |
+| │   SPELL [Next|Prev|ADD [word]|IGnore [word]|ON|ALL|OFF ...]            │ |
+| │       With SET SPELL ON: open a pick list of suggestions for the word  │ |
+| │       at the cursor (or the next misspelled word from the column       │ |
+| │       pointer); Enter replaces it (or adds it to your dictionary, or   │ |
+|=│       ignores it for this session).  NEXT, PREV: jump to the next or   │ |
+| │       previous misspelled word (moving the current line and column     │7|
+|=│       pointer).  ADD: add the word (at the cursor, or the one given) t │ |
+|=│       your personal dictionary; IGNORE: treat it as correct for this   │ |
+|=│       session.                                                         │ |
+|=│   SPlit [ALigned] [Column|CURSOR|colno|[B|A]/string/ ...]              │a|
+|=└ /spell: line 312 of 1166 -- n, N: next, previous ──────────────────────┘ |
+|                                                          I E D I T  1 File |
++----------------------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddccb
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+ecccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+bcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+fccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+fccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+fccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+fccccgggggggggggggggggggggggggggggggggggggggggggggggggggggggcccccccccccccccf
+accccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b4,f7
+  d = B,b0,f3
+  e = B,b0,f1
+  f = b0,f2
+  g = B,b4,f6
++----------------------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                                      |
+| ┌ Messages ──────────────────────────────────────────────────────────────┐ |
+| │   SPELL [Next|Prev|ADD [word]|IGnore [word]|ON|ALL|OFF ...]            │ |
+| │       With SET SPELL ON: open a pick list of suggestions for the word  │ |
+| │       at the cursor (or the next misspelled word from the column       │ |
+| │       pointer); Enter replaces it (or adds it to your dictionary, or   │ |
+|=│       ignores it for this session).  NEXT, PREV: jump to the next or   │ |
+| │       previous misspelled word (moving the current line and column     │7|
+|=│       pointer).  ADD: add the word (at the cursor, or the one given) t │ |
+|=│       your personal dictionary; IGNORE: treat it as correct for this   │ |
+|=│       session.                                                         │ |
+|=│   SPlit [ALigned] [Column|CURSOR|colno|[B|A]/string/ ...]              │a|
+|=└ /spell: line 313 of 1166 -- n, N: next, previous ──────────────────────┘ |
+|                                                          I E D I T  1 File |
++----------------------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccccdddddddddddddddddddddddddddddddddddddddddddddddddddddddddcccccccccccccb
+bcceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeccb
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+fcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+bcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+gccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccg
+gccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccg
+gccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccg
+gccccdddddddddddddddddddddddddddddddddddddddddddddddddddddddcccccccccccccccg
+accccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccg
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b4,f7
+  d = B,b4,f6
+  e = B,b0,f3
+  f = B,b0,f1
+  g = b0,f2
++----------------------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                                      |
+| ┌ Messages ──────────────────────────────────────────────────────────────┐ |
+| │   SPELL [Next|Prev|ADD [word]|IGnore [word]|ON|ALL|OFF ...]            │ |
+| │       With SET SPELL ON: open a pick list of suggestions for the word  │ |
+| │       at the cursor (or the next misspelled word from the column       │ |
+| │       pointer); Enter replaces it (or adds it to your dictionary, or   │ |
+|=│       ignores it for this session).  NEXT, PREV: jump to the next or   │ |
+| │       previous misspelled word (moving the current line and column     │7|
+|=│       pointer).  ADD: add the word (at the cursor, or the one given) t │ |
+|=│       your personal dictionary; IGNORE: treat it as correct for this   │ |
+|=│       session.                                                         │ |
+|=│   SPlit [ALigned] [Column|CURSOR|colno|[B|A]/string/ ...]              │a|
+|=└ /spell: line 312 of 1166 -- n, N: next, previous ──────────────────────┘ |
+|                                                          I E D I T  1 File |
++----------------------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddccb
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+ecccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+bcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+fccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+fccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+fccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+fccccgggggggggggggggggggggggggggggggggggggggggggggggggggggggcccccccccccccccf
+accccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b4,f7
+  d = B,b0,f3
+  e = B,b0,f1
+  f = b0,f2
+  g = B,b4,f6
++----------------------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                                      |
+| ┌ Messages ──────────────────────────────────────────────────────────────┐ |
+| │   SPELL [Next|Prev|ADD [word]|IGnore [word]|ON|ALL|OFF ...]            │ |
+| │       With SET SPELL ON: open a pick list of suggestions for the word  │ |
+| │       at the cursor (or the next misspelled word from the column       │ |
+| │       pointer); Enter replaces it (or adds it to your dictionary, or   │ |
+|=│       ignores it for this session).  NEXT, PREV: jump to the next or   │ |
+| │       previous misspelled word (moving the current line and column     │7|
+|=│       pointer).  ADD: add the word (at the cursor, or the one given) t │ |
+|=│       your personal dictionary; IGNORE: treat it as correct for this   │ |
+|=│       session.                                                         │ |
+|=│   SPlit [ALigned] [Column|CURSOR|colno|[B|A]/string/ ...]              │a|
+|=└ /spell: line 313 of 1166 -- n, N: next, previous ──────────────────────┘ |
+|                                                          I E D I T  1 File |
++----------------------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccccdddddddddddddddddddddddddddddddddddddddddddddddddddddddddcccccccccccccb
+bcceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeccb
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+fcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+bcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+gccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccg
+gccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccg
+gccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccg
+gccccdddddddddddddddddddddddddddddddddddddddddddddddddddddddcccccccccccccccg
+accccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccg
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b4,f7
+  d = B,b4,f6
+  e = B,b0,f3
+  f = B,b0,f1
+  g = b0,f2
++----------------------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                                      |
+| ┌ Messages ──────────────────────────────────────────────────────────────┐ |
+| │   SPELL [Next|Prev|ADD [word]|IGnore [word]|ON|ALL|OFF ...]            │ |
+| │       With SET SPELL ON: open a pick list of suggestions for the word  │ |
+| │       at the cursor (or the next misspelled word from the column       │ |
+| │       pointer); Enter replaces it (or adds it to your dictionary, or   │ |
+|=│       ignores it for this session).  NEXT, PREV: jump to the next or   │ |
+| │       previous misspelled word (moving the current line and column     │7|
+|=│       pointer).  ADD: add the word (at the cursor, or the one given) t │ |
+|=│       your personal dictionary; IGNORE: treat it as correct for this   │ |
+|=│       session.                                                         │ |
+|=│   SPlit [ALigned] [Column|CURSOR|colno|[B|A]/string/ ...]              │a|
+|=└ /zzqqxx: not found ────────────────────────────────────────────────────┘ |
+|                                                          I E D I T  1 File |
++----------------------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccccdddddddddddddddddddddddddddddddddddddddddddddddddddddddddcccccccccccccb
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+ecccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+bcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+fccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+fccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+fccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+fccccdddddddddddddddddddddddddddddddddddddddddddddddddddddddcccccccccccccccf
+accccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b4,f7
+  d = B,b4,f6
+  e = B,b0,f1
+  f = b0,f2
++----------------------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                                      |
+|                                                                            |
+|                                                                            |
+|                                                                            |
+|                                                                            |
+|                                                                            |
+|===== * * * Top of File * * *                                               |
+|      |...+....1....+....2....+....3....+....4....+....5....+....6....+....7|
+|===== /* sample */                                                          |
+|===== line two                                                              |
+|=====         indented with a tab                                           |
+|===== line four is a much longer line that goes on and on past the edge of a|
+|====>                                                                       |
+|                                                          I E D I T  1 File |
++----------------------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+eeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+aaaaabeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = B,b0,f1
+  d = b235,f4
+  e = b0,f2
+cursor 13,7
+---- sample.txt after the run:
+/* sample */
+line two
+	indented with a tab
+line four is a much longer line that goes on and on past the edge of an eighty column screen for sure
+last line

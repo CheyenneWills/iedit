@@ -1,0 +1,64 @@
+REXX: MACROS IN REXX
+
+  Macros and profiles can be written in REXX, run by ooRexx or Regina.
+  HELP MACROS says how macros are found and run; HELP GUIDE MACROS has
+  an example; HELP TOPICS lists the other topics.
+
+WHICH FILES ARE REXX
+
+  A macro (or profile) is REXX if its first line starts with /* (as CMS
+  REXX programs do), or is a #! line for rexx, regina or oorexx.  It
+  need not be executable.  Macros brought from CMS can keep their names:
+  NAME.xedit is looked for as well as NAME.iedit, and profile.xedit is
+  a PROFILE.
+
+    /* Say how long the current line is */
+    'EXTRACT /CURLINE/'
+    say 'Line' curline.2 'is' length(curline.3) 'characters long'
+
+WHAT A REXX MACRO CAN DO
+
+  - Commands go to the editor: the macro starts in ADDRESS XEDIT (IEDIT
+    is another name for it), so a quoted command runs as it would on
+    CMS.  RC is the editor's return code (HELP MACROS); values above 0
+    raise ERROR and values below 0 raise FAILURE.
+  - 'EXTRACT /item/...' sets stems as XEDIT does: CURLINE.0 is how many
+    values there are, CURLINE.1, CURLINE.2 ... the values.
+  - 'READ' shows the screen and puts what is typed on the command line
+    on the queue, for PULL.  'READ TAG' tags it as XEDIT does: CMD
+    text, PFK n (then CMD text if something was typed), PAK n, ETK.
+    PULL with the queue empty reads the screen in the same way.
+  - SAY, TRACE output and the interpreter's error messages are shown as
+    messages.
+  - A macro's standard output is not the editor's: what a program it
+    runs writes (ADDRESS SYSTEM) goes to its standard error, shown if
+    it fails.
+
+  Not supported: CMS itself (ADDRESS CMS, EXECIO, CMS files), and a
+  console stack apart from the REXX queue.
+
+CHOOSING THE INTERPRETER
+
+  SET REXX OOREXX|REGINA|AUTO|OFF chooses it; QUERY REXX shows which
+  is used.  AUTO, the default, takes ooRexx if it is built, else
+  Regina; OFF runs no REXX macros (a profile beginning /* is then read
+  as a plain profile).  To choose one for good, write its name in a
+  file named "rexx" in your configuration directory
+  (~/.config/iedit/rexx):
+
+    regina
+
+  SET REXX can also name a program of your own that runs REXX macros
+  and speaks the macro protocol.
+
+BUILDING IT
+
+  REXX runs inside a small host program, built for each interpreter from
+  the editor's rexx directory:
+
+    make -C rexx                 # for ooRexx
+    make -C rexx REXX=regina     # for Regina
+
+  It needs the interpreter's development files (rexx.h for ooRexx,
+  rexxsaa.h for Regina).  make install installs the ones built, in
+  $PREFIX/libexec/iedit.

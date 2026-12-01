@@ -1,0 +1,9 @@
+# A test profile: plain settings, one per line
+* XEDIT-style comment line
+/* Rexx-style comment line */
+
+'SET CASE M I';
+set scale off
+NUMBER ON
+"set pf8 forward 1"
+set frob on

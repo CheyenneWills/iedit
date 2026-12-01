@@ -1,0 +1,44 @@
+# XML (and SVG, XSLT, plists ...)
+syntax XML
+# (SET SPELL ON checks the text and comments, not the tags)
+spell TEXT COMMENT
+extensions xml xsd xsl xslt svg plist rss atom xaml csproj pom wsdl
+
+set namec = letters digits "_-:."
+
+name      ::= any(letters "_:") [span(namec)]
+tagstart  ::= "<" ["/"] name
+
+state INIT
+   "<!--" arb "-->"               => COMMENT
+   "<!--" rem                     => COMMENT -> COMMENT
+   "<![CDATA[" arb "]]>"          => STRING
+   "<![CDATA[" rem                => STRING -> CDATA
+   "<?" arb "?>"                  => PREPROC
+   "<!" break(">") ">"            => PREPROC
+   tagstart                       => KEYWORD -> TAG
+   "&" ("#" span(letters digits) | span(letters digits)) ";" => BUILTIN
+
+state TAG
+   ["/"] ">"                      => KEYWORD -> INIT
+   name                           => TYPE
+   quoted('"')                    => STRING
+   quoted("'")                    => STRING
+   '"' rem                        => STRING -> VALUE2
+   "'" rem                        => STRING -> VALUE1
+
+state VALUE2
+   break('"') '"'                 => STRING -> TAG
+   rem                            => STRING
+
+state VALUE1
+   break("'") "'"                 => STRING -> TAG
+   rem                            => STRING
+
+state COMMENT
+   arb "-->"                      => COMMENT -> INIT
+   rem                            => COMMENT
+
+state CDATA
+   arb "]]>"                      => STRING -> INIT
+   rem                            => STRING

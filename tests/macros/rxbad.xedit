@@ -1,0 +1,3 @@
+/* A REXX macro with a syntax error, for the tests */
+say 'before'
+if then

@@ -1,0 +1,19 @@
+#!/bin/sh
+# EXTRACT /SYNRULE line col/: a grammar's answer, item by item
+echo "EXTRACT /synrule 3 15/"
+vals=""
+nl='
+'
+while read reply; do
+   case "$reply" in
+   "VAR synrule."[1-9]*) vals="$vals${reply#VAR }$nl" ;;
+   RC*) break ;;
+   esac
+done
+# (each MSG has its reply to read, from the editor)
+IFS=$nl
+for v in $vals; do
+   echo "MSG $v"
+   read r
+done
+exit 0

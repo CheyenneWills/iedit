@@ -1,0 +1,103 @@
++----------------------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                                      |
+| ┌ Messages ──────────────────────────────────────────────────────────────┐ |
+| │ IEDIT HELP                                                             │ |
+| │                                                                        │ |
+| │   IEDIT is a full-screen text editor in the style of IBM's z/VM CMS    │ |
+| │   XEDIT.                                                               │ |
+|=│                                                                        │ |
+| │   In this box: Up, Down, PgUp, PgDn scroll; / searches (n, N, or / and │7|
+|=│   Enter alone: the next, the previous, the next again); :name shows    │ |
+|=│   other help (:set key, :new); Esc or Enter closes.                    │ |
+|=│                                                                        │ |
+|=│   Where to start:                                                      │a|
+|=└ :help set key_ ────────────────────────────────────────────────────────┘ |
+|                                                          I E D I T  1 File |
++----------------------------------------------------------------------------+
++----------------------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                                      |
+| ┌ Messages ──────────────────────────────────────────────────────────────┐ |
+| │   KEY [context] name [function] | KEY [context] name COMMAND text      │ |
+| │       (file) What a key does -- with a context, applies only where the │ |
+| │       cursor is (for a mouse button, the pointer):                     │ |
+| │         FILEAREA (FILEA)  the text, Top and End of File, hex columns,  │ |
+|=│                           input mode                                   │ |
+| │         PREFIX (PRE)      the prefix area                              │7|
+|=│         CMDLINE (CMDL)    the command line                             │ |
+|=│         RESERVED (RES)    reserved lines (SET RESERVED)                │ |
+|=│         SHADOW (SHAD)     shadow lines                                 │ |
+|=│         GUTTER (GUT)      git's markers and the folding marks          │a|
+|=└ 1-10 of 69 -- Esc close  / search  : help ─────────────────────────────┘ |
+|                                                          I E D I T  1 File |
++----------------------------------------------------------------------------+
++----------------------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                                      |
+| ┌ Messages ──────────────────────────────────────────────────────────────┐ |
+| │   KEY [context] name [function] | KEY [context] name COMMAND text      │ |
+| │       (file) What a key does -- with a context, applies only where the │ |
+| │       cursor is (for a mouse button, the pointer):                     │ |
+| │         FILEAREA (FILEA)  the text, Top and End of File, hex columns,  │ |
+|=│                           input mode                                   │ |
+| │         PREFIX (PRE)      the prefix area                              │7|
+|=│         CMDLINE (CMDL)    the command line                             │ |
+|=│         RESERVED (RES)    reserved lines (SET RESERVED)                │ |
+|=│         SHADOW (SHAD)     shadow lines                                 │ |
+|=│         GUTTER (GUT)      git's markers and the folding marks          │a|
+|=└ No help for nosuchtopic ───────────────────────────────────────────────┘ |
+|                                                          I E D I T  1 File |
++----------------------------------------------------------------------------+
++----------------------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                                      |
+| ┌ Messages ──────────────────────────────────────────────────────────────┐ |
+| │ GRAMMARS: COLORING A LANGUAGE OF YOUR OWN                              │ |
+| │                                                                        │ |
+| │   A grammar tells the editor how to color one language: which words ar │ |
+| │   keywords, what a comment, a string or a number looks like.  The edit │ |
+|=│   comes with grammars for C, Go, Python, REXX, HLASM, Markdown and man │ |
+| │   more (QUERY SYNTAX * lists them).  This help shows how to read one a │7|
+|=│   write your own.  The full reference (HELP GRAMMAR-REFERENCE, or the  │ |
+|=│   file grammar-reference.md) has every detail.                         │ |
+|=│                                                                        │ |
+|=│ WHERE THEY GO                                                          │a|
+|=└ 1-10 of 202 -- Esc close  / search  : help ────────────────────────────┘ |
+|                                                          I E D I T  1 File |
++----------------------------------------------------------------------------+
++----------------------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                                      |
+|                                                                            |
+|                                                                            |
+|                                                                            |
+|                                                                            |
+|                                                                            |
+|===== * * * Top of File * * *                                               |
+|      |...+....1....+....2....+....3....+....4....+....5....+....6....+....7|
+|===== /* sample */                                                          |
+|===== line two                                                              |
+|=====         indented with a tab                                           |
+|===== line four is a much longer line that goes on and on past the edge of a|
+|====>                                                                       |
+|                                                          I E D I T  1 File |
++----------------------------------------------------------------------------+
++----------------------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                                      |
+|                                                                            |
+|                                                                            |
+|                                                                            |
+|                                                                            |
+|                                                                            |
+|===== * * * Top of File * * *                                               |
+|      |...+....1....+....2....+....3....+....4....+....5....+....6....+....7|
+|===== /* sample */                                                          |
+|===== line two                                                              |
+|=====         indented with a tab                                           |
+|===== line four is a much longer line that goes on and on past the edge of a|
+|====>                                                                       |
+|                                                          I E D I T  1 File |
++----------------------------------------------------------------------------+
+cursor 13,7
+---- sample.txt after the run:
+/* sample */
+line two
+	indented with a tab
+line four is a much longer line that goes on and on past the edge of an eighty column screen for sure
+last line

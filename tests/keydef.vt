@@ -1,0 +1,31 @@
+# vt: -r 12 -c 60
+# covers: cmd/iedit/set.go cmd/iedit/core.go cmd/iedit/cmds.go
+# setup: seq 1 20 > n.txt
+# edit: n.txt
+# Several commands on one key.  SET KEY ... COMMAND text: the text is
+# split at the LINEND character as it is when the key is pressed, so a
+# key defined with LINEND OFF runs DOWN 2 and DOWN 3 with LINEND ON, and
+# with LINEND OFF the whole text is one command (DOWN with a bad
+# operand: an error).  SET KEYDEF name c text: split at c whatever
+# LINEND is.  QUERY KEY says which.
+text set linend off
+keys enter
+text set key c-b command down 2#down 3
+keys enter
+text set linend on
+keys enter
+text :0
+keys enter
+keys c-b
+screen
+text set linend off
+keys enter
+keys c-b
+screen
+text set keydef c-a ; top; down 7 ;
+keys enter
+keys c-a
+screen
+text query key c-a
+keys enter
+screen

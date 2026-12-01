@@ -1,0 +1,5 @@
+int f_add(T_num p_a, T_num p_b)
+{
+	v_total = c_sum(p_a, p_b);
+	return v_total;  // café p_a
+}

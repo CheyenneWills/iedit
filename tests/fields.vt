@@ -1,0 +1,52 @@
+# vt: -r 14 -c 60
+# covers: cmd/iedit/screen.go cmd/iedit/keys.go cmd/iedit/layout.go
+# Field editing keys, protected areas, prefix input and resizing.
+# The arrows never move the cursor onto a protected area: Down from the
+# command line stays there (the status row is protected), and Up goes to
+# the nearest row with something to type in that column (or Top or End
+# of File, where the cursor may rest); Right from the prefix area jumps the gap into the text.
+# (the keys as they were when this test was written: Tab and Shift-Tab
+# jump between the areas, Enter is Enter everywhere)
+text set key tab areanext
+keys enter
+text set key btab areaprev
+keys enter
+text set key enter
+keys enter
+keys down
+cursor
+keys up up up up
+cursor
+keys tab right right right right right
+cursor
+# HOME goes to the start of the field; Enter returns to the command line
+keys right right home
+cursor
+keys enter
+text abcdef
+keys left left left bs del end
+cursor
+keys enter
+screen
+# Tab twice from the command line goes to the prefix area of the
+# current line
+keys tab tab text:d enter
+screen
+resize 20 70
+screen
+# typing past the end of the command line scrolls it (it used to skip on
+# to the prefix area at the top; the arrow shows <===> when some is out
+# of sight to the left, ===>> to the right); Home goes back to its start,
+# End to the end of all of it
+text 0123456789012345678901234567890123456789012345678901234567890123456789XYZ
+cursor
+screen
+keys home
+cursor
+screen
+keys end left bs
+cursor
+screen
+keys home c-e
+text qquit
+keys enter

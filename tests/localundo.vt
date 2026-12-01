@@ -1,0 +1,45 @@
+# vt: -r 14 -c 60
+# files: numbers.txt
+# edit: numbers.txt
+# covers: cmd/iedit/screen.go cmd/iedit/core.go
+# Ctrl-Z (key function UNDO) takes back what was typed and not yet sent,
+# a change at a time -- characters typed one after another are one --
+# putting the cursor back; with nothing typed left it is the editor's
+# UNDO.  Typing on the command line is taken back the same way.
+# (Tab and Shift-Tab in the text moving field by field, as when this
+# test was written)
+text set key filearea tab
+keys enter
+text set key filearea btab
+keys enter
+text :3
+keys enter
+text c/line 03/LINE 03/
+keys enter
+# typing in line 3: "abc" (inserted), then on along the line "Z", then a
+# Delete
+keys tab tab tab tab tab tab tab ins
+text abc
+keys ins right
+text Z
+keys del
+cursor
+screen
+# undo the Delete, then the Z, then the abc: line 3 as it was sent
+keys c-z
+cursor
+screen
+keys c-z c-z
+cursor
+screen
+# nothing typed is left: the editor's UNDO of the CHANGE
+keys c-z
+screen
+# the command line too
+keys f12
+text frob
+keys c-z
+cursor
+screen
+text qquit
+keys enter

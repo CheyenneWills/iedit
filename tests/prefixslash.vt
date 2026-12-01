@@ -1,0 +1,16 @@
+# vt: -r 12 -c 60
+# covers: cmd/iedit/prefix.go
+# The / prefix command makes its line current, and the cursor goes to
+# that line (its text), not to the command line.
+# (Tab and Shift-Tab in the text moving field by field, as when this
+# test was written)
+text set key filearea tab
+keys enter
+text set key filearea btab
+keys enter
+text :1
+keys enter
+keys btab btab
+text /
+keys enter
+screen

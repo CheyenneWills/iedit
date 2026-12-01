@@ -1,0 +1,27 @@
+# vt: -r 14 -c 60
+# iedit: -p tprofile
+# files: tabs.txt utf8.txt
+# A profile macro: it READs before the first display (the file shows as
+# set up so far, with its question); NUMBER ON for a .txt file; its CMSG
+# is left on the command line.  IEDIT of a file the profile QUITs is not
+# edited; IEDIT with PROFILE and NOPROFILE.
+screen
+text no
+keys enter
+screen
+keys enter
+text xedit quitme.txt
+keys enter
+screen
+text xedit tabs.txt (noprof
+keys enter
+screen
+text xedit utf8.txt (profile tprofsh
+keys enter
+screen
+text qquit
+keys enter
+text qquit
+keys enter
+text qquit
+keys enter

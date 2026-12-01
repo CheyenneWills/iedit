@@ -1,0 +1,40 @@
+# vt: -r 16 -c 60
+# ALL with shadow lines, CHANGE under SCOPE DISPLAY, SHADOW OFF, ALL alone,
+# then ADD, INPUT, DELETE and UNDO
+# (the keys as they were when this test was written: Tab and Shift-Tab
+# jump between the areas, Enter is Enter everywhere)
+text set key tab areanext
+keys enter
+text set key btab areaprev
+keys enter
+text set key enter
+keys enter
+text all /line/
+keys enter
+screen
+text c/l/L/ * *
+keys enter
+screen
+text shadow off
+keys enter
+screen
+text all
+keys enter
+screen
+text :2
+keys enter
+text input   inserted
+keys enter
+text add 2
+keys enter
+cursor
+screen
+keys enter
+text delete 2
+keys enter
+screen
+text undo
+keys enter
+screen
+text qquit
+keys enter

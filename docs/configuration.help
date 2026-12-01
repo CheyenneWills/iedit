@@ -1,0 +1,179 @@
+CONFIGURATION
+
+  Where the editor looks for its profile, macros, grammars, language
+  server settings and help, and the files it keeps.  HELP GUIDE
+  PROFILE introduces it; HELP TOPICS lists the other topics.
+
+THE CONFIGURATION PATH
+
+  Configuration is looked for in a list of directories.  Each may hold
+  a profile, profile.iedit, and the directories "macros" (HELP MACROS),
+  "syntax" (HELP GRAMMARS) and "lsp" (HELP LSP); a help file iedit.help
+  or NAME.help there overrides the editor's own.  Entries in earlier
+  directories take precedence over later ones.  The list is:
+
+  1. .iedit in the current directory
+  2. .iedit in the project: the nearest directory above the current
+     one that has one (looking no higher than your home directory)
+  3. ~/.config/iedit (or $XDG_CONFIG_HOME/iedit)
+  4. /etc/iedit: system-wide overrides, separate from the editor's own
+     files (used only if writable solely by its owner)
+  5. the editor's own: beside the binary in a build tree, or share/iedit
+     when installed
+
+  $IEDIT_CONFIG_PATH (directories separated by colons) replaces the
+  first four.  For macros alone, $IEDIT_PATH and then SET MACROPATH
+  replace the macros directories (HELP SET MACROPATH).
+
+  A file "searchpath" in one of the directories ends the list there:
+  the directories it names come next, and no others -- so a project
+  can use only its own configuration.  It has one directory a line; ~
+  is your home directory, others are relative to the directory it is
+  in, and blank lines and # comments are ignored.  An empty searchpath
+  stops the search at that directory.  /etc/iedit and the editor's own
+  directory still come after.
+
+USING A PROJECT'S .iedit
+
+  A .iedit can run commands (its profile and macros, and the language
+  servers it configures), so the editor asks at startup before using a
+  non-empty one:
+
+    iedit: /home/me/proj/.iedit can run commands (profile, macros,
+      language servers).  Use it? [y]es, [n]o, [a]lways, ne[v]er:
+
+  "always" and "never" are remembered in ~/.local/state/iedit/trust
+  (or $XDG_STATE_HOME/iedit/trust), one directory per line; delete a
+  line to be asked again.  A .iedit you decline is skipped as if it
+  were not there.  Your own ~/.config/iedit, /etc/iedit, and
+  directories in $IEDIT_CONFIG_PATH are not prompted about.
+
+THE PROFILE
+
+  The profile runs before each file is first shown (and for each file
+  read in with IEDIT fileid).  It is the first of:
+
+  - the file given with -p (or with IEDIT fileid (PROFILE name)
+  - $IEDIT_PROFILE
+  - profile.iedit (or profile.xedit) in .iedit, the project's .iedit or
+    ~/.config/iedit
+  - /etc/iedit/profile.iedit
+  - the macro PROFILE (profile.iedit, or profile.xedit, in the macro
+    path)
+
+  -noprof (or IEDIT fileid (NOPROFILE) runs none.  -nosys leaves
+  /etc/iedit out altogether: its profile, macros, grammars and the
+  rest; IEDIT fileid (NOSYS skips the profile from /etc/iedit for that
+  file.
+
+  A profile is a plain list of commands, one per line.  Blank lines and
+  lines starting with #, * or /* are ignored, and a line may be written
+  as a REXX profile writes it ('SET CASE M I';) so lines can be copied
+  from a PROFILE XEDIT.  Errors include the profile's line number.  In
+  a command-list profile, a macro runs only via MACRO name: an unknown
+  word is an error, and SET MACRO ON does not apply (once started, the
+  macro runs normally).
+
+  A profile that starts with #! (or is a binary program) is run as a
+  macro instead (HELP MACROS), and one starting with /* is a REXX macro
+  (HELP REXX) -- but only if its name ends in .iedit or .xedit, as
+  every macro's must; under another name it is not run.  Either kind
+  may QUIT to cancel editing the file.
+
+  Because the profile runs for each file, it would otherwise reset
+  global settings (MOUSE, CLIPBOARD, TITLE, SYNCOLOR, NONDISP, SCREEN,
+  LSP ...: those marked global in HELP SET OPTIONS) every time a file
+  is opened.  A command-list profile may therefore use sections, each
+  starting with a line in brackets:
+
+    [startup]           run once, when the editor starts (the first
+                        time a profile runs), before the rest: the
+                        settings every file shares
+    [all]               every file (so is anything before the first
+                        section)
+    [file pattern ...]  the files whose name matches a pattern, as
+                        PICK has them: *.c, Makefile, !test_*.c to
+                        leave out; one with a / matches the path from
+                        the current directory (src/*), or the whole
+                        path (/etc/*)
+    [syntax name ...]   the files a grammar colors (PYTHON, GO ...),
+                        whatever their name
+    [dir path ...]      when the editor's current directory is one of
+                        these, or below one (~ is your home directory;
+                        relative paths, including ., are relative to
+                        the profile's directory)
+
+  Sections may come in any order and more than once; each file gets the
+  lines of every section that matches it, in order, so a later line
+  wins.  A profile with no sections runs whole for each file.  For
+  example:
+
+    SET F3 FILE
+    [startup]
+    SET MOUSE ON
+    SET SYNCOLOR COMMENT GREEN
+    [file *.c *.h]
+    SET TABSIN ON 8
+    [dir ~/project]
+    SET MACROPATH .:*
+    [syntax PYTHON]
+    SET TABS 1 5 9 13 17 21
+
+  INHERIT on a line of its own runs the next profile down the search
+  list at that point.  A project's .iedit/profile.iedit can therefore
+  add to yours instead of replacing it, and yours to the system's:
+
+    INHERIT
+    SET TABSIN ON 4
+
+  loads everything from the next profile, then applies local overrides
+  (a later line wins).  The inherited profile's sections work as if
+  written inline (its [startup] runs once, with the rest of the first
+  run's), and it may INHERIT in turn.  An INHERIT inside a [file],
+  [syntax] or [dir] section applies only where that section matches.  A
+  profile is never run twice; after the last, INHERIT does nothing.
+
+  docs/profile.sample (share/doc/iedit/examples where installed) is a
+  sample profile, never read by the editor itself: it sets every
+  setting to its default.  Copy it to ~/.config/iedit/profile.iedit and
+  change what you like.
+
+ENVIRONMENT VARIABLES
+
+  IEDIT_CONFIG_PATH   directories to use instead of the first four of
+                      the configuration path
+  IEDIT_PROFILE       the profile
+  IEDIT_PATH          the macro path, instead of the macros directories
+                      (SET MACROPATH, in turn, instead of this)
+  IEDIT_SYNTAX        the grammar path, instead of the syntax
+                      directories
+  IEDIT_LSP_TRACE     a file to add every message to and from the
+                      language servers to
+  IEDIT_TERMINAL      the terminal command iedit --remote launches when
+                      run without a terminal (checked before $TERMINAL)
+  TERMINAL            the same, as many programs take it
+  XDG_CONFIG_HOME     where ~/.config is
+  XDG_STATE_HOME      where ~/.local/state is (journals, trust)
+  TMPDIR              where temporary files go (/tmp)
+  SHELL               the shell SHELL and CMS run
+  IEDIT_ARGS          (set for a macro) its argument string
+  IEDIT_MACRO         (set for a macro) 1
+
+FILES THE EDITOR KEEPS
+
+  ~/.local/state/iedit/journal/   journals of unsaved changes (HELP
+                                  JOURNAL)
+  ~/.local/state/iedit/trust      the .iedit directories answered
+                                  "always" or "never"
+
+  Saving writes a temporary file beside the target and renames it into
+  place, keeping its permissions and group.  For files owned by someone
+  else or with hard links, it overwrites in place to preserve ownership
+  and links.  SET BACKUP ON keeps the file as first read, as name.bak.
+
+WHERE THINGS ARE WHEN INSTALLED
+
+  make install puts the program in $PREFIX/bin (PREFIX is /usr/local
+  unless given), the grammars, macros, language server settings and
+  help in $PREFIX/share/iedit, and the README, license and sample
+  profile in $PREFIX/share/doc/iedit.

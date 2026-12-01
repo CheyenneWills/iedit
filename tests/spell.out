@@ -1,0 +1,227 @@
++------------------------------------------------------------+
+| note.txt  Size=3 Line=0 Col=1 Alt=0                        |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== A note on speling.                                    |
+|===== teh wrold is here                                     |
+|===== all good                                              |
+|===== * * * End of File * * *                               |
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+eeeeedeeeeeeeeeefffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeedfffefffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeedgggggggggggggggggggggggggggggggggggggggggggggggggggggg
+aaaaabeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = B,b0,f1
+  d = b235,f4
+  e = b0,f2
+  f = U,b0,f5
+  g = b0,f4
++------------------------------------------------------------+
+| note.txt  Size=3 Line=0 Col=1 Alt=0                        |
+| ┌ Spelling: speling ─────────────────────────────────────┐ |
+| │ >                                                      │ |
+| ├────────────────────────────────────────────────────────┤ |
+| │  1 spelling                                            │ |
+| │  2 spieling                                            │ |
+|=│    (add it to your dictionary)                         │ |
+| │    (take it as right in this session)                  │.|
+|=│                                                        │ |
+|=│                                                        │ |
+|=│                                                        │ |
+|=│                                                        │ |
+|=└ 1 of 4 -- Enter: use it, Esc: cancel ──────────────────┘ |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccddddddddddddddddddddddddddddddddddddddddddddddddddddddccb
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+ecccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+bcccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+fccccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+fccccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+fccccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+fccccccccccccccccccccccccccccccccccccccccccccccccccccccccccg
+accccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b4,f7
+  d = R,b4,f7
+  e = B,b0,f1
+  f = b0,f2
+  g = b0,f4
++------------------------------------------------------------+
+| note.txt  Size=3 Line=1 Col=11 Alt=1                       |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== A note on spelling.                                   |
+|      <...+....1|...+....2....+....3....+....4....+....5....|
+|===== teh wrold is here                                     |
+|===== all good                                              |
+|===== * * * End of File * * *                               |
+|                                                            |
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+fffffdffffffffffffffffffffffffffffffffffffffffffffffffffffff
+bbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+cccccdgggcgggggccccccccccccccccccccccccccccccccccccccccccccc
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b0,f2
+  d = b235,f4
+  e = b0,f4
+  f = B,b0,f1
+  g = U,b0,f5
++------------------------------------------------------------+
+| note.txt  Size=3 Line=2 Col=1 Alt=2                        |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== A note on spelling.                                   |
+|===== ten wrold is here                                     |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== all good                                              |
+|===== * * * End of File * * *                               |
+|                                                            |
+|                                                            |
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+fffffdffffgggggfffffffffffffffffffffffffffffffffffffffffffff
+bbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b0,f2
+  d = b235,f4
+  e = b0,f4
+  f = B,b0,f1
+  g = U,b0,f5
++------------------------------------------------------------+
+| note.txt  Size=3 Line=2 Col=5 Alt=2                        |
+|SPELL ON * fakespell.py                                     |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== A note on spelling.                                   |
+|===== ten wrold is here                                     |
+|      <...|....1....+....2....+....3....+....4....+....5....|
+|===== all good                                              |
+|===== * * * End of File * * *                               |
+|                                                            |
+|                                                            |
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+bbbbbebbbbgggggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaacdddddddddddddddddddddddddddddddddddddddddddddddddddddd
+aaaaaaaaaaaaaaaaaaccccccccccccccccccccccccaaaaaaaaaaaaaaaaac
+  a = B,b0,f7
+  b = B,b0,f1
+  c = b0
+  d = b0,f2
+  e = b235,f4
+  f = b0,f4
+  g = U,b0,f5
++------------------------------------------------------------+
+| note.txt  Size=3 Line=2 Col=5 Alt=2                        |
+|SPELL ON * fakespell.py                                     |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== A note on spelling.                                   |
+|===== ten wrold is here                                     |
+|      <...|....1....+....2....+....3....+....4....+....5....|
+|===== all good                                              |
+|===== * * * End of File * * *                               |
+|                                                            |
+|                                                            |
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+bbbbbebbbbgggggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaacdddddddddddddddddddddddddddddddddddddddddddddddddddddd
+aaaaaaaaaaaaaaaaaaccccccccccccccccccccccccaaaaaaaaaaaaaaaaac
+  a = B,b0,f7
+  b = B,b0,f1
+  c = b0
+  d = b0,f2
+  e = b235,f4
+  f = b0,f4
+  g = U,b0,f5
+cursor 13,7
+---- note.txt after the run:
+A note on speling.
+teh wrold is here
+all good

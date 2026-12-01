@@ -1,0 +1,1166 @@
+IEDIT HELP
+
+  IEDIT is a full-screen text editor in the style of IBM's z/VM CMS
+  XEDIT.
+
+  In this box: Up, Down, PgUp, PgDn scroll; / searches (n, N, or / and
+  Enter alone: the next, the previous, the next again); :name shows
+  other help (:set key, :new); Esc or Enter closes.
+
+  Where to start:
+
+    HELP NEW is a first tour for users new to the XEDIT family of
+    editors.  HELP GUIDE then explains how to do things, task by task.
+
+    HELP COMPATIBILITY says what IEDIT adds to XEDIT and where it
+    differs on purpose.
+
+    HELP TOPICS lists the longer help: the guide, configuration,
+    macros, grammars, language servers, git.
+
+  The rest of this help is the reference: every command, target,
+  prefix command, SET option, QUERY item and key.  Capitals in a name
+  are its shortest abbreviation; [x] is optional, a|b is one or the
+  other, ... may repeat.  HELP name shows one entry (HELP CHANGE, HELP
+  SET ZONE, HELP QUERY name, HELP PREFIX D); HELP and a section's
+  title shows the section (HELP SET OPTIONS, HELP PREFIX COMMANDS,
+  HELP TARGETS, HELP KEYS, HELP STARTING).
+
+COMMANDS
+
+  Add [n]
+      Insert n empty lines (1) after the current line; the cursor goes
+      to the first of them.
+  ALL [target]
+      Show only the lines a string target matches (selection level 1,
+      the rest 0, DISPLAY 1 1).  ALL alone shows every line again.
+  ALter c1 c2 [target [n|* [m]]]
+      CHANGE for single characters, given as a character or two hex
+      digits.  ARBCHAR, VARBLANK and CASE IGNORE are ignored.
+  BAckward [n|*]
+      Scroll n screens (1) toward the top.  0: the last line becomes
+      current; at Top of File it wraps around to the end.
+  Bottom
+      Make the last line current.
+  CANCEL
+      QUIT every file without changes; changed ones stay in the ring.
+  CAppend text
+      Add text at the end of the current line.
+  CDelete [coltarget]
+      Delete characters at the column pointer, up to the column target
+      (default: one character).
+  CFirst
+      Move the column pointer to the zone's first column.
+  Change /s1/s2/ [target [n|* [m]]]
+      In each line up to the target (1), change n (1, * all) occurrences
+      of s1 to s2, from the m-th (1).  Delimiters after s1 may be left
+      off: C/abc deletes abc.  ZONE, CASE and ARBCHAR apply; text
+      matched by ARBCHAR is carried into s2.
+  CInsert text
+      Insert text at the column pointer.
+  CLAst
+      Move the column pointer to the zone's last column.
+  CLIPboard COpy|CUt|Paste
+      Copy or cut the marked block to the clipboard, or paste.  A copied
+      block is unmarked.  Ctrl-C, Ctrl-X, Ctrl-V by default.  Choose a
+      clipboard with SET CLIPBOARD (or omit SET).
+  CLocate coltarget
+      Move the column pointer: :n, +n, -n, n, /string/, -/string/ (* or
+      +*: just right of the zone; -*: just left).  It may go past the
+      end of the line, up to one past the zone's end (or the truncation
+      column; with TRUNC *, anywhere), and on Top or End of File too.
+  CMS [command]
+      The same as SHELL.
+  CMAtch
+      Jump to the bracket matching the one at (or after) the cursor;
+      from the command line, the current line and column pointer move.
+  CMSG [text]
+      Put text on the command line, to be changed and entered.
+  COMMAND subcommand
+      Run a built-in command, never a macro or synonym.
+  COpy target1 target2 | COpy BLOCK target
+      Copy lines up to target1 to just after target2; the last copied
+      line becomes current.  BLOCK: the marked block.
+  COMPress [target|*]
+      Blanks before each TABS column become a tab character: change SET
+      TABS and run EXPAND to realign a table.
+  COUnt /string/ [target]
+      Count string in the lines up to the target (1).
+  COVerlay text
+      Overlay from the column pointer: a blank keeps the character under
+      it, _ puts a blank.
+  CReplace text
+      Replace from the column pointer.
+  CURsor Home | CMdline [col] | Column | File line [col] |
+         Screen row col | [Screen] Up|Down|Left|Right  [Priority n]
+      Where the cursor is put next.  PRIORITY is accepted and ignored.
+  DELete [target]
+      Delete the lines up to the target (1).  The line after them
+      becomes current (before them, for a backward target).
+  Down [n]
+      The same as NEXT.
+  DUPlicat [n [target]]
+      Put n copies (1) of the lines up to the target (1) after them.
+      At most 1,000,000 lines at once.
+  EMSG [id] [text]
+      Display a message and sound the alarm (suppressed for an id
+      ending in R or I).
+  EXPand [target|*]
+      Move the text after each tab character to the next TABS column
+      (SET TABS 1 9 expands as a terminal does); SPILL applies.
+  EXTract /item [operands]/item/...
+      For macros: return items as item.0, item.1 ... (see QUERY).
+  FFile [fileid]
+      FILE, overwriting fileid if it exists and ignoring TIMECHECK.
+  FILE [fileid]
+      SAVE, then quit the file.
+  FILLbox [c]
+      Fill the marked box with c (a blank).
+  Find text / FINDUp / FUp text / NFind text / NFINDUp / NFUp text
+      The next (previous) line that begins with text at the start of the
+      zone; NFIND: that does not.  A blank matches any character, _ a
+      blank.  WRAP, SCOPE, CASE and STAY apply.  FUP and NFUP are other
+      names for FINDUP and NFINDUP.
+  FOLD [ALL]
+      Hide the lines inside the block opened on the cursor's line (or
+      the current line), or show them again; ALL folds every outermost
+      block.  Use the ALL command to unhide everything.
+  FOrward [n|*]
+      Scroll n screens (1) toward the end.  0: the first line becomes
+      current; at End of File it wraps around to the top.
+  FUZzy [text]
+      Open a pick list of lines containing text's letters in order,
+      best first; Enter makes the chosen one current.
+  GET [fileid [first [count|*]]]
+      Insert a file (from line first, count lines), or the PUT buffer,
+      after the current line.
+  Help [SET|QUERY|PREFIX] [name] | topic | TOPICS
+      Show this reference, one entry, a topic (GRAMMARS, MACROS,
+      CONFIGURATION, LSP, GIT ...), or the list of topics.  Inside the
+      help box, / searches (case-insensitive; matching line marked), n
+      and N jump to the next and previous match (/ and Enter alone also
+      to the next), : switches to other help (HELP name, or just the
+      name), and Esc closes it.
+  HEXType [target|*]
+      Show the lines up to the target in hexadecimal (on-disk bytes),
+      each character under its byte; only the first VERIFY columns.
+  IEdit [fileid[:line[:col]]
+        [(NOPROFile|NOSYS|PROFile name|MEMory|READOnly|PICK ...]]
+      Edit another file (into the ring), or switch to it (optionally
+      at line and column); alone, the next file in the ring.  NOSYS: not
+      the profile in /etc/iedit (HELP CONFIGURATION).  READONLY: the
+      file not to be changed (SET READONLY).  MEMORY: a file
+      only in memory, saved only to a fileid given, quit without asking.
+      PICK: choose the file from a pick list of those below the current
+      directory, narrowed as you type; the operands are then wildcard
+      patterns (*.c, src/*, !*.txt to leave out).  A directory named
+      (with PICK or not) opens the pick list of files below it; its
+      first entry lists the directory above instead.  XEDIT is another
+      name for IEDIT.
+  IGIT [STATUS]|NEXT|PREV|DIFF|REVERT|REFRESH|BLAME [ON|OFF]|ON|OFF
+      With SET IGIT ON: report changes against git, go to the
+      next/previous change, show or undo the change at the current
+      line, re-read git's copy, or show who last changed the line on the
+      message line.  Named IGIT so GIT remains free for a macro.
+  Input [text]
+      Add text (over the MASK) as a new line after the current line.
+      Alone: input mode, opening an input zone below the current line;
+      Enter moves from row to row, and pressing Enter on an unmodified
+      row adds the typed lines and opens a new zone.  Enter with
+      nothing typed ends it; a function key adds what was typed and
+      runs.
+  Join [ALigned] [Column|CURSOR|colno|/string/ ...]
+      Join the next line onto the current one: at the column, the cursor
+      or after the string; ALIGNED trims the joined text's leading
+      blanks to this line's indent.
+  JOURnal [STATUS]|RECOVER|DISCARD|LIST|CLEAN [days|*]|ON|OFF
+      Unsaved changes are journaled; RECOVER restores what a session
+      that ended without saving left (one UNDO step), and DISCARD
+      forgets it.  LIST shows every journal; CLEAN deletes unused ones
+      unchanged for that many days (default: 30; * for all).  Journals
+      live in ~/.local/state/iedit/journal.
+  LEft [n]
+      Scroll the file area n columns (1) left (cumulative, and past
+      column 1 with blank columns before it).  LEFT 0 resets to
+      column 1.
+  [Locate] target [subcommand]
+      Make the target line current, then run subcommand on it.  A line
+      beginning like a target (/ + - : . * ~ digit `) is a LOCATE.
+  LOWercas [target|BLOCK]
+      Lowercase the zone of the lines up to the target (1), or the
+      marked block.
+  LSP [Status]|Next|Prev|Diagnostics|Hover|DEFinition|REFerences|
+      COMPLete|SIGnature|FIX|REName name|FORmat [target|BLOCK]|
+      RESTART|STOP|ON|OFF
+      Language-server work for the file (with SET LSP ON).  COMPLETE
+      lists completions of the word at the cursor (Ctrl-Space);
+      SIGNATURE the parameters of the call it is in (Alt-S); FIX the
+      server's fixes for the line; RENAME renames in every file; FORMAT
+      lays out the file, or the lines up to a target, or the block.
+      HELP LSP says more.
+  MACRO name [args]
+      Run a macro (NAME.iedit or NAME.xedit in the macro path, in any
+      language; REXX macros use the interpreter chosen by SET REXX).
+  MARK Line|Stream|Box [l1 [c1] l2 [c2]]
+      Mark an end of the block at the cursor (or the whole block).
+  MErge target1 target2 [col]
+      Overlay the lines up to target1 onto those from target2 (at col;
+      blanks preserve existing text), then delete them.
+  MODify option
+      Put SET option and its value on the command line to change.
+  MOve target1 target2 | MOve BLOCK target
+      As COPY, then delete the originals.  A block is moved only within
+      its own file (any view of it: SCREEN 2); COPY BLOCK copies one
+      into another file.
+  MSG [text]
+      A message.
+  Next [n|*]
+      Move the current line n (1) toward the end.
+  Overlay text
+      Run COVERLAY from the start of the zone.
+  OVERLAYBox
+      Lay a box block's text over the text at the cursor (a line block's
+      over the lines from the cursor's line), adding lines if need be.
+  POWerinp
+      Power typing: type on as one long line over the screen; Enter
+      makes lines of it, split between words (# starts a new one).
+      Any key is Enter; Enter with nothing typed ends it.
+  PREServe / RESTore
+      Save or restore the view's settings: LEFT/RIGHT and view SET
+      options (COLOR, CASE, SYNONYM, VERIFY, ZONE ...; not MSGLINE or
+      NONDISP).
+  PUT [target [fileid]] / PUTD [target [fileid]]
+      Append the lines up to the target (1) to fileid, or keep them in a
+      buffer for GET; PUTD then deletes them.  A single operand is a
+      fileid unless it looks like a target.
+  QQuit [n]
+      Quit the file, changed or not; n as for QUIT.
+  Query item
+      Show a setting or value on the message line (see QUERY).
+  QUIT [n]
+      Quit the file, unless it is changed (then use QQUIT) -- including
+      memory-only files.  n is an exit status (0-255; -1 becomes 255)
+      returned to the caller if this is the last file.
+  RECover [n|*]
+      Restore the last n lines (1) removed by DELETE, D, MERGE, PUTD,
+      JOIN, or SOS LINEDEL, in any file, before the current line.
+  REDO [n|*]
+      Reapply the last n changes undone by UNDO; the changed line
+      becomes current.
+  REFRESH
+      Redraw the screen.
+  RELOAD [FORCE]
+      Re-read the file from disk, such as when another program changed
+      it.  Refused if there are unsaved changes unless FORCE is given
+      (which discards them).  The current line stays where it can.
+      UNDO reverts it unless the file's encoding changed (for example,
+      to Latin-1), which RELOAD reports.
+  REPEat [target|*]
+      Run NEXT 1 (UP 1) and = for each line after the current one up
+      to, not including, the target (REPEAT 3: the next two lines);
+      with no target, on the next line.
+  Replace [text]
+      Replace the current line.
+  RESet
+      Forget pending prefix commands.  RESET BLOCK|ALL: the block too.
+  RGTLEFT [n]
+      Move the view n columns right (three quarters of the columns
+      shown, or to the end of the longest line, if no n), or back to
+      the start if already scrolled right.  F10 and Shift-F10.
+  RIght [n]
+      Scroll the file area n columns (1) right (cumulative).  RIGHT 0
+      resets to column 1.
+  SAVE [fileid]
+      Write the file (or to fileid, which must not exist).  Atomic,
+      keeps permissions; TIMECHECK and BACKUP apply.  A file kept only
+      in memory, once written, is that file on disk.
+  SCHANGE [n]
+      Selective change, from a function key: the cursor goes under each
+      match of the CHANGE (or CLOCATE) on the command line; function key
+      n (SET Fn) changes it.
+  SET option ...
+      Change a setting (see SET OPTIONS); most work without SET.
+  SHEll [command] | SHEll -TERMINAL command | SHEll -STOP
+      Run command in the terminal and wait for Enter, its return code a
+      message; alone, start $SHELL and come back when it exits.  Ctrl-C
+      stops the command, not the editor.  -TERMINAL (-T): run it with
+      its output shown as it comes, in a read-only file kept in memory
+      called !command, while the editor goes on as usual: its colors
+      kept, a row at the bottom saying it runs or how it ended (and a
+      message then); a view at its last line follows the output.  The
+      command has no input; it uses a pseudo-terminal on Linux, or a
+      pipe elsewhere (where some programs buffer output or disable
+      color).  -STOP stops the running command for the displayed output;
+      QUIT on the output stops it too.  The same command again restarts
+      in the same file.  RUN (a macro) is this, and more.
+  SHOWKEY
+      Report what each key pressed does, until Space is pressed --
+      including per-context bindings (SET KEY).
+  SHift Left|Right [n [target|BLOCK]]
+      Shift the lines up to the target (1) n columns (1) at the zone.
+  SORT target [A|D] [c1 c2 ...]
+      Sort the lines up to the target on the column pairs (the zone),
+      ascending or descending; equal lines keep their order.  With
+      STAY OFF the last line sorted becomes current.
+  SOS LINEAdd|LINEDel|MAKECURR|TABCmd|TABCMDF [n]|TABCMDB [n]|
+      TABF [n]|TABB [n]|Fn|PUsh|POP|CLEAR|NUlls [ON|OFF]|Alarm ...
+      Screen operations, several in a row: add or delete the cursor's
+      line, to the command line (of the next or previous screen), to the
+      next or previous tab column, do what function key n does, save the
+      cursor's place and go back to it, redraw, sound the alarm.  NULLS
+      changes nothing: trailing blanks are always nulls here.
+  SPELL [Next|Prev|ADD [word]|IGnore [word]|ON|ALL|OFF ...]
+      With SET SPELL ON: open a pick list of suggestions for the word
+      at the cursor (or the next misspelled word from the column
+      pointer); Enter replaces it (or adds it to your dictionary, or
+      ignores it for this session).  NEXT, PREV: jump to the next or
+      previous misspelled word (moving the current line and column
+      pointer).  ADD: add the word (at the cursor, or the one given) to
+      your personal dictionary; IGNORE: treat it as correct for this
+      session.
+  SPlit [ALigned] [Column|CURSOR|colno|[B|A]/string/ ...]
+      Split the current line at the column, the cursor, or before/after
+      the strings; ALIGNED indents the new lines like this one.
+  SPLTJOIN
+      Join at the cursor if it is past the end of the text, else split.
+  SSave [fileid]
+      SAVE, overwriting fileid and ignoring TIMECHECK.
+  SUPerset /option .../option .../
+      Several SET options, each between delimiters.
+  STATus [fileid]
+      Every setting, the function keys' (SET Fn) and the keys SET KEY
+      has given a function or command, as messages or into fileid.
+  TAG [More|Less] [target]
+      Tag the lines a string target matches (HIGHLIGHT TAGGED); TAG
+      alone untags all.
+  TOP
+      Make Top of File current.
+  Type [target|*] [col1 [col2]]
+      Show lines as messages.
+  UNDO [n|*]
+      Take back the last n changes, one attention at a time; ALT goes
+      back with them, and the line changed back becomes current.
+      Ctrl-Z first takes back typing not yet entered.
+  Up [n|*]
+      Move the current line n (1) toward the top.
+  UPPercas [target|BLOCK]
+      Uppercase the zone of the lines up to the target, or the block.
+  Xedit [fileid [(options ...]]
+      Another name for IEDIT (HELP IEDIT).
+  =
+      Run the last command again.
+  ?
+      Bring the last command back to the command line (again: older).
+  &command
+      Run the command and leave it on the command line, to run again.
+
+TARGETS
+
+  :n
+      Line n.
+  n  +n  -n
+      n lines from the current line.
+  *  +*  -*
+      End of File; -* is Top of File.
+  .name
+      A line named by SET POINT or the . prefix command.
+  [+|-][~]/string/ [&|| [~]/string/ ...]
+      A delimited string: the text to look for, between two matching
+      delimiter characters.  Usually /, but any character except a
+      blank, a digit, or + - : . * works -- pick one not in the text:
+      LOCATE !a/b! finds a/b.  The closing delimiter may be omitted at
+      the end of a command (LOCATE /abc).  Searches go forward (+, the
+      default) or backward (-).  ~ (or ^) before a string finds a line
+      without it; & and | combine strings left to right: /a/ & /b/
+      matches both, /a/ | /b/ matches either.
+  `regex`
+      A regular expression (SET REGEX chooses the lead-in, ` here); it
+      can be a term of a string expression.
+  BLOCK
+      The marked block, for the commands that say so.
+
+PREFIX COMMANDS
+
+      After most prefix commands the cursor stays in the file, on the
+      lines they worked on, as each entry says; after D, .name, SCALE,
+      TABL, and pending commands waiting for their partner it moves to
+      the command line.  With NUMBER ON, the prefix area widens for
+      large line numbers; the first character typed in a prefix area
+      blanks the rest of it.
+
+  P ===>
+      The arrow while prefix commands are pending (a block's first end,
+      a C or M waiting for F or P).
+  A [n]  I [n]
+      Add n empty lines after this one; the cursor goes to the first.
+  D [n]  DD
+      Delete n lines, or the block between two DDs.  D, C, M and X also
+      take +n, -n (the n lines up to this one), * and -* (to the end,
+      from the start).
+  C [n]  CC  /  M [n]  MM
+      Copy / move n lines or a block to an F (after) or P (before) line;
+      the cursor goes to the first line copied or moved.
+  F  P
+      Where a copy or move goes.
+  " [n]  ""
+      Duplicate a line n times, or a block; the cursor goes to the first
+      copy.
+  < [n]  << [n]  > [n]  >> [n]
+      Shift a line or a block n columns left or right; the cursor goes
+      to the first line shifted.
+  X [n]  XX
+      Exclude lines from the display; the cursor goes to the line after
+      the shadow line.
+  S  Sn  S-n
+      On a shadow line: show all, the first n, the last n hidden lines;
+      the cursor goes to the first line shown.
+  /
+      Make this line current; the cursor goes to it.
+  .name
+      Name this line.
+  SCALE  TABL
+      Put the scale (or tab line, SET TABLINE) on this row.
+  name [n]  n name
+      A prefix macro: a macro NAME.iedit (or .xedit), directly or via
+      SET PREFIX SYNONYM new name, run with PREFIX SET line [n].  See
+      HELP MACROS.
+
+SET OPTIONS
+
+    Each entry shows its scope:
+      (view)    per view (screen) of a file: two screens of the same
+                file (SCREEN 2) may differ.  Most options are views'.
+      (file)    per file, shared by all its views.
+      (global)  editor-wide, shared by all files.
+    The profile runs for each file as it is opened, so view and file
+    settings there initialize each file; global settings hold once set.
+    Keys are per-file: put them in the profile.
+
+  ALT n [p]
+      (file) Set the change counts: since AUTOSAVE (n) and since the
+      save (p, Alt= on the ID line).  Needs the SET: ALT is ALTER.
+  ARBchar ON|OFF [c]
+      (view) The arbitrary character in targets ($ in many profiles).
+  AUTOIndent ON|OFF
+      (view) Enter in the text and new lines (I, A, SOS LINEADD) start
+      at the indentation of the line above (one level deeper after an
+      opening bracket, using SET INDENT or a guessed size); blanks
+      typed there become tabs if that line uses tabs.
+  AUtosave n|OFF
+      (view) Write a copy after every n changes, in
+      ~/.local/state/iedit/autosave (QUERY AUTOSAVE says where); SAVE
+      and FILE remove it.
+  BACKup ON [suffix] | OFF
+      (file) On the first save, keep the file as it was first read,
+      under its name with suffix added (default: .bak).
+  BFSline NL|CRLF|CRNL|/string/
+      (file) What ends the file's lines when written: LF (NL), CR LF, or
+      one or two characters given (/x'0D'/: CR).  Files with CR LF line
+      endings (or bare CR with no LF) are read and preserved as-is;
+      mixed files keep their CRs as text.
+  CASE Mixed|Uppercase [Respect|Ignore]
+      (view) Uppercase typed input?  Ignore case in targets?
+  CLIPboard Auto|System|Terminal|Internal | CLIPboard COMMAND /c/p/
+      (global) Where CLIPBOARD copies to and pastes from.  AUTO (the
+      default): a system clipboard tool (wl-copy, xclip, xsel, pbcopy
+      or tmux's buffer), else the terminal's clipboard (OSC 52) for
+      copying and the editor's own buffer for pasting.  SYSTEM: the
+      tool only.  TERMINAL: OSC 52, pasting from the editor's buffer
+      (inside tmux or GNU screen, passed through to the terminal: tmux
+      needs set-clipboard on or allow-passthrough on).  INTERNAL: the
+      editor's own buffer only.  COMMAND /c/p/: custom programs to copy
+      (reading stdin) and paste (writing stdout); COMMAND alone
+      resumes auto-detection.  Text copied by IEDIT pastes back as the
+      original block type; other text ending with a newline pastes as
+      lines.
+  CMDline ON|TOP|BOTTOM|OFF
+      (view) Where the command line is.  ON keeps the status area below
+      it.  With TOP, a message on its row (MSGLINE ON 2, the default) is
+      written over it until the next key press (QUERY LASTMSG repeats
+      it).
+  COLOR area|* [color] [ON color] [High|Nohigh] [exthi]
+      (view) The colors of one area of the screen -- the command line,
+      the current line, the prefix area ... -- or, for *, of every area.
+      After the area come up to four fields, in any order, each one
+      optional: only what is given changes.  SET COLOR CURLINE ON BLUE
+      gives the current line a blue background and keeps the color of
+      its letters, its boldness and its underline.  QUERY COLOR area (or
+      *) shows the colors; a grammar's classes (KEYWORD, COMMENT ...)
+      are SET SYNCOLOR's.
+
+        area       which part of the screen: one of the names below,
+                   which may be shortened while unambiguous (CUR is
+                   CURLINE), or * for all of them.
+        color      the color of the letters:
+                     BLUE RED PINK GREEN TURQUOISE YELLOW WHITE --
+                       from one letter (B is BLUE);
+                     BLACK MAGENTA CYAN BROWN GRAY ORANGE PURPLE --
+                       from three letters (MAG);
+                     DEFAULT -- the terminal's own color;
+                     0 to 255 -- a color of the terminal's 256 (208 is
+                       orange, 236 dark gray);
+                     RGB:rrggbb -- any color, in hex (RGB:FF8800).
+        ON color   the background, the word ON then a color named the
+                   same way: ON BLUE, ON 235.  ON DEFAULT: none (the
+                   terminal's own background).
+        High       the letters bold (BRIGHT and BOLD say the same);
+                   Nohigh: not bold.
+        exthi      extended highlighting, one of: UNDERLINE, REVVIDEO
+                   (letters and background swapped), BLINK, or NONE (to
+                   take the others off).  XEDIT's PS0 to PSF (symbol
+                   sets) are accepted with no effect.
+
+      The areas:
+
+        ARROW      the ====> before the command line
+        CMDLINE    the command line
+        CURLINE    the current line
+        FILEAREA   the file's other lines
+        IDLINE     the top line: file name, size, line, column
+        MSGLINE    messages
+        PENDING    a prefix command waiting for its partner
+        PREFIX     the prefix area
+        SCALE      the scale
+        SHADOW     a shadow line, for lines not shown
+        STATAREA   the status area
+        TABLINE    the tab line (SET TABLINE)
+        TOFEOF     the Top of File and End of File lines
+        BLOCK      the marked block; CBLOCK, its part on the current
+                   line
+        CPREFIX    the current line's prefix area (CURLINE's if not set)
+        CTOFEOF    Top or End of File when it is the current line
+        HIGHLIGHT  lines SET HIGHLIGHT marks
+        DIVIDER    between screens side by side
+        GAP        the band between the prefix area and the text
+        GUTTER     the band's gutter (IGIT, folds)
+        GITADD GITCHANGE GITDELETE   IGIT's marks; GITBLAME, its blame
+        TABMARK    tabs drawn (SET TABDISPLAY)
+        MATCH      SET SHOWMATCH's matches (unless set: reversed)
+        BRACKET    the bracket at the cursor and its partner;
+                   BRACKETERR, one with no partner
+        SPELL      words spelled wrongly (SET SPELL)
+        DIAGERROR DIAGWARNING DIAGINFO   a language server's diagnostics
+        INACTIVE   code a language server says is left out (#if 0)
+        OCCURRENCE the name at the cursor, where else it is;
+                   OCCWRITE, where it is given a value
+        OVERLAY    boxes over the screen: messages, help, pick lists
+        PICKMATCH  the line found in a box (a search, a pick list)
+        HELPTITLE  in the help box: titles and headings
+        HELPENTRY  entries, and commands in the guide
+        HELPEMPH   emphasis (help colors use OVERLAY's background)
+
+      SET COLOR FILEAREA GREEN; SET COLOR CMDLINE WHITE ON 236 HIGH;
+      SET COLOR * ON DEFAULT (no background anywhere); SET COLOR
+      CURLINE YELLOW UNDERLINE.
+  COLPtr ON|OFF
+      (view) For typewriter terminals: remembered.
+  CTLchar c Escape | c [Protect|Noprotect] [color] [exthi]
+      [High|Nohigh|Invisible] [PSx] | c OFF | OFF
+      (view) Control characters for reserved lines (SET RESERVED): in a
+      reserved line's text, the escape character followed by one of
+      these applies its attributes to the text after it -- protected,
+      or an input field (NOPROTECT) a macro reads with READ ALL TAG
+      (RES row col text); in its color, or hidden (INVISIBLE).  The two
+      characters are not shown.  63 at most; PSx is accepted with no
+      effect.  c OFF removes that one; OFF removes all of them.
+  CURDir directory | ~ | -
+      (global) The editor's current directory: relative paths (IEDIT,
+      GET, PUT, SAVE ...), SHELL, the pick list and macros resolve from
+      there.  ~ is the home directory, - the previous directory.
+      Open files stay where they are; their names are shown relative to
+      the new directory (or in full if outside it).  Settings read at
+      startup and running language servers are unchanged.
+  CURLine [ON] M[+n|-n] | [+|-]n
+      (view) The row of the current line.
+  CURSor INSERT|OVERTYPE BLOCK|UNDERLINE|BAR [BLINK|STEADY]
+      (global) The cursor's shape in each mode.
+  DISPlay n [m|*]
+      (view) Show lines whose selection level is n to m.
+  ENTer [BEFORE|AFTER|ONLY|IGNORE] [command]
+      (file) A command for Enter, as SET Fn gives function key n one;
+      with no command, Enter runs the command line.  IGNORE alone: in
+      the file area Enter takes what was typed but does not move the
+      cursor or run the command line; elsewhere it is Enter.
+  FILler [c]
+      (view) The character EXPAND puts in place of a tab's blanks
+      (default: blank; x'nn' with HEX ON).
+  FMode directory  /  FName name  /  FType extension
+      (file) A new directory, name (without its extension) or extension
+      for the file: the next SAVE or FILE writes it there (not over a
+      file there already: FFILE, SSAVE); the original file is left
+      untouched.
+  Fn / PFn [BEFORE|AFTER|ONLY|IGNORE] [text|TABKEY|NULLKEY|COPYKEY]
+      (file) What function key n does: F1-F12, and F13-F24 for
+      Shift-F1..F12.  XEDIT calls them PF keys: SET PFn is SET Fn.  Run
+      the command text BEFORE what is on the command line (the default),
+      AFTER it, ONLY it (what was typed stays on the command line), or
+      only if the command line is empty (IGNORE).  TABKEY: to the next
+      TABS column; NULLKEY and COPYKEY do nothing here.  SET F2 SOS
+      LINEADD; SET Fn alone: the key does nothing.  The same keys with
+      Ctrl or Alt: SET KEY (C-F5, A-S-F1).  A key's commands (SET Fn,
+      SET KEY, SET KEYDEF) leave the current line unchanged regardless
+      of STAY, unless moving it is what they are for (a target, NEXT,
+      FORWARD, FIND ..., or a macro) or it is deleted.  QUERY Fn shows
+      one key; QUERY PF lists them all, by XEDIT's names (PF01 ...).
+  FUZZY EXCLUDE [pattern ...]
+      (global) Files the pick list (IEDIT (PICK, or a directory as the
+      fileid) leaves out, besides hidden directories, binary files and
+      (in a git repository) what git ignores: *.o, build/ ...  New
+      patterns replace the previous list; with none, only the defaults
+      are excluded.
+  GUTter ON [LEFT|RIGHT] | OFF
+      (view) Two columns beside the text: git's markers and folding
+      marks (a block that can be folded, or is) -- and, for a file with
+      a language server, a third, on the outer side, for its
+      diagnostics (E, W, I, H: HELP LSP).
+  HEX ON|OFF
+      (view) Strings in targets and string operands -- CHANGE, CINSERT,
+      REPLACE, OVERLAY, FIND ... -- may use X'hh...' to give bytes in
+      hexadecimal, as stored on disk.
+  HIGHlight OFF|ALTERED|TAGGED|SELECT n [m]
+      (view) Color lines changed, tagged, or of those selection levels.
+  IGIT ON [HEAD|INDEX] | OFF
+      (view) Mark changed lines against git (beside the prefix area); a
+      commit or git add elsewhere is seen at once.
+  INDent n|AUTO|OFF
+      (file) The size of an indentation level: Tab and Shift-Tab
+      (TABKEY, SOS TABF and TABB) go level by level -- multiples of n,
+      plus one -- instead of by the TABS columns, and AUTOINDENT indents
+      by it.  AUTO guesses the size from the file.  OFF (the default):
+      uses the TABS columns.  E.g., in a profile's [syntax C] section,
+      SET INDENT 4.
+  JOURnal ON|OFF
+      (file) Keep a journal of unsaved changes.
+  KEY [context] name [function] | KEY [context] name COMMAND text
+      (file) What a key does -- with a context, applies only where the
+      cursor is (for a mouse button, the pointer):
+        FILEAREA (FILEA)  the text, Top and End of File, hex columns,
+                          input mode
+        PREFIX (PRE)      the prefix area
+        CMDLINE (CMDL)    the command line
+        RESERVED (RES)    reserved lines (SET RESERVED)
+        SHADOW (SHAD)     shadow lines
+        GUTTER (GUT)      git's markers and the folding marks
+        IDLINE (ID)       the ID line
+        STATUS (STAT)     the status area
+      A key's setting for its context comes first, then its setting
+      for everywhere (no context, or SET Fn), then its default.  SET KEY
+      CMDLINE A-UP COMMAND ? with SET KEY FILEAREA A-UP CURSORUP: Alt-Up
+      brings back commands on the command line and moves the cursor in
+      the text.  By default, in FILEAREA ENTER is RETURN, TAB is SOS
+      TABF and BTAB is SOS TABB (elsewhere ENTER, FIELDNEXT, FIELDPREV);
+      a setting for everywhere removes the default context bindings
+      (SET KEY ENTER alone: Enter is ENTER in the text too), but not
+      explicit ones.  SET KEY context name alone removes the binding in
+      that context.  A mouse button bound in RESERVED, IDLINE ... moves
+      the cursor where clicked, so a macro can check EXTRACT /CURSOR/.
+
+      A function (the keys that do it unless given something else):
+        CURSORUP CURSORDOWN CURSORLEFT CURSORRIGHT (UP DOWN LEFT RIGHT)
+        HOME END        the start and end of the line in the text, else
+                        of the field
+        INSERTTOGGLE    (INS)
+        DELCHAR         (DEL)
+        BACKSPACE       (BS)
+        ERASEEOF        (C-E C-K)
+        FIELDNEXT FIELDPREV  (TAB BTAB, but in the text): the next or
+                        previous field
+        AREANEXT AREAPREV  the command line, the current line's text,
+                        its prefix area, in turn
+        TABCHAR         (C-TAB A-TAB): type a tab, inserted or over the
+                        character there, as insert mode is
+        RETURN          (ENTER in FILEAREA): the next line; with
+                        LINEJOIN ON and insert mode on, the line split
+                        at the cursor
+        UNDO            (C-Z): take back typing, then UNDO
+        NONE            nothing
+      ESC (on the command line clearing it, in the file area RESET ALL)
+      and the keys of lists and overlays are fixed.
+
+      COMMAND text: run an editor command, as SET KEY C-A COMMAND SOS
+      LINEADD -- or several, split at the LINEND character as it is
+      when the key is pressed (give the key with LINEND OFF, use it with
+      LINEND ON).  The command runs where the cursor is, which stays
+      there; ? alone brings back the commands one by one, as F6 does.
+      A macro's name runs the macro.  KEY name alone restores the key's
+      default (Enter is Enter; UP moves the cursor; a function key runs
+      its initial command).
+
+      Names: C-A..C-Z A-x ENTER A-ENTER TAB BTAB C-TAB A-TAB F1..F12
+      S-F1..S-F12 (or XEDIT's PF1..PF24, or F13..F24) UP DOWN ...
+      F1..F12 and S-F1..S-F12 are F1..F24: SET KEY S-F1 and SET F13 set
+      the same key, the last one given winning.  UP DOWN LEFT RIGHT HOME
+      END INS DEL PGUP PGDN and F1..F12 (PF1..PF24) also take C- A- S-
+      in any mix: C-HOME, S-UP, C-A-DEL, A-F5, C-F13 (C-S-F1) -- if the
+      terminal sends them.  With no binding, the key acts without
+      modifiers (C-UP moves up; on an F key Shift stays: C-S-F5 is
+      S-F5).  Mouse: MOUSE1..MOUSE5 WHEELUP WHEELDOWN WHEELLEFT
+      WHEELRIGHT (with S- A- C- modifiers, or SET MOUSE).  Like SET Fn,
+      keys are per-file: put them in the profile.
+      A chord is two names with a comma: SET KEY A-S,A-1 COMMAND TOP.
+      Its first key then waits for the second (it shows A-S-; Esc
+      forgets it), and alone does nothing.
+  KEYDef [context] name c text | KEYDef [context] name
+      (file) Key name runs the commands in text, separated by character
+      c whatever LINEND is: SET KEYDEF C-A ; TOP; LOCATE /x/.  QUERY KEY
+      shows it.  KEYDEF name alone: the default again.  A context as for
+      SET KEY.
+  LASTLorc [text]
+      (view) What SCHANGE takes as the last LOCATE, CLOCATE or CHANGE.
+  LINEJoin ON|OFF
+      (file) ON: in the text, Enter with insert mode on splits the line
+      at the cursor (the rest on a new line below, indented as
+      AUTOINDENT has it; at the start of the line or in its indentation,
+      a blank line above); Del at or past the end of a line's text joins
+      the next line there, stripping its leading blanks; Backspace in a
+      line's first column joins it to the end of the line above.  OFF
+      (the default): Enter goes to the next line; Del and Backspace stop
+      at the ends of the line.
+  LINENd ON [c] | OFF
+      (view) The character separating commands on one line (#).
+  LSP ON|OFF
+      (global) Run language servers (lsp/NAME.json in the config path).
+  MACRO ON|OFF
+      (view) ON: a macro of a command's (or a prefix command's) name
+      runs instead of it; COMMAND name never runs a macro.  Not in a
+      profile that is a list of commands: there only MACRO name runs
+      one.  HELP MACROS.
+  MACROPath path | OFF
+      (global) The directories macros are looked for in, colon-separated
+      like $PATH, replacing $IEDIT_PATH and the configuration path's
+      macros directories (OFF restores them).  . (or an empty entry, as
+      in PATH) is the current directory when a macro is looked up; *
+      expands to the default directories; ~ is the home directory.
+      Directory names may contain blanks; a backslash escapes the next
+      character (\: colon, \\ backslash, \  trailing or leading blank).
+      SET MACROPATH .:* checks the current directory first.  Usually
+      set in a profile's [dir] section (HELP CONFIGURATION).  QUERY
+      MACROPATH lists the directories searched.
+  MASK Immed [text] | MASK Define | MASK Modify
+      (view) What a new line starts as (ADD, INPUT, REPLACE, A, I), to
+      type over.  Define and Modify put the scale or the mask on the
+      command line to type over; Enter makes it the mask.
+  MOUSE ON|OFF | button [function | COMMAND text | KEYDEF c text]
+      (global; buttons: file) ON|OFF turns mouse reporting on or off:
+      left clicks place the cursor, left drags mark a block (shown as it
+      grows), the wheel scrolls.  A button (LEFT|MIDDLE|RIGHT,
+      MOUSE1..MOUSE5, WHEELUP/DOWN/LEFT/RIGHT, with C-/A-/S- modifiers)
+      runs a function or command when clicked or rolled (MOUSE1 fires on
+      release without drag so dragging still marks blocks).  With no
+      action, resets the button to its default.
+  MSGLine ON pos [p] [Overlay] | OFF
+      (view) The message line's row (n, -n, M, M+n, M-n) and up to p
+      rows for messages.  The first is kept blank unless OVERLAY; the
+      others are written over what is there only while there are that
+      many messages.  On the command line's row (CMDLINE TOP, MSGLINE ON
+      2), the command line stays visible, and a message covers it until
+      the next key press.  Messages that do not fit (or when OFF)
+      appear in an overlay box.
+  MSGMode ON|OFF [Short|Long]
+      (view) Show messages?  OFF in a macro hides what its commands say.
+  NONDisp [c]
+      (global) Character shown for non-displayable characters (default:
+      blank).
+  NUMber ON|OFF
+      (view) Line numbers in the prefix area.
+  OCCurrences ON|OFF
+      (global) When typing pauses on a name, highlight other uses of it
+      (from a language server): HELP LSP.
+  PAn [BEFORE|AFTER|ONLY|IGNORE] [text|TABKEY|NULLKEY|COPYKEY]
+      (file) What PA key n does (Alt-1..Alt-3); PA2 defaults to NULLKEY,
+      PA3 to ?.  A PA key sends nothing typed on the screen (a 3270
+      short read).
+  PENDing ON string | BLOCK string | ERROR string | OFF
+      (file) For a prefix macro: put string in the pending list on the
+      current line -- ON to run next time, BLOCK as one end of a block
+      (it waits), ERROR to display ?string until the next Enter -- or
+      remove the line's entry (OFF).  HELP MACROS.
+  Point .name [OFF]
+      (file) Name (or unname) the current line; also allowed on Top or
+      End of File, which .name then makes current.
+  PREfix ON|OFF|Nulls [Left|Right] | PREfix Synonym new old
+      (view; SYNONYM: global) The prefix area and its side; another name
+      for a prefix command or prefix macro.
+  RANge target1 target2
+      (view) Limit the file commands see; RANGE alone: all of it.
+  READOnly ON|OFF
+      (file) ON prevents changes to the file's text -- any command,
+      prefix command, or typing that would modify it is refused ("File
+      is read-only"), as are UNDO and REDO; the ID line shows R/O.  The
+      cursor still enters the text (to mark a block, say), and SAVE,
+      RELOAD, marks, and tags still work.  OFF (the default) allows
+      editing again.  IEDIT fileid (READONLY and iedit -readonly set it.
+  REGex ON|OFF [c]
+      (view) Regular-expression targets and their lead-in character.
+  RESERved pos [color] text | pos OFF
+      (file) A line of text kept on a row.
+  REXX OOREXX|REGINA|AUTO|OFF|path
+      (global) The interpreter for REXX macros (default: the file rexx
+      in the configuration path, else AUTO -- whichever host is built).
+      HELP REXX says more.
+  SCALe ON|OFF [pos]
+      (view) The scale line and its row.
+  SCOPE Display|All
+      (view) Do commands see hidden lines?
+  SCReen n [Horizontal|Vertical] | Size r1 r2 ... | Width c1 c2 ...
+         | Define lines cols row col ...
+      (global) Split the terminal into logical screens.  A new screen
+      shows the next file in the ring (the same file when there is only
+      one); fewer screens keep the one the command came from (SCREEN 1:
+      its file alone).  DEFINE places each screen (lines by cols, top
+      left at row, col): up to 16 screens, each at least 5 by 20,
+      inside the terminal without overlapping (QUERY SCREEN shows
+      DEFINE and the four numbers for each).
+  SELect [+|-]n [target]
+      (file) Set (or change) the selection level of lines.
+  SEMantic ON|OFF
+      (global) Color names by what a language server says they are
+      (semantic tokens), over the grammar's colors: HELP LSP.
+  SHADow ON|OFF
+      (view) A shadow line for each run of hidden lines.
+  SHOWClass ON|OFF
+      (global) ON: the status row shows the syntax class at the cursor
+      (KEYWORD, COMMENT ...), reflecting edits on screen even before
+      Enter; QUERY SYNRULE says which rule made it, and why.
+  SHOWMatch target | OFF
+      (view) Show every place a string target matches, as LOCATE would
+      find it (CASE, ARBCHAR, ZONE, `regex`), in the color MATCH: the
+      text's own colors reversed, unless SET COLOR MATCH says otherwise
+      (SET COLOR MATCH DEFAULT BOLD: the same colors, bold).
+  SPAN ON|OFF [Blank|Noblank [n|*]]
+      (view) May a string target span lines?
+  SPELL ON|ALL [language] | OFF
+      (view) Mark misspelled words (the SPELL color), checked by aspell
+      or else hunspell ($IEDIT_SPELLER names another).  ON: text of the
+      classes named by the grammar (SET SPELLCLASS), or all words in a
+      file without a grammar; ALL: every word.  language: en_GB, de ...
+      (default: the speller's locale).  All-caps or mixed-case words,
+      words next to a digit, and words in a path, address, or file name
+      are skipped.  SPELL jumps to them and corrects them.
+  SPELLClass syntax class ... | syntax DEFAULT
+      (global) The classes SET SPELL ON checks in files of a syntax
+      (TEXT: text no rule colors), instead of those its grammar's spell
+      line names; DEFAULT: its grammar's again (with none, COMMENT
+      STRING).  QUERY SPELLCLASS [syntax] shows them, and where they
+      come from.
+  SPILL ON|OFF|WORD
+      (view) What happens to text pushed past TRUNC.
+  STAY ON|OFF
+      (view) ON: the current line stays where it is -- after a failed
+      search, and after a command acting on lines (CHANGE, SHIFT, SORT,
+      COPY, DUPLICAT, REPEAT ...); it moves only for a locate, the /
+      prefix command, or when it is itself deleted or moved.  OFF: the
+      last line looked at or acted on becomes current.
+  STAYOPEN ON|OFF
+      (global) ON: closing the last file (QUIT, FILE, CANCEL) opens the
+      file pick list instead of exiting; Esc there exits.  Defaults to
+      ON when started with the pick list (no file named, -pick, or a
+      directory), OFF when started with files.
+  STReam ON|OFF
+      (view) ON: a column target's string (CLOCATE, CDELETE) is looked
+      for past the current line too, to the end (top) of the file or
+      range: CLOCATE moves the current line there, and CDELETE deletes
+      to it, over the lines between.  OFF: in the current line only.
+  SYNCOLor class|* [color ...] | class OFF
+      (global) The color of a syntax class: KEYWORD, COMMENT, STRING
+      and the others a grammar names.
+  SYNonym ON|OFF | SYNonym [LINEND c] new [n] definition
+      (view; the synonyms: global) Command synonyms.
+  SYNTax OFF|AUTO|name|RELOAD
+      (file) Color the file by a grammar (syntax/NAME.syn); HELP
+      GRAMMARS says how to write one.
+  TABDisplay ON|OFF
+      (view) Draw tabs as an arrow and a line.
+  TABLine ON|OFF [pos]
+      (view) A T in each tab column, on a row (-3); see the TABL prefix
+      command.
+  TABS c1 c2 ...
+      (view) The tab columns: Tab and Shift-Tab in the text (SOS TABF
+      and TABB, and TABKEY) go to the next or previous one, unless SET
+      INDENT gives levels instead.  With insert mode on, Tab pushes the
+      text at the cursor right to it, and Shift-Tab pulls it back over
+      blanks -- in a file indented with tabs (TABSIN ON), inserted
+      space uses tabs followed by blanks, and indentation is normalized
+      the same way (never blanks before a tab); with insert mode off
+      they only move the cursor.  E.g. TABSIN ON 8 with TABS 1 5 9 ...
+      (or INDENT 4): indentation 4 is 4 blanks, 8 a tab, 12 a tab and 4
+      blanks.
+  TABSIn ON|OFF [n]
+      (file) Show tabs expanded every n columns (8); they are saved as
+      tabs.  With ON, gaps created by typing past line end or pressing
+      Tab use tabs followed by blanks.
+  TEXTWrap ON|OFF
+      (view) Show long lines on several rows.
+  TIMEcheck ON|OFF
+      (file) Refuse to save over a file changed on disk since it was
+      read, and say so as soon as it changes.
+  TITle ON|OFF [format]
+      (global) Put the file in the terminal's title bar, as format
+      says: %n the file's name, %p its full path, %a * if it has
+      unsaved changes (default: iedit - %n).  The terminal's own title
+      is restored on exit (and with OFF).
+  TOFeof ON|OFF
+      (view) OFF: the Top and End of File lines are blank.
+  TRAILing ON|OFF|REMOVE|SINGLE|EMPTY
+      (file) Trailing blanks.  ON keeps them, including on edited lines;
+      REMOVE keeps them but does not write them; OFF drops them; SINGLE
+      and EMPTY write one blank on every line, or on an empty one.
+  TRunc n|*
+      (view) The last column a change may reach.
+  VARblank ON|OFF
+      (view) Does a blank in a target match any number of blanks?
+  Verify [ON|OFF] [[Hex] c1 c2|*] ...
+      (view) The columns shown, side by side, some in hex.
+  WRap ON|OFF
+      (view) Do searches go round the end of the file?
+  Zone c1 c2|*
+      (view) The columns searched and changed.
+  APL  ETMODE  FULLREAD  REMOTE  TEXT
+      (global) Accepted and remembered for XEDIT profiles; they do
+      nothing here.
+  IMAGE  IMPCMSCP  NULLS  SERIAL  SIDCODE
+      (view) Accepted and remembered for XEDIT profiles; they do nothing
+      here.
+  RECFM
+      (file) Accepted and remembered for XEDIT profiles; it does nothing
+      here.
+
+QUERY AND EXTRACT
+
+      Every SET option can be queried.  QUERY shows a setting as SET
+      takes it; EXTRACT gives the same values, and adds the screen row
+      for CMDLINE, CURLINE, SCALE and TABLINE (CURLINE also includes
+      the line text, whether it was changed or added this session:
+      ON|OFF, then OLD|OLD CHANGED|NEW|NEW CHANGED, and its selection
+      level).  Items that are not settings:
+
+  ACTion
+      Has the file been changed or saved?
+  ALT
+      Changes since the last AUTOSAVE, and since the last save.
+  BLOCK
+      The marked block: kind, lines, columns.
+  CLIPboard
+      SET CLIPBOARD's setting, and the program it uses.
+  COLumn
+      The column pointer.
+  CTLchar [c]
+      ON, the escape character and the control characters (OFF if there
+      are none); for c, PROTECT or NOPROTECT, its color and extended
+      highlighting, HIGH, NOHIGH or INVISIBLE, and PS0.
+  CURDir
+      The editor's current directory (SET CURDIR).
+  CURSor [INSERT|OVERTYPE]
+      Where the cursor is, on the screen and in the file (or a shape);
+      EXTRACT also gives where it was at the attention (.5-.8) and its
+      priority (.9, 0).
+  EOF  TOF
+      Is the current line End / Top of File?
+  EOL  TOL
+      Is the column pointer past the end of the zone (the line), before
+      its start?
+  FLscreen
+      The first and last lines of the file on the screen.
+  FMode  FName  FType
+      The file's directory, name, extension.
+  INPmode
+      ON in input mode (INPUT, REPLACE, POWERINP).
+  KEY [context] name | KEY *
+      What SET KEY has given a key (a function or a command): QUERY
+      shows its setting for everywhere and a line for each context
+      given one; with a context, what it does there (EXTRACT: one
+      value).  KEY *: all the keys given one, each context's under the
+      key -- with what each function does, and where it does something
+      different, and Esc, which is fixed.
+  LASTmsg
+      The last message.
+  LENgth
+      The current line's length in characters, counting each tab as 1
+      (unlike WIDTH).
+  LIne
+      The current line's number.
+  LScreen
+      The logical screen's size and place.
+  MOUSE [button|*]
+      ON or OFF; with * or a button name (MIDDLE, RIGHT, MOUSE2 ...),
+      what SET MOUSE or SET KEY gave it.
+  NBFile
+      How many files are in the ring.
+  NBScope
+      How many lines SCOPE has (in the range), and which of them the
+      current line is (0 if not one).
+  PENDing [BLOCK] [OLDNAME] name|* [target1 [target2]]
+      Return the first pending prefix entry from the top matching name
+      (as typed; OLDNAME matches after SET PREFIX SYNONYM), or any (*),
+      limited to BLOCK entries if BLOCK is given, between target1 (from
+      Top of File) and target2 (from target1).  Returns line, name as
+      typed, resolved name, BLOCK (or empty), and operand.  If none
+      matches, PENDING.0 is 0.
+  RING
+      How many files are in the ring, and the identification line of
+      each (EXTRACT: RING.1 how many, RING.2 ... the files).
+  SEARch target
+      Every line a string target matches, wherever it is in the file:
+      "line column text" (column as the screen counts, text as in the
+      file), as LOCATE matches (CASE, ZONE, ARBCHAR, `regex`).  The
+      current line does not move.  In a macro: EXTRACT ,SEARCH /x/,
+      (use a delimiter not present in the target).
+  SIZe
+      How many lines the file has.
+  SYNRule [line col]
+      What colors a place, and why: at the cursor (where it was, if
+      in the text; else the current line at the column pointer), or
+      at line col.  Lines "class CLASS (from the rule, a capture, or a
+      keyword)", "token from to text", "rule file:line the rule",
+      "state STATES", and "lsp CLASS" if a language server colors it
+      over the grammar.  SET KEY C-Q COMMAND QUERY SYNRULE asks at the
+      cursor; EXTRACT /SYNRULE/ gives the lines to a macro.
+  TARGet
+      Where the last target was found: the line and column of its first
+      character, then of its last.
+  TERMinal
+      DISPLAY.
+  UNIQueid
+      The file's number in the session and its count of AUTOSAVEs.
+  UPDate  UNTil
+      OFF and nothing: there are no update files.
+  VERSIon
+      The editor's version: git describe of the tree it was built from
+      (the last tag and the commits since, or the commit; -dirty if it
+      had uncommitted changes), else what make VERSION= gave.  An alpha,
+      beta or rc also gives the commit's short hash after a +
+      (iedit-2.1-rc1+1a2b3c4).
+  VERShift
+      How far LEFT/RIGHT have moved the file area (-n after LEFT n).
+  Width
+      The longest line's length, in columns (there is no limit).
+  =
+      The command = runs again.
+
+KEYS
+
+      The defaults; SET KEY and SET Fn change them (HELP GUIDE KEYS,
+      HELP GUIDE YOUR OWN KEYS).
+
+  Enter
+      In the file text: to the next line -- with AUTOINDENT ON at its
+      indentation (if it is blank, that of the nearest line above with
+      text, one level deeper after an opening bracket), else at the
+      first column.  With SET LINEJOIN ON and insert mode on: the line
+      split at the cursor (SET LINEJOIN).  Elsewhere: ENTER.
+  Alt-Enter
+      ENTER from anywhere.
+  F1-F12, Shift-F1-F12
+      The function keys, F1-F24 (XEDIT's PF1-PF24): what SET Fn gives
+      them.
+  Alt-1, Alt-2, Alt-3
+      PA1-PA3 (PA1 also stops a macro).
+  Ctrl-L
+      CLEAR.
+  PgUp, PgDn
+      BACKWARD, FORWARD.
+  Tab, Shift-Tab
+      In the text: SOS TABF, SOS TABB -- the next / previous TABS column
+      (SET INDENT: level); with insert mode on, pushes text to that stop
+      or pulls it back.  Elsewhere: next / previous field.  On the
+      command line after a command that takes a file name (IEDIT, GET,
+      PUT, FILE, SAVE, SHELL ...), Tab completes the file name before
+      the cursor; when several match, a second Tab lists them.
+  Alt-Tab, Ctrl-Tab
+      Put in a tab character.
+  Home, End
+      In the file text: the line's first column / its end (scrolling
+      to it if it is not shown).  Elsewhere: the start / end of the
+      field.
+  Ins, Esc
+      Toggle insert mode / turn it off (RESET).  Inserting and deleting
+      move the rest of the line too, past the screen's edge or the
+      VERIFY columns; TRUNC still stops them.
+  Del, Backspace, Ctrl-E (Ctrl-K)
+      Delete a character / the one before / to the end of the line,
+      the part off the screen too (on the command line, of it).  With
+      SET LINEJOIN ON, Del at the end of a line joins the next line and
+      Backspace at its start joins it to the line above.
+  Ctrl-Z, Ctrl-Y
+      Take back typing not yet entered, then UNDO / REDO.
+  Ctrl-Space
+      LSP COMPLETE.
+  Ctrl-]
+      CMATCH: to the matching bracket.
+  Alt-S
+      LSP SIGNATURE: the parameters of the call the cursor is in.
+  Ctrl-C, Ctrl-X, Ctrl-V
+      CLIPBOARD COPY, CUT, PASTE.
+  arrows
+      Move where there is something to type in; off the file area's
+      edges they scroll.
+
+STARTING
+
+  iedit [options] [+line[:col]] [--] [file[:line[:col]] ...]
+  iedit [options] -pick [directory] [pattern ...]
+  iedit --remote [--wait] [+line[:col]] file[:line[:col]] ...
+  iedit -version | -help
+      Edit the files named: the first is shown, the others wait in the
+      ring.  With none, choose one from the pick list.  iedit -help
+      lists the options briefly.  Each option may have one dash or two
+      (-pick, --pick); -- ends the options (a name after it is a file,
+      even one starting with - or +).
+  -p profile
+      The profile to run: a file, or a macro's name.  Without -p:
+      $IEDIT_PROFILE, else profile.iedit (or profile.xedit) in the
+      configuration path -- ./.iedit, the project's .iedit,
+      ~/.config/iedit, /etc/iedit -- else the macro PROFILE.  A profile
+      holds one command per line, or is a macro if it begins with #!
+      (named .iedit or .xedit): HELP CONFIGURATION.
+      docs/profile.sample sets every default and can be copied.
+  -noprof
+      Run no profile.
+  -nosys
+      Use nothing from /etc/iedit: its profile, macros, grammars and the
+      rest.  IEDIT fileid (NOSYS does the same for one file.
+  -readonly
+      Open the files read-only (SET READONLY).
+  -pick [directory] [pattern ...]
+      Choose a file from a pick list of those below the directory (the
+      current one if none is given), or a new file with no name.
+      Patterns narrow it, as IEDIT (PICK: a part of the path, a
+      wildcard, or !pattern to leave some out -- quote them from the
+      shell: '*.c' '!*.o').  A directory named as a file is the same.
+  +line[:col]  /  file:line[:col]
+      Start at that line, and column, of the file; file:line:col is for
+      tools such as Sublime Merge.  If a file literally named file:line
+      exists, it is opened as is.
+  --remote [--wait]
+      Open the files in the editor already running, as IEDIT
+      file:line:col would: the one with the first file's project open
+      (its git work tree, else its directory), else the one with the
+      nearest project holding it, else the most recently used.  With
+      none running, start one -- here, or, when launched without a
+      terminal (by Sublime Merge, say), in a new terminal window in the
+      file's project.  The terminal is $IEDIT_TERMINAL, else $TERMINAL,
+      else xdg-terminal-exec, else x-terminal-emulator; all but the
+      first need a display ($DISPLAY or $WAYLAND_DISPLAY), as
+      $IEDIT_TERMINAL may name one that needs none (tmux new-window,
+      say).  With none, iedit says so and fails: exit code 1 (2 when it
+      has no files to open, or a name it cannot send).  Under tmux, the
+      editor's window and pane are selected.  --wait: return only when
+      the files have left its ring (QUIT, FILE), as git wants of an
+      editor (git config core.editor "iedit --remote --wait").
+  -version
+      Say the version (as QUERY VERSION) and end.
+  -help, -h
+      List the options briefly, and end.
+  A project's .iedit
+      A .iedit (the current directory's or the project's) is used only
+      if you say so when the editor starts; "always" and "never" are
+      remembered in ~/.local/state/iedit/trust.
+  Files dropped
+      Files dragged into the terminal open at once -- unless the cursor
+      is on a line of a file, when the editor asks whether to open them
+      or paste their names.  This may not work in every terminal: it
+      needs a terminal emulator that supports drag and drop, which
+      pastes the files' paths (or file:// URIs) for the editor to read.
+  File names
+      May be in 'single' or "double" quotes, or escape spaces, quotes,
+      or ( with a backslash; a leading ~ is the home directory.

@@ -1,0 +1,28 @@
+# vt: -a -r 16 -c 60
+# files: sample.c
+# edit: sample.c
+# Syntax coloring (SET SYNTAX AUTO by the extension): keywords, types,
+# strings, numbers, comments, the preprocessor; SET COLOR of a token
+# class; a comment opened by typing in the file area colors the lines
+# after it
+# (the keys as they were when this test was written: Tab and Shift-Tab
+# jump between the areas, Enter is Enter everywhere)
+text set key tab areanext
+keys enter
+text set key btab areaprev
+keys enter
+text set key enter
+keys enter
+text :3
+keys enter
+text query syntax
+keys enter
+screen
+text set syncolor comment yellow on blue
+keys enter
+keys tab
+text /*
+keys enter
+screen
+text qquit
+keys enter

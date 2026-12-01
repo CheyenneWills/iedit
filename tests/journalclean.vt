@@ -1,0 +1,22 @@
+# vt: -r 12 -c 64
+# setup: d=state/iedit/journal && mkdir -p $d && printf 'IEDIT JOURNAL 1\nFILE /etc/passwd\nBASE - -\nPID 1\n' > $d/a && printf 'IEDIT JOURNAL 1\nFILE /nonexistent/gone.txt\nBASE - -\nPID 1\n' > $d/b && printf 'IEDIT JOURNAL 1\nFILE /etc/hosts\nBASE - -\nPID 1\n' > $d/c && touch -d '40 days ago' $d/a $d/b
+# covers: cmd/iedit/journal.go
+# JOURNAL LIST shows the journals left behind (age, state, the file;
+# one whose file is gone says so); JOURNAL CLEAN deletes those not
+# changed for 30 days, JOURNAL CLEAN * the rest.  (PID 1 is not an
+# editor, so they are all left behind.)
+text journal list
+keys enter
+screen
+keys esc
+wait 0.3
+text journal clean
+keys enter
+text journal list
+keys enter
+screen
+keys esc
+wait 0.3
+text journal clean *
+keys enter
+screen

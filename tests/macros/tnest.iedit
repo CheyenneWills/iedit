@@ -1,0 +1,5 @@
+#!/usr/bin/env python3
+# runs another macro
+import iedit
+rc = iedit.cmd("tsh a b")["rc"]
+iedit.msg("nested rc %d, then %d" % (rc, iedit.cmd("macro tfail")["rc"]))

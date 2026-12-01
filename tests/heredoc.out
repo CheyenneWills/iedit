@@ -1,0 +1,132 @@
++--------------------------------------------------+
+| doc.sh  Size=5 Line=0 Col=1 Alt=0                |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|===== * * * Top of File * * *                     |
+|      |...+....1....+....2....+....3....+....4....|
+|===== #!/bin/sh                                   |
+|===== cat <<EOF >out                              |
+|===== if x                                        |
+|===== EOF                                         |
+|===== if y                                        |
+|====>                                             |
+|                                I E D I T  1 File |
++--------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+eeeeedfffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeedeeeegggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeedggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeedgggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeedaaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+aaaaabeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = B,b0,f1
+  d = b235,f4
+  e = b0,f2
+  f = b0,f6
+  g = b0,f3
++--------------------------------------------------+
+| doc.sh  Size=5 Line=2 Col=1 Alt=1                |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|===== * * * Top of File * * *                     |
+|===== #!/bin/sh                                   |
+|===== cat <<END >out                              |
+|      |...+....1....+....2....+....3....+....4....|
+|===== if x                                        |
+|===== EOF                                         |
+|===== if y                                        |
+|===== * * * End of File * * *                     |
+|                                                  |
+|====>                                             |
+|                                I E D I T  1 File |
++--------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+cccccdfffffffffccccccccccccccccccccccccccccccccccc
+gggggdgggghhhhhggggggggggggggggggggggggggggggggggg
+bbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+cccccdhhhhcccccccccccccccccccccccccccccccccccccccc
+cccccdhhhccccccccccccccccccccccccccccccccccccccccc
+cccccdhhhhcccccccccccccccccccccccccccccccccccccccc
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaabcccccccccccccccccccccccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b0,f2
+  d = b235,f4
+  e = b0,f4
+  f = b0,f6
+  g = B,b0,f1
+  h = b0,f3
++--------------------------------------------------+
+| doc.sh  Size=5 Line=2 Col=1 Alt=1                |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|===== * * * Top of File * * *                     |
+|===== #!/bin/sh                                   |
+|===== cat <<END >out                              |
+|      |...+....1....+....2....+....3....+....4....|
+|===== if x                                        |
+|===== EOF                                         |
+|===== if y                                        |
+|===== * * * End of File * * *                     |
+|                                                  |
+|====>                                             |
+|                                I E D I T  1 File |
++--------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+cccccdfffffffffccccccccccccccccccccccccccccccccccc
+gggggdgggghhhhhggggggggggggggggggggggggggggggggggg
+bbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+cccccdhhhhcccccccccccccccccccccccccccccccccccccccc
+cccccdhhhccccccccccccccccccccccccccccccccccccccccc
+cccccdhhhhcccccccccccccccccccccccccccccccccccccccc
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaabcccccccccccccccccccccccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b0,f2
+  d = b235,f4
+  e = b0,f4
+  f = b0,f6
+  g = B,b0,f1
+  h = b0,f3
+cursor 15,7
+---- doc.sh after the run:
+#!/bin/sh
+cat <<EOF >out
+if x
+EOF
+if y

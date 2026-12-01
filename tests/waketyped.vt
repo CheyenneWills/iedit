@@ -1,0 +1,27 @@
+# vt: -r 10 -c 60
+# setup: mkdir -m 700 run && printf 'one\ntwo is here\nthree\nfour\n' > g.txt
+# env: XDG_RUNTIME_DIR=$PWD/run
+# edit: g.txt
+# covers: cmd/iedit/events.go cmd/iedit/watch.go cmd/iedit/remote.go
+# News from outside comes at once even with something typed and not
+# entered: a change on disk is said with a command half typed (kept, the
+# cursor where it was, and finished after); iedit --remote, for the file
+# shown, goes to the line sent, a change typed in a file line taken.
+wait 0.3
+text loc /fo
+wait 0.2
+shell echo five >> g.txt
+wait 1
+screen
+cursor
+text ur/
+keys enter
+screen
+mouse press 4 9
+mouse release 4 9
+text XY
+wait 0.2
+shell $root/iedit --remote g.txt:3:1
+wait 0.5
+screen
+cursor

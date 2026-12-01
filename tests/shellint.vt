@@ -1,0 +1,16 @@
+# vt: -r 8 -c 50
+# covers: cmd/iedit/cmds.go
+# Ctrl-C while SHELL runs a command interrupts the command, not the
+# editor: with the terminal given back the editor gets the SIGINT too,
+# and ignores it until it takes the terminal again.
+text shell sleep 3
+keys enter
+wait 0.5
+keys c-c
+wait 1
+screen
+keys enter
+wait 1
+screen
+text qquit
+keys enter

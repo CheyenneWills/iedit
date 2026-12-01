@@ -1,0 +1,44 @@
+# vt: -r 7 -c 60
+# setup: seq 1 40 | sed 's/^/line /' > f.txt
+# edit: f.txt
+# covers: cmd/iedit/keys.go cmd/iedit/set.go cmd/iedit/query.go cmd/iedit/core.go
+# PF names in SET KEY, with modifiers (C-PF13 is C-S-F1); SET KEY S-F1
+# and SET PF13 are the same key, the last given counting, and SET KEY
+# S-F1 alone gives it back its initial setting; a key given ? brings
+# back the commands one by one.
+text set key c-pf5 command :3
+keys enter
+text set key s-pf1 command :4
+keys enter
+text query pf13
+keys enter
+screen
+keys esc
+text set pf13 :7
+keys enter
+text query key s-f1
+keys enter
+screen
+keys esc
+text set key c-pf13 command :9
+keys enter
+text query key c-s-f1
+keys enter
+screen
+keys esc
+text set key a-up command ?
+keys enter
+text :1
+keys enter
+text :2
+keys enter
+keys a-up
+screen
+keys a-up
+screen
+keys esc
+text set key s-f1
+keys enter
+text query pf13
+keys enter
+screen

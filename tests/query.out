@@ -1,0 +1,133 @@
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                      |
+|ZONE 1 *                                                    |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== /* sample */                                          |
+|===== line two                                              |
+|=====         indented with a tab                           |
+|===== line four is a much longer line that goes on and on pa|
+|===== last line                                             |
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                      |
+|PF8 BEFORE FORWARD                                          |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== /* sample */                                          |
+|===== line two                                              |
+|=====         indented with a tab                           |
+|===== line four is a much longer line that goes on and on pa|
+|===== last line                                             |
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                      |
+| ┌ Messages ──────────────────────────────────────────────┐ |
+| │ ALT 0 0                                                │ |
+| │ APL OFF                                                │ |
+| │ ARBCHAR OFF $                                          │ |
+| │ AUTOINDENT ON                                          │ |
+| │ AUTOSAVE OFF                                           │ |
+|=│ BACKUP OFF .bak                                        │ |
+| │ BFSLINE NL                                             │.|
+|=│ CASE MIXED RESPECT                                     │ |
+|=│ CMDLINE ON                                             │ |
+|=│ COLOR ARROW    DEFAULT NONE HIGH PS0                   │ |
+|=│ COLOR BLOCK    WHITE REVVIDEO NOHIGH PS0               │a|
+|=│ COLOR BRACKET  YELLOW ON BLUE NONE HIGH PS0            │ |
+|=└ 1-12 of 180 -- Esc close  / search  : help ────────────┘ |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                      |
+| ┌ Messages ──────────────────────────────────────────────┐ |
+| │ AUTOINDENT ON                                          │ |
+| │ AUTOSAVE OFF                                           │ |
+| │ BACKUP OFF .bak                                        │ |
+| │ BFSLINE NL                                             │ |
+| │ CASE MIXED RESPECT                                     │ |
+|=│ CMDLINE ON                                             │ |
+| │ COLOR ARROW    DEFAULT NONE HIGH PS0                   │.|
+|=│ COLOR BLOCK    WHITE REVVIDEO NOHIGH PS0               │ |
+|=│ COLOR BRACKET  YELLOW ON BLUE NONE HIGH PS0            │ |
+|=│ COLOR BRACKETE WHITE ON RED NONE HIGH PS0              │ |
+|=│ COLOR CBLOCK   YELLOW REVVIDEO NOHIGH PS0              │a|
+|=│ COLOR CMDLINE  DEFAULT NONE NOHIGH PS0                 │ |
+|=└ 4-15 of 180 -- Esc close  / search  : help ────────────┘ |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                      |
+| ┌ Messages ──────────────────────────────────────────────┐ |
+| │ TABSIN ON 8                                            │ |
+| │ TEXT OFF                                               │ |
+| │ TEXTWRAP OFF                                           │ |
+| │ TIMECHECK ON                                           │ |
+| │ TITLE ON iedit - %n                                    │ |
+|=│ TOFEOF ON                                              │ |
+| │ TRAILING ON                                            │.|
+|=│ TRUNC *                                                │ |
+|=│ VARBLANK OFF                                           │ |
+|=│ VERIFY OFF 1 *                                         │ |
+|=│ WRAP OFF                                               │a|
+|=│ ZONE 1 *                                               │ |
+|=└ 169-180 of 180 -- Esc close  / search  : help ─────────┘ |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                      |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== /* sample */                                          |
+|===== line two                                              |
+|=====         indented with a tab                           |
+|===== line four is a much longer line that goes on and on pa|
+|===== last line                                             |
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
++------------------------------------------------------------+
+cursor 15,12
+---- sample.txt after the run:
+/* sample */
+line two
+	indented with a tab
+line four is a much longer line that goes on and on past the edge of an eighty column screen for sure
+last line

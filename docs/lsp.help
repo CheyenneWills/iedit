@@ -1,0 +1,164 @@
+LSP: LANGUAGE SERVERS
+
+  A language server is a program that knows a language: it finds
+  mistakes as you type, and can report what a name is, jump to
+  definitions, complete words, apply fixes, and rename symbols.  The
+  editor uses any server that speaks the Language Server Protocol
+  (LSP).  HELP GUIDE LANGUAGE SERVERS is the short version; HELP TOPICS
+  lists the other topics.
+
+TURNING IT ON
+
+  SET LSP ON starts a server for each file type that has one configured
+  (LSP is OFF by default, since a server is an external program).  Put
+  SET LSP ON in your profile to have it always.  QUERY LSP says
+  whether it is on and which server the file has; LSP (or LSP STATUS)
+  lists the servers running.
+
+WHAT IT DOES
+
+  Diagnostics (the server's errors and warnings) show on their lines:
+  E, W, I or H (error, warning, information, hint) beside the line, and
+  the text underlined in the DIAGERROR, DIAGWARNING or DIAGINFO color.
+  The mark goes in a column of its own with SET GUTTER ON, else in the
+  gap between the prefix area and the text (in place of a git mark
+  there); with neither the gutter nor the prefix area on, there is no
+  mark, only the underline.  When there are no other
+  messages, the current line's diagnostics are shown on the message
+  line.
+
+  LSP Next, LSP Prev     to the next or previous line with one
+  LSP Diagnostics        all of the file's, as messages
+  LSP Hover              what the server says about the name at the
+                         cursor
+  LSP DEFinition         to where it is defined (reading in another
+                         file if need be)
+  LSP REFerences         where it is used, as messages
+  LSP COMPLete           complete the word before the cursor
+                         (Ctrl-Space): a list, narrowed as you type;
+                         Enter puts the choice in (a function's
+                         signature is then shown, the cursor between
+                         its brackets)
+  LSP SIGnature          the parameters of the call the cursor is in,
+                         highlighting the active one with >> and <<
+                         (Alt-S), along with its documentation and any
+                         overloads of the function
+  LSP FIX                the server's fixes for the cursor's line: a
+                         list to choose from (a single quick fix is
+                         applied immediately; refactorings are always
+                         offered in the list)
+  LSP REName newname     rename what is at the cursor, in every file
+                         (files not being edited are read in, and left
+                         changed but not saved)
+  LSP FORmat [target|BLOCK]
+                         lay out the whole file; or the lines from the
+                         current line up to the target, as other
+                         commands take one (LSP FORMAT 30: this line and
+                         the 29 after it); or the marked block's lines
+  LSP RESTART, LSP STOP  this file's server
+
+COLORING BY THE SERVER
+
+  A server that knows what each name is -- a parameter, a type made
+  with typedef, a macro, a function being defined or called -- can say
+  so (semantic tokens: clangd does, pylsp does not).  The editor asks
+  after each change, and colors each name by its class over what the
+  grammar gave it; a line you are typing on keeps the grammar's colors
+  until the server answers.  Only a class with a color shows, so give
+  the ones you want one with SET SYNCOLOR:
+
+    PARAM       a parameter
+    FUNCTION    a function or method being declared or defined
+    CALL        one being used
+    TYPE        a type, class, struct, enum, interface or type
+                parameter
+    VARIABLE  PROPERTY  ENUMMEMBER  MACRO  NAMESPACE  EVENT  DECORATOR
+                the others, by their LSP names
+
+  Keywords, comments, strings, numbers and operators are left to the
+  grammar.  SET SEMANTIC OFF disables it; server coloring runs only
+  when SET SYNTAX is not OFF (with AUTO, the server still colors files
+  that have no grammar).  For example:
+
+    SET SYNCOLOR PARAM RGB:849EEC
+    SET SYNCOLOR MACRO RGB:7FFF00 HIGH
+    SET SYNCOLOR ENUMMEMBER RGB:87CEFA
+
+  clangd also reports lines disabled by preprocessor directives (#if 0,
+  or an undefined #ifdef): they are shown in the INACTIVE color (gray),
+  and SET SEMANTIC OFF disables both.
+
+WHERE ELSE A NAME IS
+
+  When typing pauses (a second) with the cursor on a name in the file,
+  the server is asked where else that name appears, and those places are
+  highlighted with the OCCURRENCE background (OCCWRITE, underlined too,
+  where it is assigned); the text keeps its own colors.  Any change
+  clears them until the cursor rests on a name again.  Give the areas a
+  color of their own (SET COLOR OCCURRENCE YELLOW) to show them in it
+  instead; SET OCCURRENCES OFF stops it.
+
+  From the command line, "the cursor" is the current line and column
+  pointer.  From a key -- SET KEY F2 COMMAND LSP DEFINITION -- it is
+  where the cursor is, and the cursor moves to the place.  The changes
+  COMPLETE, FIX, RENAME and FORMAT make are undone with UNDO like any
+  other.
+
+CONFIGURING A SERVER
+
+  A server is configured by a file NAME.json in an "lsp" directory of
+  the configuration path (HELP CONFIGURATION) -- ~/.config/iedit/lsp
+  for your own; your file overrides a shipped one of the same name.
+  The editor comes with clangd.json (C and C++) and pylsp.json
+  (Python).  An example:
+
+    // comments and trailing commas are allowed
+    {
+      "command": ["pylsp"],
+      "extensions": ["py", "pyi"],
+      "languageId": "python",
+      "rootMarkers": ["pyproject.toml", "setup.py", ".git"],
+      "initializationOptions": {},
+      "settings": {"pylsp.plugins.flake8.enabled": true}
+    }
+
+  command
+      The program and its arguments.  It is found through $PATH.
+  extensions
+      The file extensions it is for.
+  languageId
+      The language's name for the server: one name, or a table of
+      extension to name ({"c": "c", "cpp": "cpp"}).
+  rootMarkers
+      Files or directories that mark the top of a project.  The
+      nearest directory above the file with one of them is the
+      project; if none are found, the file's directory is used.  One
+      server runs for each configuration and project.
+  initializationOptions
+      Sent to the server verbatim when it starts.
+  settings
+      The server's settings, sent when it starts and whenever it asks.
+      Keys may be written with dots -- "pylsp.plugins.flake8.enabled"
+      -- which stand for nested tables.
+
+  The server's own documentation says which settings it has.
+
+WHEN SOMETHING GOES WRONG
+
+  - "No language server for this file": no configuration has the
+    file's extension, or LSP is OFF.
+  - A server that fails to start, or exits unexpectedly, is reported in
+    a message along with the last lines it wrote to standard error (kept
+    in a file in $TMPDIR, normally /tmp).
+  - $IEDIT_LSP_TRACE names a file to which every message to and from
+    the servers is added: the place to look when a server does not do
+    what you expect.
+  - PA1 (Alt-1) gives up on a server that does not answer; the editor
+    waits ten seconds at most anyway.
+
+  Formatting: with clangd, LSP FORMAT uses clang-format, following the
+  nearest .clang-format above the file; pylsp uses autopep8 or yapf,
+  whichever is installed.
+
+  Not supported: automatic completion and signature popups while typing
+  (invoke them with keys), and code lenses.

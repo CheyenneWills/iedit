@@ -1,0 +1,39 @@
++--------------------------------------------------+
+| long.txt  Size=1 Line=1 Col=71 Alt=0             |
+|String needle found; --- PF6 set for selective CHA|
+|                                                  |
+|===== * * * Top of File * * *                     |
+|===== xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxneedle|
+|      ..+....4....+....5....+....6....+....7|...+.|
+|===== * * * End of File * * *                     |
+|                                                  |
+|====>                                             |
+|1,71                            I E D I T  1 File |
++--------------------------------------------------+
++--------------------------------------------------+
+| long.txt  Size=1 Line=1 Col=71 Alt=1             |
+|String needle changed to pin                      |
+|                                                  |
+|===== * * * Top of File * * *                     |
+|===== xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxpin he|
+|      ..+....4....+....5....+....6....+....7|...+.|
+|===== * * * End of File * * *                     |
+|                                                  |
+|====>                                             |
+|1,71                            I E D I T  1 File |
++--------------------------------------------------+
++--------------------------------------------------+
+| long.txt  Size=1 Line=1 Col=71 Alt=1             |
+|String needle changed to pin                      |
+|                                                  |
+|===== * * * Top of File * * *                     |
+|===== xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxpin he|
+|      ..+....4....+....5....+....6....+....7|...+.|
+|===== * * * End of File * * *                     |
+|                                                  |
+|====>                                             |
+|1,71                            I E D I T  1 File |
++--------------------------------------------------+
+cursor 5,45
+---- long.txt after the run:
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxneedle here

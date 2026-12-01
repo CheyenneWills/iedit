@@ -1,0 +1,7 @@
+/iedit
+/iedit-synconv
+__pycache__/
+rexx/iedit-rexx-oorexx
+rexx/iedit-rexx-regina
+dist/
+HANDOFF.md

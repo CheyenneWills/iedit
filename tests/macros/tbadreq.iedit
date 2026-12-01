@@ -1,0 +1,5 @@
+#!/bin/sh
+echo "FROB x"
+read reply
+echo "MSG unknown request: $reply"
+read reply

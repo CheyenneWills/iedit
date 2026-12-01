@@ -1,0 +1,21 @@
+# vt: -r 16 -c 60
+# QUERY on the message line; STATUS, more lines than the message lines
+# hold, in a box over the screen: Down and End scroll it, Esc closes it
+# and the message lines are empty again
+text query zone
+keys enter
+screen
+text q pf8
+keys enter
+screen
+text status
+keys enter
+screen
+keys down down down
+screen
+keys end
+screen
+keys esc
+screen
+text qquit
+keys enter

@@ -1,0 +1,24 @@
+# vt: -r 14 -c 64
+# edit: -
+# covers: cmd/iedit/iedit.go cmd/iedit/fuzzy.go
+# Started with no file named, the editor offers the files
+# below the current directory and a new file with no name, first; typing
+# narrows the list (the new file then comes last).  Choosing the new file
+# edits UNNAMED, only in memory: FILE needs a fileid, FILE name writes it.
+# Started so, STAYOPEN is ON: filing the last file brings the pick list
+# back (new.txt in it now); Esc ends the editor.
+screen
+text samp
+screen
+keys bs bs bs bs
+keys enter
+screen
+text input hello
+keys enter
+text file
+keys enter
+screen
+text file new.txt
+keys enter
+screen
+keys esc

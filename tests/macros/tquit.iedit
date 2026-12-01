@@ -1,0 +1,4 @@
+#!/usr/bin/env python3
+import iedit
+iedit.cmd("qquit")
+iedit.msg("still running after QQUIT")

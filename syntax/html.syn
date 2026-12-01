@@ -1,0 +1,42 @@
+# HTML
+syntax HTML
+# (SET SPELL ON checks the text and comments, not the tags)
+spell TEXT COMMENT
+extensions html htm xhtml shtml vue
+
+set namec = letters digits "_-:."
+
+name      ::= any(letters "_:") [span(namec)]
+ws        ::= span(blank)
+# a tag's start, as far as its name; its attributes may go on over
+# several lines (state TAG)
+tagstart  ::= "<" ["/"] name
+
+state INIT
+   "<!--" arb "-->"               => COMMENT
+   "<!--" rem                     => COMMENT -> COMMENT
+   "<!" break(">") ">"            => PREPROC     # <!DOCTYPE html>
+   tagstart                       => KEYWORD -> TAG
+   "&" ("#" span(letters digits) | span(letters digits)) ";" => BUILTIN
+
+# inside a tag: attributes, then > (or />)
+state TAG
+   ["/"] ">"                      => KEYWORD -> INIT
+   name                           => TYPE        # attribute names
+   quoted('"')                    => STRING
+   quoted("'")                    => STRING
+   '"' rem                        => STRING -> VALUE2
+   "'" rem                        => STRING -> VALUE1
+
+# an attribute value over several lines
+state VALUE2
+   break('"') '"'                 => STRING -> TAG
+   rem                            => STRING
+
+state VALUE1
+   break("'") "'"                 => STRING -> TAG
+   rem                            => STRING
+
+state COMMENT
+   arb "-->"                      => COMMENT -> INIT
+   rem                            => COMMENT

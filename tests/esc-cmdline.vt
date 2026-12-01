@@ -1,0 +1,45 @@
+# vt: -r 12 -c 50
+# setup: printf 'one\ntwo\nthree\nfour\n' > f.txt
+# edit: f.txt
+# Esc on the command line clears it; Ctrl-Z brings the text
+# back.  In the file area Esc is RESET ALL: a pending prefix command
+# (the first of a CC pair) and the block are forgotten.  Insert mode
+# is left as it is (only Ins switches it), the status row's ^ showing
+# it.
+# (Tab and Shift-Tab in the text moving field by field, as when this
+# test was written)
+text set key filearea tab
+keys enter
+text set key filearea btab
+keys enter
+text locate /two/
+keys ins
+screen
+keys esc
+screen
+cursor
+keys c-z
+screen
+keys esc
+keys ins
+text mark line 3 4
+keys enter
+text query block
+keys enter
+screen
+text :1
+keys enter
+keys up up up up up
+cursor
+keys btab
+text cc
+keys enter
+screen
+keys up up up up up
+cursor
+keys esc
+screen
+keys f12
+text query block
+keys enter
+screen

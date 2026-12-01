@@ -1,0 +1,33 @@
+# vt: -r 14 -c 60
+# Block-mode editing: nothing reaches the file until an AID key.  Tab is
+# set back to the 3270 field tab for this test (SET KEY TAB FIELDNEXT).
+# (the keys as they were when this test was written: Tab and Shift-Tab
+# jump between the areas, Enter is Enter everywhere)
+text set key tab areanext
+keys enter
+text set key btab areaprev
+keys enter
+text set key enter
+keys enter
+text set key tab fieldnext
+keys enter
+text next 2
+keys enter
+# Tab from the command line wraps to the first unprotected field
+keys tab tab tab tab tab
+cursor
+# overtype, insert mode, then erase EOF on the next line
+text LINE
+keys ins
+text *ins*
+keys ins
+keys tab tab
+keys c-e
+screen
+keys enter
+screen
+text quit
+keys enter
+screen
+text file
+keys enter

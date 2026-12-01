@@ -1,0 +1,119 @@
++--------------------------------------------------+
+| sample.txt  Size=5 Line=2 Col=1 Alt=0            |
+|Input mode:                                       |
+|                                                  |
+|                                                  |
+|* * * Top of File * * *                           |
+|/* sample */                                      |
+|line two                                          |
+||...+....1....+....2....+....3....+....4....+....5|
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|====> * * * Input Zone * * *                      |
+|                                Input-mode 1 File |
++--------------------------------------------------+
++--------------------------------------------------+
+| sample.txt  Size=7 Line=4 Col=1 Alt=1            |
+|                                                  |
+|* * * Top of File * * *                           |
+|/* sample */                                      |
+|line two                                          |
+|first new line                                    |
+|second                                            |
+||...+....1....+....2....+....3....+....4....+....5|
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|====> * * * Input Zone * * *                      |
+|                                Input-mode 1 File |
++--------------------------------------------------+
++--------------------------------------------------+
+| sample.txt  Size=7 Line=4 Col=1 Alt=1            |
+|                                                  |
+|===== * * * Top of File * * *                     |
+|===== /* sample */                                |
+|===== line two                                    |
+|===== first new line                              |
+|===== second                                      |
+|      |...+....1....+....2....+....3....+....4....|
+|=====         indented with a tab                 |
+|===== line four is a much longer line that goes on|
+|===== last line                                   |
+|===== * * * End of File * * *                     |
+|====>                                             |
+|                                I E D I T  1 File |
++--------------------------------------------------+
++--------------------------------------------------+
+| sample.txt  * * * P o w e r   T y p i n g  Alt=1 |
+|second                                            |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
++--------------------------------------------------+
++--------------------------------------------------+
+| sample.txt  * * * P o w e r   T y p i n g  Alt=2 |
+|new paragraph                                     |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
++--------------------------------------------------+
++--------------------------------------------------+
+| sample.txt  Size=10 Line=7 Col=1 Alt=2           |
+|                                                  |
+|===== first new line                              |
+|===== second                                      |
+|===== the quick brown fox jumps over the lazy dog |
+|===== and keeps on running far away               |
+|===== new paragraph                               |
+|      |...+....1....+....2....+....3....+....4....|
+|=====         indented with a tab                 |
+|===== line four is a much longer line that goes on|
+|===== last line                                   |
+|===== * * * End of File * * *                     |
+|====>                                             |
+|                                I E D I T  1 File |
++--------------------------------------------------+
++--------------------------------------------------+
+| sample.txt  Size=10 Line=7 Col=1 Alt=2           |
+|                                                  |
+|===== first new line                              |
+|===== second                                      |
+|===== the quick brown fox jumps over the lazy dog |
+|===== and keeps on running far away               |
+|===== new paragraph                               |
+|      |...+....1....+....2....+....3....+....4....|
+|=====         indented with a tab                 |
+|===== line four is a much longer line that goes on|
+|===== last line                                   |
+|===== * * * End of File * * *                     |
+|====>                                             |
+|                                I E D I T  1 File |
++--------------------------------------------------+
+cursor 13,7
+---- sample.txt after the run:
+/* sample */
+line two
+	indented with a tab
+line four is a much longer line that goes on and on past the edge of an eighty column screen for sure
+last line

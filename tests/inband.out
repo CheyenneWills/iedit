@@ -1,0 +1,63 @@
++--------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0            |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|===== * * * Top of File * * *                     |
+|      |...+....1....+....2....+....3....+....4....|
+|===== /* sample */                                |
+|===== line two                                    |
+|=====         indented with a tab                 |
+|====>                                             |
+|                                I E D I T  1 File |
++--------------------------------------------------+
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                      |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== /* sample */                                          |
+|===== line two                                              |
+|=====         indented with a tab                           |
+|===== line four is a much longer line that goes on and on pa|
+|===== last line                                             |
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
++--------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0      |
+|                                            |
+|                                            |
+|                                            |
+|===== * * * Top of File * * *               |
+|      |...+....1....+....2....+....3....+...|
+|===== /* sample */                          |
+|===== line two                              |
+|====>                                       |
+|                          I E D I T  1 File |
++--------------------------------------------+
++--------------------------------------------+
+|                                            |
+|                                            |
+|                                            |
+|                                            |
+|                                            |
+|                                            |
+|                                            |
+|                                            |
+|                                            |
+|                                            |
++--------------------------------------------+
+cursor 9,12
+---- sample.txt after the run:
+/* sample */
+line two
+	indented with a tab
+line four is a much longer line that goes on and on past the edge of an eighty column screen for sure
+last line

@@ -1,0 +1,14 @@
+# vt: -a -r 16 -c 50
+# covers: cmd/iedit/syntax.go syntax/sh.syn
+# setup: printf '#!/bin/sh\ncat <<EOF >out\nif x\nEOF\nif y\n' > doc.sh
+# edit: doc.sh
+# Grammar variables (P . x, *x) carried in the state: a here-document is
+# colored as a string up to the line that is its word alone; when the
+# word is changed (EOF to END) the lines after it are colored again, so
+# "EOF" is now part of the document and "if y" too.
+screen
+text :2
+keys enter
+text c /EOF/END/
+keys enter
+screen

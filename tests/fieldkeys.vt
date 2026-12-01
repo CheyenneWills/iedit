@@ -1,0 +1,99 @@
+# vt: -r 14 -c 60
+# files: numbers.txt
+# edit: numbers.txt
+# covers: cmd/iedit/screen.go cmd/iedit/keys.go
+# The default keys in the file area.  Tab and Shift-Tab go
+# field by field (prefix area, text, the next line's prefix area ...),
+# from the command line round to the first field at the top.  Enter in
+# the text goes to the start of the next line (past the scale line),
+# scrolling a line at the bottom and staying put on the last line of the
+# file; typed changes are kept until an AID key.  Enter on the command
+# line or in the prefix area is Enter; Alt-Enter in the text is Enter
+# too, and the cursor goes to the command line.  Home and End go to the
+# start and the end of the field; Alt-Tab puts in a tab character.  The
+# status row shows the cursor's place in the file.
+# (Tab and Shift-Tab in the text moving field by field, as when this
+# test was written)
+text set key filearea tab
+keys enter
+text set key filearea btab
+keys enter
+text :3
+keys enter
+# from the command line to the top: the Top of File prefix area, then
+# line 1's prefix area and text
+keys tab
+cursor
+keys tab tab
+cursor
+# Shift-Tab: back to line 1's prefix area, then Top of File's
+keys btab
+cursor
+keys btab
+cursor
+# Shift-Tab from there wraps round to the command line
+keys btab
+cursor
+# Tab from line 3's text (current, row 7) goes to line 4's prefix area,
+# below the scale line
+keys tab tab tab tab tab tab tab
+cursor
+keys tab
+cursor
+keys tab
+cursor
+# Home and End in the text
+keys right right right home
+cursor
+keys end
+cursor
+# Enter in the text: line 5, then 6, then 7 on the bottom row (typing on
+# the way: overtyped, not yet sent)
+keys home
+text X
+keys enter
+cursor
+text Y
+keys enter enter
+cursor
+screen
+# on the bottom row Enter scrolls a line; the typing is kept
+keys enter
+cursor
+screen
+# Alt-Enter: Enter, and the cursor goes to the command line
+keys a-enter
+cursor
+# Alt-Tab in the text of line 2 puts in a tab (expanded to the next tab
+# stop)
+text :2
+keys enter
+keys tab tab tab tab tab
+cursor
+text ab
+keys ins a-tab ins
+text c
+keys a-enter
+screen
+# Enter in the prefix area runs a prefix command: D on line 1
+keys tab tab
+cursor
+text d
+keys enter
+screen
+# Enter on the last line of the file stays there
+text bottom
+keys enter
+keys btab btab
+cursor
+keys enter
+cursor
+# the status row shows where the cursor is: brought up to date when the
+# screen is redrawn, and when typing pauses for a second
+keys up right right
+screen
+wait 1.5
+screen
+keys f12
+text qquit
+keys enter

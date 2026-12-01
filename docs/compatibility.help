@@ -1,0 +1,194 @@
+IEDIT AND XEDIT: WHAT IS THE SAME, WHAT IS ADDED, WHAT DIFFERS
+
+  IEDIT follows XEDIT: its commands with their minimum abbreviations,
+  prefix commands, targets, SET, QUERY, EXTRACT and STATUS, function
+  keys and initial settings, so an XEDIT user can sit down and work, and
+  a PROFILE XEDIT runs.  Where XEDIT's manuals are silent, IEDIT does
+  what XEDIT does.  This is the one place that says where IEDIT is not
+  XEDIT; the rest of the help describes IEDIT as it is.  (New to the
+  XEDIT family of editors?  HELP NEW first.)
+
+WHAT IEDIT ADDS
+
+  Commands
+      CLIPBOARD COPY|CUT|PASTE   the system's clipboard
+      CMATCH                     to the matching bracket
+      FILLBOX, OVERLAYBOX        fill or overlay a box block
+      FOLD                       hide (or show) the lines of a block
+      FUZZY                      find a line by typing some of it
+      IGIT                       what changed against git; blame
+      JOURNAL                    recovers unsaved changes after an
+                                 unexpected exit
+      LSP                        language servers
+      MARK LINE|STREAM|BOX       mark a block
+      REDO                       make again what UNDO took back
+      RELOAD [FORCE]             read the file from disk again
+      SET READONLY               a file not to be changed
+      SHELL (and CMS)            run a shell command, or a shell; or
+                                 with -TERMINAL, its output shown as
+                                 it comes
+      SHOWKEY                    what a key sends
+      SPELL                      spell checking
+      TAG                        tag the lines a target matches
+                                 (SET HIGHLIGHT TAGGED)
+      PROJECT, PGREP, PCHANGE,   macros shipped with the editor for
+      PRCHANGE                   listing, searching, and changing a
+                                 project's files
+
+  SET options
+      AUTOINDENT, BACKUP, CLIPBOARD, CURDIR, CURSOR's shape, FUZZY
+      EXCLUDE, IGIT, GUTTER, INDENT, JOURNAL, KEY and KEYDEF (any key,
+      chords, mouse buttons), LINEJOIN, LSP, MACROPATH, MOUSE,
+      OCCURRENCES, REGEX, REXX, SEMANTIC, SHOWCLASS, SHOWMATCH, SPELL,
+      SPELLCLASS, STAYOPEN, SYNTAX and SYNCOLOR (syntax coloring from
+      grammar files), TABDISPLAY, TABSIN, TEXTWRAP, TIMECHECK, TITLE,
+      TRAILING.
+
+  QUERY and EXTRACT
+      BLOCK, CLIPBOARD, KEY, MOUSE, SEARCH (every line a target
+      matches), SYNRULE (which grammar rule colors a place), VERSION.
+
+  Targets
+      `regex`, a regular expression (SET REGEX), and BLOCK.
+
+  Starting
+      iedit with no file, a directory, or -pick opens a pick list of
+      files.  Also added: file:line[:col] and +line[:col]; drag and drop
+      to open files (in terminals that support it); -nosys; and iedit
+      --remote [--wait] to open files in a running editor.
+
+  And
+      Macros in any language (with a Python library), and in REXX via
+      ooRexx or Regina; user-defined syntax grammars and iedit-synconv
+      for converting other editors' grammars; the configuration path
+      (.iedit, ~/.config, /etc/iedit); sectioned profiles ([startup]
+      once, plus [file ...], [syntax ...], and [dir ...]) that can
+      INHERIT the next profile; multiple screens; and the status row's
+      cursor position, git branch, and running macro.
+
+WHAT GOES FURTHER THAN XEDIT
+
+  COPY and MOVE          also BLOCK; COPY into another file
+  UPPERCAS, LOWERCAS     also BLOCK
+  UNDO                   to any depth, and REDO
+  HELP                   this help: entries, topics, the guide, search
+  SET COLOR              backgrounds, 256 colors, RGB, more names, and
+                         the areas IEDIT adds
+  IEDIT fileid           file:line[:col]; (PICK, (MEMORY, (NOSYS
+  XEDIT                  another name for IEDIT
+
+WHAT IS DIFFERENT, ON PURPOSE
+
+  Keys -- the screen is a terminal, not a 3270:
+  - Enter in the text of the file acts as a "return": the cursor goes
+    to the next line -- at its indentation, with AUTOINDENT -- and
+    changes you typed wait until an attention key is pressed.  On the
+    command line and in the prefix area Enter is ENTER; Alt-Enter is
+    ENTER anywhere.  SET KEY ENTER gives XEDIT's behavior back.
+  - SET LINEJOIN ON (off by default): Enter with insert mode on
+    splits the line at the cursor, Del at the end of a line joins the
+    next one, and Backspace at its start joins it to the line above.
+  - Tab and Shift-Tab move field by field, as a 3270's Tab and BackTab
+    do -- except in the text, where they are SOS TABF and SOS TABB (the
+    TABS columns, or SET INDENT's levels).  SET KEY FILEAREA TAB alone
+    restores field-by-field Tab in the text area.
+  - Home and End go to the start and end of the line, scrolling there if
+    need be (F12, CURSOR HOME, still goes to the command line).
+  - Moving off an edge of the file area, or typing past its right edge,
+    scrolls the file instead of wrapping the cursor around the screen.
+  - Inserting and deleting move the whole rest of the line, including
+    what is off the screen or outside the VERIFY columns; a 3270 moves
+    only what is shown, and refuses an insert once the field is full.
+    TRUNC still holds.  Ctrl-E (ERASE EOF) likewise erases to the end
+    of the line, not of the part shown.
+  - The arrow keys only go where something can be typed -- and onto
+    the Top of File and End of File lines, for SOS LINEADD and the
+    like, though nothing can be typed there.  In the text of the file
+    they stay within the text; Alt-Enter or F12 leaves it.
+  - Ctrl-Z first takes back what you typed and have not yet entered,
+    then runs UNDO.
+  - Esc on the command line clears it (Ctrl-Z brings it back); in the
+    file area it runs RESET ALL, clearing pending prefix commands and
+    any marked block.
+  - XEDIT calls the function keys PF keys (a 3270's Program Function
+    keys); IEDIT calls them F1 to F12, as a PC keyboard does, and
+    Shift-F1 to Shift-F12 are F13 to F24 (XEDIT's PF13 to PF24).  The
+    commands take XEDIT's names too -- SET PF3 is SET F3, likewise SOS
+    PFn, QUERY PFn and EXTRACT /PFn/.  QUERY F5 answers as F5, and
+    SHOWKEY, QUERY KEY and messages say F5; QUERY PF (and STATUS) list
+    the keys as XEDIT does, PF01 to PF24, and a macro's READ gives
+    XEDIT's names (PF3).
+  - SET KEY can bind commands to the cursor keys, Home, End, PgUp, PgDn,
+    Ins, Del, and the F keys with Ctrl, Alt, or Shift modifiers (C-HOME,
+    S-UP).
+
+  The screen:
+  - The command line scrolls sideways, so commands can be longer than
+    the screen; the arrow shows <===>, ===>> or <==>> when some of it is
+    out of sight.
+  - The status row shows where the cursor is in the file (line,column),
+    and ^ (a little after it) while insert mode is on.
+  - With NUMBER ON the prefix area widens for files of 99,999 lines or
+    more, so line numbers are never truncated.
+  - The first character typed in a prefix area blanks the rest of it,
+    and the prefix area is always overtyped, even in insert mode.
+  - Messages that do not fit the message lines appear in a box over the
+    screen that can be scrolled (and searched), rather than on a
+    cleared screen.
+
+  Settings and commands:
+  - SET CASE defaults to MIXED RESPECT for every file; XEDIT's default
+    depends on the file type (UPPERCASE for most).
+  - SYNONYM definitions and PREFIX SYNONYM are global (shared across all
+    files), not per-file.
+  - A key's commands (SET Fn, KEY, KEYDEF) leave the current line
+    unchanged regardless of STAY, unless the command moves it directly
+    (a target, NEXT, FIND ..., a macro) or deletes it.
+  - Accepted with no effect: MSGMODE SHORT (messages are always shown in
+    full), PREFIX NULLS (treated as ON), SET COLOR's PS0..PSF (EXTRACT
+    returns PS0), CURSOR's PRIORITY (EXTRACT /CURSOR/ .9 is 0), and SOS
+    NULLS.
+  - EXTRACT /CURSOR/ .5 to .8 (the attention-time position) always match
+    .1 to .4, because a CURSOR command moves the cursor only when the
+    screen is drawn.  EXTRACT /CURLINE/ adds a sixth value, the line's
+    selection level.
+  - QUERY LENGTH counts characters (a tab counts as 1); QUERY WIDTH
+    counts display columns (a tab counts as the columns it spans).
+    QUERY RING gives each file's path, size and position, not a CMS
+    fileid, RECFM and LRECL.
+  - AUTOSAVE writes its copy in ~/.local/state/iedit/autosave, not on a
+    file mode.
+  - PRESERVE and RESTORE save view settings only; they do not save file
+    settings that XEDIT also preserves (BFSLINE, FNAME, FTYPE, FMODE,
+    RECFM).
+  - A macro's READ takes ALL, CMDLINE, NOCHANGE, NUMBER, TAG and NOTAG;
+    stacked fields cover file lines (FIL), prefix areas (PRF), and
+    reserved-line input fields (RES).
+  - Return codes 4 (truncated) and 6 (subcommand rejected) are never
+    returned.
+
+  Files:
+  - Files are UTF-8 (or Latin-1), with real tabs, written back as they
+    were read.  Trailing blanks are kept (SET TRAILING).
+  - SAVE and FILE never leave a half-written file, refuse to overwrite a
+    file changed on disk since it was read (SET TIMECHECK), and can keep
+    a backup (SET BACKUP).
+  - File names may be quoted or have blanks escaped with \; ~ is the
+    home directory.
+
+NOT DONE
+
+  Not planned:
+  - Characters two columns wide.
+  - XEDIT's HELP menus (HELP shows IEDIT's own reference).
+  - The SI macro (AUTOINDENT covers it), RENUM, TRANSFER, STACK and CP.
+  - SET ESCAPE, PACK, TRANSLAT, LRECL, IMPMACRO, SEQ8 and TERMINAL
+    (QUERY TERMINAL is supported).
+  - SOS operations handled directly by terminal keys: DELBACK, DELCHAR,
+    DELEND, DELLINE, DELWORD, ENDCHAR, FIRSTCH, INSTOGG, LEFT, RIGHT,
+    MARGINL, MARGINR, QTAB, STARTEND, TABWORDB, TABWORDF, TOPEDGE,
+    BOTEDGE, EDIT, EXEC, UNDO.
+
+  SET options that mean nothing here (REMOTE, FULLREAD, NULLS, SERIAL,
+  SIDCODE, RECFM, TEXT, IMAGE, APL, ETMODE, IMPCMSCP) are accepted and
+  remembered, so a PROFILE XEDIT runs.

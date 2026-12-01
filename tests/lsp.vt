@@ -1,0 +1,64 @@
+# vt: -a -r 14 -c 60
+# files: lsp.fake
+# edit: lsp.fake
+# covers: cmd/iedit/lsp.go cmd/iedit/json.go tests/fakelsp.py tests/config/lsp/fake.json
+# SET LSP ON with a (fake) language server: it asks for its
+# settings and says what it got; its diagnostics are marked beside
+# their lines (E, W: in the gap, or with SET GUTTER ON in the gutter's
+# column for them) and color their text; the current line's show as messages.  HOVER after
+# a non-ASCII character (UTF-16 positions); DEFINITION; REFERENCES; NEXT
+# and PREV (which move as LOCATE does: the current line and column
+# pointer); DEFINITION from a key puts the cursor there; after a change
+# the marks follow by themselves.
+text set lsp on
+keys enter
+wait 1.5
+screen
+text :2
+keys enter
+cursor
+text :3
+keys enter
+text cl /alpha/
+keys enter
+text lsp hover
+keys enter
+screen
+text lsp def
+keys enter
+text lsp ref
+keys enter
+screen
+text :1
+keys enter
+text lsp next
+keys enter
+text lsp n
+keys enter
+text query line
+keys enter
+screen
+text lsp prev
+keys enter
+text lsp next
+keys enter
+text lsp next
+keys enter
+screen
+text set key f2 command lsp definition
+keys enter
+mouse press 7 18
+keys f2
+cursor
+keys f12
+text :2
+keys enter
+text c/BAD/ok/
+keys enter
+wait 1
+screen
+text set gutter on
+keys enter
+screen
+text qquit
+keys enter

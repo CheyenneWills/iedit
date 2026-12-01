@@ -1,0 +1,31 @@
+# vt: -r 12 -c 60
+# setup: printf 'first line\nsecond line\n' > f.txt && git init -q -b main . && git add f.txt && GIT_AUTHOR_DATE='2026-11-01T12:00:00+0000' GIT_COMMITTER_DATE='2026-11-01T12:00:00+0000' git -c user.name=Alice -c user.email=a@a commit -qm 'From Alice' && printf 'first line\nsecond line, changed\n' > f.txt && git add f.txt && GIT_AUTHOR_DATE='2026-11-02T12:00:00+0000' GIT_COMMITTER_DATE='2026-11-02T12:00:00+0000' git -c user.name=Bob -c user.email=b@b commit -qm 'From Bob'
+# edit: f.txt
+# covers: cmd/iedit/git.go cmd/iedit/layout.go
+# With IGIT BLAME ON the blame row follows the cursor: on a
+# line's text or in its prefix area, that line's (line 2: Bob's; line 1:
+# Alice's); elsewhere (the command line) the current line's (Alice's).
+# (Tab and Shift-Tab in the text moving field by field, as when this
+# test was written)
+text set key filearea tab
+keys enter
+text set key filearea btab
+keys enter
+text set igit on
+keys enter
+text igit blame on
+keys enter
+text :1
+keys enter
+screen
+keys up up
+cursor
+screen
+keys btab
+cursor
+screen
+keys up
+cursor
+screen
+keys f12
+screen

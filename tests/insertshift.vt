@@ -1,0 +1,48 @@
+# vt: -r 12 -c 60
+# covers: cmd/iedit/screen.go cmd/iedit/layout.go cmd/iedit/core.go
+# Inserting in a line shown only in part (VERIFY 1 30) moves
+# the rest of the line -- past column 30 -- along too, and deleting
+# pulls it back (each field carries its line's hidden tail).  Typing at
+# the field's right edge scrolls the view.  With TRUNC, an insert that
+# would push text past it is refused, as on a 3270.  END goes to the end
+# of the line, scrolling to it; Ctrl-E erases to the end of the line,
+# the part not shown too.
+text set verify 1 30
+keys enter
+text :3
+keys enter
+text cursor file 4 6
+keys enter ins
+text XYZ
+keys a-enter
+screen
+text cursor file 4 6
+keys enter del a-enter
+screen
+text cursor file 4 30
+keys enter
+text QR
+keys a-enter
+screen
+text set trunc 40
+keys enter
+text cursor file 4 3
+keys enter
+text W
+keys a-enter
+screen
+keys ins
+text set trunc *
+keys enter
+text left 2
+keys enter
+text cursor file 4 3
+keys enter end
+text !
+keys a-enter
+screen
+text cursor file 4 95
+keys enter c-e a-enter
+screen
+text file
+keys enter

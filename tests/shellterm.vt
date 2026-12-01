@@ -1,0 +1,27 @@
+# vt: -r 14 -c 60 -a
+# setup: printf 'one\ntwo\n' > f.txt && printf '#!/bin/sh\nprintf "\\033[31mred\\033[0m plain \\033[1;32mbold green\\033[0m\\n"\nprintf "\\tx\\n"\nprintf "step 1\\rstep 2 of 2\\n"\nwhile [ ! -f go ]; do sleep 0.05; done\necho later\nexit 3\n' > job.sh && chmod +x job.sh
+# edit: f.txt
+# SHELL -TERMINAL runs a command with its output shown as it
+# comes in a read-only file kept in memory, !command: its colors kept,
+# a tab expanded, a carriage return going back to the line's start.  A
+# row at the bottom says it is running, then how it ended (RC 3, also
+# said as a message in the file shown then).  The editor is not held up
+# meanwhile: another file is changed while it runs (the job waits for
+# the file go, made then).
+text shell -terminal ./job.sh
+keys enter
+wait 0.5
+screen
+keys f12
+text iedit f.txt
+keys enter
+text :1
+keys enter
+text c/one/ONE/
+keys enter
+shell touch go
+wait 0.5
+screen
+text iedit !./job.sh (memory
+keys enter
+screen

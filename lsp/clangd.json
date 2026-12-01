@@ -1,0 +1,8 @@
+// clangd, the C and C++ language server (LLVM)
+{
+  "command": ["clangd"],
+  "extensions": ["c", "h", "cc", "cpp", "cxx", "hh", "hpp", "hxx"],
+  "languageId": {"c": "c", "h": "c", "cc": "cpp", "cpp": "cpp", "cxx": "cpp",
+                 "hh": "cpp", "hpp": "cpp", "hxx": "cpp"},
+  "rootMarkers": ["compile_commands.json", "compile_flags.txt", ".git"]
+}

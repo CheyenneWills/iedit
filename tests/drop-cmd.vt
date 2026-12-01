@@ -1,0 +1,9 @@
+# vt: -r 8 -c 60
+# covers: cmd/iedit/screen.go cmd/iedit/drop.go
+# setup: printf 'two\n' > drop2.txt; printf 'extra\n' > extra.txt
+# Files dropped onto a command line with something on it are typed in at
+# the cursor (a line each put a blank apart), not opened: GET <drop>.
+text get
+keys space
+paste ./drop2.txt\n./extra.txt
+screen

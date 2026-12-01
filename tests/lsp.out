@@ -1,0 +1,314 @@
++------------------------------------------------------------+
+| lsp.fake  Size=4 Line=0 Col=1 Alt=0                        |
+|fake: greeting is 'hello'                                   |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== alpha beta                                            |
+|=====Egamma BAD delta                                       |
+|=====Wcafé warn alpha                                       |
+|===== beta end                                              |
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+bbbbbdaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+ccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+eeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeefeeeeeegggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeheeeeeiiiieeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+aaaaaceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+aaaaaaaaaaaaaaaaaaccccccccccccccccccccccccaaaaaaaaaaaaaaaaac
+  a = B,b0,f7
+  b = B,b0,f1
+  c = b0
+  d = b235,f4
+  e = b0,f2
+  f = B,U,b235,f1
+  g = B,U,b0,f1
+  h = B,U,b235,f3
+  i = B,U,b0,f3
+cursor 13,7
++------------------------------------------------------------+
+| lsp.fake  Size=4 Line=3 Col=11 Alt=0                       |
+|word alpha                                                  |
+|at line 3                                                   |
+|===== * * * Top of File * * *                               |
+|===== alpha beta                                            |
+|=====Egamma BAD delta                                       |
+|=====Wcafé warn alpha                                       |
+|      <...+....1|...+....2....+....3....+....4....+....5....|
+|===== beta end                                              |
+|===== * * * End of File * * *                               |
+|                                                            |
+|                                                            |
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccfccccccgggccccccccccccccccccccccccccccccccccccccccccccc
+bbbbbhbbbbbiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+jjjjjjaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+aaaaajcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaajjjjjjjjjjjjjjjjjjjjjjjjaaaaaaaaaaaaaaaaaj
+  a = B,b0,f7
+  b = B,b0,f1
+  c = b0,f2
+  d = b235,f4
+  e = b0,f4
+  f = B,U,b235,f1
+  g = B,U,b0,f1
+  h = B,U,b235,f3
+  i = B,U,b0,f3
+  j = b0
++------------------------------------------------------------+
+| lsp.fake  Size=4 Line=1 Col=1 Alt=0                        |
+|lsp.fake 1: alpha beta                                      |
+|lsp.fake 3: café warn alpha                                 |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== alpha beta                                            |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|=====Egamma BAD delta                                       |
+|=====Wcafé warn alpha                                       |
+|===== beta end                                              |
+|===== * * * End of File * * *                               |
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+bbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+dddddgddddddhhhddddddddddddddddddddddddddddddddddddddddddddd
+dddddidddddjjjjddddddddddddddddddddddddddddddddddddddddddddd
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+aaaaacdddddddddddddddddddddddddddddddddddddddddddddddddddddd
+aaaaaaaaaaaaaaaaaaccccccccccccccccccccccccaaaaaaaaaaaaaaaaac
+  a = B,b0,f7
+  b = B,b0,f1
+  c = b0
+  d = b0,f2
+  e = b235,f4
+  f = b0,f4
+  g = B,U,b235,f1
+  h = B,U,b0,f1
+  i = B,U,b235,f3
+  j = B,U,b0,f3
++------------------------------------------------------------+
+| lsp.fake  Size=4 Line=3 Col=6 Alt=0                        |
+|LINE 3                                                      |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== alpha beta                                            |
+|=====Egamma BAD delta                                       |
+|=====Wcafé warn alpha                                       |
+|      <...+|...1....+....2....+....3....+....4....+....5....|
+|===== beta end                                              |
+|===== * * * End of File * * *                               |
+|                                                            |
+|                                                            |
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddgddddddhhhddddddddddddddddddddddddddddddddddddddddddddd
+bbbbbibbbbbjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaacdddddddddddddddddddddddddddddddddddddddddddddddddddddd
+aaaaaaaaaaaaaaaaaaccccccccccccccccccccccccaaaaaaaaaaaaaaaaac
+  a = B,b0,f7
+  b = B,b0,f1
+  c = b0
+  d = b0,f2
+  e = b235,f4
+  f = b0,f4
+  g = B,U,b235,f1
+  h = B,U,b0,f1
+  i = B,U,b235,f3
+  j = B,U,b0,f3
++------------------------------------------------------------+
+| lsp.fake  Size=4 Line=3 Col=6 Alt=0                        |
+|No more diagnostics                                         |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== alpha beta                                            |
+|=====Egamma BAD delta                                       |
+|=====Wcafé warn alpha                                       |
+|      <...+|...1....+....2....+....3....+....4....+....5....|
+|===== beta end                                              |
+|===== * * * End of File * * *                               |
+|                                                            |
+|                                                            |
+|====> lsp next                                              |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddgddddddhhhddddddddddddddddddddddddddddddddddddddddddddd
+bbbbbibbbbbjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaacdddddddddddddddddddddddddddddddddddddddddddddddddddddd
+aaaaaaaaaaaaaaaaaaccccccccccccccccccccccccaaaaaaaaaaaaaaaaac
+  a = B,b0,f7
+  b = B,b0,f1
+  c = b0
+  d = b0,f2
+  e = b235,f4
+  f = b0,f4
+  g = B,U,b235,f1
+  h = B,U,b0,f1
+  i = B,U,b235,f3
+  j = B,U,b0,f3
+cursor 7,7
++------------------------------------------------------------+
+| lsp.fake  Size=4 Line=2 Col=1 Alt=1                        |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== alpha beta                                            |
+|===== gamma ok delta                                        |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|=====Wcafé warn alpha                                       |
+|===== beta end                                              |
+|===== * * * End of File * * *                               |
+|                                                            |
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+fffffdffffffffffffffffffffffffffffffffffffffffffffffffffffff
+bbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+cccccgccccchhhhccccccccccccccccccccccccccccccccccccccccccccc
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b0,f2
+  d = b235,f4
+  e = b0,f4
+  f = B,b0,f1
+  g = B,U,b235,f3
+  h = B,U,b0,f3
++------------------------------------------------------------+
+| lsp.fake  Size=4 Line=2 Col=1 Alt=1                        |
+|                                                            |
+|                                                            |
+|                                                            |
+|=====   * * * Top of File * * *                             |
+|=====   alpha beta                                          |
+|=====   gamma ok delta                                      |
+|        |...+....1....+....2....+....3....+....4....+....5..|
+|=====W  café warn alpha                                     |
+|=====   beta end                                            |
+|=====   * * * End of File * * *                             |
+|                                                            |
+|======>                                                     |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+cccccdddcccccccccccccccccccccccccccccccccccccccccccccccccccc
+fffffdddffffffffffffffffffffffffffffffffffffffffffffffffffff
+bbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+cccccgddccccchhhhccccccccccccccccccccccccccccccccccccccccccc
+cccccdddcccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccdddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b0,f2
+  d = b235,f6
+  e = b0,f4
+  f = B,b0,f1
+  g = B,U,b235,f3
+  h = B,U,b0,f3
++------------------------------------------------------------+
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  a = plain
+cursor 13,14
+---- lsp.fake after the run:
+alpha beta
+gamma BAD delta
+café warn alpha
+beta end

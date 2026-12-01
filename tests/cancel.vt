@@ -1,0 +1,21 @@
+# vt: -r 14 -c 60
+# files: numbers.txt
+# edit: sample.txt numbers.txt
+# CURSOR FILE / CURSOR CMDLINE; CANCEL quits the unchanged file and keeps
+# the changed one
+text :1
+keys enter
+text cursor file 2 6
+keys enter
+cursor
+keys f12
+text cursor cmdline 4
+keys enter
+cursor
+text c/sample/SAMPLE/
+keys enter
+text cancel
+keys enter
+screen
+text qquit
+keys enter

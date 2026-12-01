@@ -1,0 +1,34 @@
+# vt: -r 16 -c 40
+# setup: seq 1 40 | sed 's/^/line /' > w.txt
+# edit: w.txt
+# covers: cmd/iedit/core.go cmd/iedit/layout.go
+# The wheel scrolls three lines; the cursor stays on its line as it
+# moves, and once that line is off the screen stays on the top (or
+# bottom) row of the file area.  SET KEY A-UP COMMAND ? brings back the
+# last command.
+text set key a-up command ?
+keys enter
+text :12
+keys enter
+keys a-up
+screen
+keys esc
+keys up
+keys up
+keys up
+keys up
+cursor
+mouse wheeldown 5 20
+screen
+cursor
+mouse wheeldown 5 20
+mouse wheeldown 5 20
+screen
+cursor
+mouse wheelup 5 20
+mouse wheelup 5 20
+mouse wheelup 5 20
+mouse wheelup 5 20
+mouse wheelup 5 20
+screen
+cursor

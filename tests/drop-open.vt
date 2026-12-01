@@ -1,0 +1,22 @@
+# vt: -r 14 -c 60
+# covers: cmd/iedit/drop.go cmd/iedit/screen.go cmd/iedit/core.go cmd/iedit/fuzzy.go
+# setup: printf 'dropped one\nsecond\n' > 'drop one.txt'; printf 'dropped two\n' > drop2.txt; printf 'extra\n' > extra.txt
+# iedit: -noprof +2:6
+# +line:col places the cursor in the file text; dropping a file there
+# prompts to open or paste (P pastes, O opens), and dropping files when
+# on the empty command line opens them directly.
+screen
+cursor
+paste './drop one.txt'
+screen
+text p
+screen
+paste './drop one.txt'
+screen
+text o
+cursor
+screen
+paste ./drop2.txt\n./extra.txt
+screen
+text q ring
+keys enter

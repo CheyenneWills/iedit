@@ -1,0 +1,44 @@
+# JavaScript (and JSX)
+syntax JAVASCRIPT
+extensions js mjs cjs jsx
+interpreters node nodejs
+keywords KEYWORD async await break case catch class const continue
+keywords KEYWORD debugger default delete do else export extends finally
+keywords KEYWORD for from function if import in instanceof let new of
+keywords KEYWORD return static super switch this throw try typeof var
+keywords KEYWORD void while with yield get set as
+keywords BUILTIN true false null undefined NaN Infinity globalThis
+keywords BUILTIN console window document Math JSON Object Array String
+keywords BUILTIN Number Boolean Promise Symbol Map Set Error RegExp Date
+
+set idc = letters digits "_$"
+
+ident     ::= any(letters "_$") [span(idc)]
+ws        ::= span(blank)
+funcdef   ::= ("function" : KEYWORD) [ws] ["*" [ws]] (ident : FUNCTION)
+classdef  ::= ("class" : KEYWORD) ws (ident : TYPE)
+call      ::= (ident : keywords/CALL) &([ws] "(")
+# a template literal: `...`, which may go on over several lines
+tplbody   ::= arbno(span(~'`\\') | "\\" len(1))
+
+state INIT
+   "//" rem                       => COMMENT
+   "/*" arb "*/"                  => COMMENT
+   "/*" rem                       => COMMENT -> COMMENT
+   quoted('"')                    => STRING
+   quoted("'")                    => STRING
+   "`" tplbody "`"                => STRING
+   "`" rem                        => STRING -> TEMPLATE
+   any(digits) [span(idc ".")]    => NUMBER
+   funcdef                        => none
+   classdef                       => none
+   call                           => none
+   ident                          => keywords
+
+state COMMENT
+   arb "*/"                       => COMMENT -> INIT
+   rem                            => COMMENT
+
+state TEMPLATE
+   tplbody "`"                    => STRING -> INIT
+   rem                            => STRING

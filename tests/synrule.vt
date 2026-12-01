@@ -1,0 +1,31 @@
+# vt: -r 14 -c 70
+# covers: cmd/iedit/synquery.go cmd/iedit/syntax.go cmd/iedit/query.go
+# setup: printf 'int main(void)\n{\n    return 0; /* done */\n}\n' > q.c
+# edit: q.c
+# QUERY SYNRULE says what colors a place, and why: the
+# class (from the rule, a capture, or a keyword lookup), the token, the
+# grammar rule (file:line and its text) and the state.  At line and
+# column given; or, on a key, where the cursor is in the text.  A place
+# no rule colors says so.  EXTRACT /SYNRULE 3 15/ in a macro
+# (tests/macros/tsynrule.iedit) gives the same lines.
+text query synrule 1 1
+keys enter
+screen
+keys esc
+text query synrule 3 15
+keys enter
+screen
+keys esc
+text set key c-q command query synrule
+keys enter
+text cursor file 1 6
+keys enter
+keys c-q
+screen
+keys esc f12
+text query synrule 2 1
+keys enter
+screen
+text tsynrule
+keys enter
+screen

@@ -1,0 +1,3 @@
+#!/usr/bin/env python3
+import sys, iedit
+iedit.msg("args [%s] argv %s" % (iedit.args, sys.argv[1:]))

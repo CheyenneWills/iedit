@@ -1,0 +1,11 @@
+# vt: -r 14 -c 60
+# files: test.ieditrc
+# iedit: -p test.ieditrc
+# The profile runs before the first display: NUMBER ON and SCALE OFF show,
+# a bad line is reported with its line number, CASE M I applies
+screen
+text /LINE/
+keys enter
+screen
+text qquit
+keys enter

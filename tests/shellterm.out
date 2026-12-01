@@ -1,0 +1,157 @@
++------------------------------------------------------------+
+| !./job.sh  Size=3 Line=3 Col=1 Alt=0 R/O                   |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== red plain bold green                                  |
+|=====         x                                             |
+|===== step 2 of 2                                           |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== * * * End of File * * *                               |
+|                                                            |
+|                                                            |
+|running: ./job.sh   (SHELL -STOP stops it)                  |
+|====>                                                       |
+|                                         I E D I T  2 Files |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+cccccdfffcccccccggggggggggcccccccccccccccccccccccccccccccccc
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+hhhhhdhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+bbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+aaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b0,f2
+  d = b235,f4
+  e = b0,f4
+  f = b0,f1
+  g = B,b0,f2
+  h = B,b0,f1
+  i = R,b0,f4
++------------------------------------------------------------+
+| f.txt  Size=2 Line=1 Col=1 Alt=1                           |
+|!./job.sh: ended, RC=3                                      |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== ONE                                                   |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== two                                                   |
+|===== * * * End of File * * *                               |
+|                                                            |
+|                                                            |
+|====>                                                       |
+|                                         I E D I T  2 Files |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+bbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaacdddddddddddddddddddddddddddddddddddddddddddddddddddddd
+aaaaaaaaaaaaaaaaaacccccccccccccccccccccccaaaaaaaaaaaaaaaaaac
+  a = B,b0,f7
+  b = B,b0,f1
+  c = b0
+  d = b0,f2
+  e = b235,f4
+  f = b0,f4
++------------------------------------------------------------+
+| !./job.sh  Size=4 Line=4 Col=1 Alt=0 R/O                   |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== red plain bold green                                  |
+|=====         x                                             |
+|===== step 2 of 2                                           |
+|===== later                                                 |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== * * * End of File * * *                               |
+|                                                            |
+|                                                            |
+|ended, RC=3: ./job.sh                                       |
+|====>                                                       |
+|                                         I E D I T  2 Files |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+cccccdfffcccccccggggggggggcccccccccccccccccccccccccccccccccc
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+hhhhhdhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+bbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+aaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b0,f2
+  d = b235,f4
+  e = b0,f4
+  f = b0,f1
+  g = B,b0,f2
+  h = B,b0,f1
+  i = R,b0,f4
++------------------------------------------------------------+
+| !./job.sh  Size=4 Line=4 Col=1 Alt=0 R/O                   |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== red plain bold green                                  |
+|=====         x                                             |
+|===== step 2 of 2                                           |
+|===== later                                                 |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== * * * End of File * * *                               |
+|                                                            |
+|                                                            |
+|ended, RC=3: ./job.sh                                       |
+|====>                                                       |
+|                                         I E D I T  2 Files |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+cccccdfffcccccccggggggggggcccccccccccccccccccccccccccccccccc
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+hhhhhdhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+bbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+aaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b0,f2
+  d = b235,f4
+  e = b0,f4
+  f = b0,f1
+  g = B,b0,f2
+  h = B,b0,f1
+  i = R,b0,f4
+cursor 13,7
+---- f.txt after the run:
+one
+two

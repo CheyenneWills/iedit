@@ -1,0 +1,29 @@
+# vt: -r 16 -c 60
+# Shadow lines with NUMBER ON (the prefix shows the first hidden line's
+# number); finding a hidden line: not found with SCOPE DISPLAY, shown as
+# the current line with SCOPE ALL (and the same for :n)
+text number on
+keys enter
+text all /line/
+keys enter
+screen
+text locate /sample/
+keys enter
+screen
+keys c-e
+text scope all
+keys enter
+text :0
+keys enter
+text locate /sample/
+keys enter
+screen
+text :4
+keys enter
+screen
+text :3
+keys enter
+screen
+keys c-e
+text qquit
+keys enter

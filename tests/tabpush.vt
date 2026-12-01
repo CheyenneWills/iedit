@@ -1,0 +1,32 @@
+# vt: -r 12 -c 60
+# setup: printf 'abcdef\n\nxy\n\tindented\n' > t.txt
+# edit: t.txt
+# covers: cmd/iedit/edit.go cmd/iedit/screen.go cmd/iedit/core.go
+# TABSIN ON 4, TABS 1 10 20.  With insert mode on, PF4 (TABKEY) pushes
+# the text from the cursor right to the next TABS column -- tabs, then
+# blanks; with insert mode off it only moves the cursor.  Typing past the
+# end of a line fills the gap with tabs, then blanks.  (The file, at the
+# end: ab, two tabs, a blank, cdef; four tabs, three blanks, Z.)
+text set tabsin on 4
+keys enter
+text set tabs 1 10 20
+keys enter
+text cursor file 1 3
+keys enter
+keys ins
+keys f4
+cursor
+screen
+keys ins
+keys f12
+text cursor file 2 1
+keys enter
+keys f4
+keys f4
+cursor
+text Z
+keys enter
+screen
+keys f12
+text file
+keys enter

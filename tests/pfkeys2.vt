@@ -1,0 +1,38 @@
+# vt: -r 16 -c 60
+# PF11 SPLTJOIN at the cursor, PF2 SOS LINEADD, PF5/PF6 SCHANGE
+# (the keys as they were when this test was written: Tab and Shift-Tab
+# jump between the areas, Enter is Enter everywhere)
+text set key tab areanext
+keys enter
+text set key btab areaprev
+keys enter
+text set key enter
+keys enter
+text :2
+keys enter
+# split "line two" after "line "
+keys tab right right right right right f11
+screen
+# join it back: cursor after the end of "line" (PF12 to the command line)
+keys f12
+text :2
+keys enter
+keys tab right right right right right right f11
+screen
+keys f2
+cursor
+screen
+keys enter
+text c/line/LINE/ * *
+keys f5
+cursor
+screen
+keys f5
+cursor
+keys f6
+cursor
+keys f5
+screen
+keys f12
+text qquit
+keys enter

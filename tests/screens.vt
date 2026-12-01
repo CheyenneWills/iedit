@@ -1,0 +1,32 @@
+# vt: -r 24 -c 70
+# files: numbers.txt
+# Split screens: the same file in two screens, each with its own current
+# line, changes showing in both; SOS TABCMDF between command lines; IEDIT
+# in one screen; vertical screens; QUIT keeping the screens (the next
+# file in the ring shown in both), then QQUIT closing that file in both,
+# the last: the end
+text screen 2
+keys enter
+screen
+# the cursor is on the bottom screen's command line
+text :3
+keys enter
+text c/line/LINE/ * *
+keys enter
+screen
+text sos tabcmdf
+keys enter
+cursor
+text x numbers.txt
+keys enter
+screen
+text q screen
+keys enter
+text screen 2 v
+keys enter
+screen
+text quit
+keys enter
+screen
+text qquit
+keys enter

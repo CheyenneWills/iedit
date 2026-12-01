@@ -1,0 +1,103 @@
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                      |
+|Profile for sample.txt: scale on?                           |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|00000 * * * Top of File * * *                               |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|00001 /* sample */                                          |
+|00002 line two                                              |
+|00003         indented with a tab                           |
+|00004 line four is a much longer line that goes on and on pa|
+|====>                                                       |
+|                  Macro tprofile          I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                      |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|00000 * * * Top of File * * *                               |
+|00001 /* sample */                                          |
+|00002 line two                                              |
+|00003         indented with a tab                           |
+|00004 line four is a much longer line that goes on and on pa|
+|00005 last line                                             |
+|====> top                                                   |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                      |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|00000 * * * Top of File * * *                               |
+|00001 /* sample */                                          |
+|00002 line two                                              |
+|00003         indented with a tab                           |
+|00004 line four is a much longer line that goes on and on pa|
+|00005 last line                                             |
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| tabs.txt  Size=3 Line=0 Col=1 Alt=0                        |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== all:                                                  |
+|=====         cc -o x x.c                                   |
+|=====         echo "tab       here"                         |
+|===== * * * End of File * * *                               |
+|====>                                                       |
+|                                         I E D I T  2 Files |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| utf8.txt  Size=3 Line=0 Col=1 Alt=0                        |
+|profile args: utf8.txt (profile tprofsh                     |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== café au lait                                          |
+|===== naïve ✓ done                                          |
+|===== plain                                                 |
+|===== * * * End of File * * *                               |
+|====>                                                       |
+|                                         I E D I T  3 Files |
++------------------------------------------------------------+
++------------------------------------------------------------+
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
++------------------------------------------------------------+
+cursor 13,12
+---- sample.txt after the run:
+/* sample */
+line two
+	indented with a tab
+line four is a much longer line that goes on and on past the edge of an eighty column screen for sure
+last line

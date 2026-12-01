@@ -1,0 +1,14 @@
+#!/bin/sh
+# a macro in sh: the protocol is just lines
+echo "CMD :2"
+read reply
+echo "EXTRACT /curline/"
+while read reply; do
+   case "$reply" in
+   "VAR curline.3 "*) text=${reply#VAR curline.3 } ;;
+   RC*) break ;;
+   esac
+done
+echo "MSG sh saw: $text ($1 $2)"
+read reply
+exit 0

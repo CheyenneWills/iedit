@@ -1,0 +1,64 @@
+# NASM, the Netwide Assembler (Intel syntax, x86 and x86-64)
+#
+# A statement is [label[:]] instruction operands ; comment.  The first
+# word of a statement is its instruction or directive (KEYWORD, or the
+# directive's class); a word followed by ":" is a label, and so is one
+# followed by a data directive (buffer resb 64, msg db "hi").  Registers
+# are BUILTIN, size words and data directives TYPE, the preprocessor's
+# %directives PREPROC.
+syntax NASM
+extensions asm nasm
+fold
+keywords PREPROC bits use16 use32 use64 default section segment absolute
+keywords PREPROC extern global common static required org align alignb
+keywords PREPROC struc endstruc istruc at iend cpu float warning
+keywords PREPROC times equ incbin proc endp model public
+keywords TYPE db dw dd dq dt do dy dz resb resw resd resq rest reso resy
+keywords TYPE resz byte word dword qword tword oword yword zword ptr
+keywords TYPE near far short rel abs strict wrt seg nosplit
+keywords BUILTIN al ah ax eax rax bl bh bx ebx rbx cl ch cx ecx rcx
+keywords BUILTIN dl dh dx edx rdx si esi rsi sil di edi rdi dil
+keywords BUILTIN sp esp rsp spl bp ebp rbp bpl ip eip rip
+keywords BUILTIN r8 r9 r10 r11 r12 r13 r14 r15
+keywords BUILTIN r8d r9d r10d r11d r12d r13d r14d r15d
+keywords BUILTIN r8w r9w r10w r11w r12w r13w r14w r15w
+keywords BUILTIN r8b r9b r10b r11b r12b r13b r14b r15b
+keywords BUILTIN cs ds es fs gs ss
+keywords BUILTIN cr0 cr2 cr3 cr4 cr8 dr0 dr1 dr2 dr3 dr6 dr7
+keywords BUILTIN st0 st1 st2 st3 st4 st5 st6 st7
+keywords BUILTIN mm0 mm1 mm2 mm3 mm4 mm5 mm6 mm7
+keywords BUILTIN xmm0 xmm1 xmm2 xmm3 xmm4 xmm5 xmm6 xmm7 xmm8 xmm9
+keywords BUILTIN xmm10 xmm11 xmm12 xmm13 xmm14 xmm15
+keywords BUILTIN ymm0 ymm1 ymm2 ymm3 ymm4 ymm5 ymm6 ymm7 ymm8 ymm9
+keywords BUILTIN ymm10 ymm11 ymm12 ymm13 ymm14 ymm15
+keywords BUILTIN zmm0 zmm1 zmm2 zmm3 zmm4 zmm5 zmm6 zmm7 zmm8 zmm9
+keywords BUILTIN zmm10 zmm11 zmm12 zmm13 zmm14 zmm15
+keywords BUILTIN k0 k1 k2 k3 k4 k5 k6 k7
+
+set idstart = letters "_.?@$"
+set idc = letters digits "_.?@$#~"
+set hexd = digits "abcdefABCDEF_"
+
+ident     ::= any(idstart) [span(idc)]
+ws        ::= span(blank)
+# a data directive word (db, resq, equ, proc ...), in any case
+let dsize = any("bBwWdDqQtToOyYzZ")
+dataany   ::= (any("dD") dsize | any("rR") any("eE") any("sS") dsize | any("eE") any("qQ") any("uU") | any("pP") any("rR") any("oO") any("cC")) ~(any(idc))
+label     ::= ((ident ":") : LABEL) | (ident : LABEL) &(ws dataany)
+# the first word of a statement: after an optional label
+stmt      ::= pos(1) [ws] [label [ws]] (ident : keywords/KEYWORD) ~(any(idc ":"))
+let radix = [any("hHqQoObByYdDtT")]
+number    ::= "0" any("xXhH") span(hexd) | "0" any("bByY") span("01_") | "0" any("oOqQ") span("01234567_") | any(digits) [span(hexd)] radix ~(any(idc)) | "$" any(digits) [span(hexd)]
+string    ::= quoted('"') | quoted("'") | quoted("`")
+
+state INIT
+   ";" rem                                => COMMENT
+   pos(1) [ws] (("%" ["+"|"!"] ident) : PREPROC) => none
+   pos(1) [ws] "[" break("]") "]"         => PREPROC     # [section .text]
+   "%%" [ident]                           => PREPROC     # macro-local labels
+   "%" ["+"|"-"] (span(digits) | "0")     => PREPROC     # macro parameters
+   string                                 => STRING
+   number                                 => NUMBER
+   stmt                                   => none
+   pos(1) [ws] ident ":"                  => LABEL
+   ident                                  => keywords

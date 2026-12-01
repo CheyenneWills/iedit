@@ -1,0 +1,114 @@
+cursor 9,7
+cursor 6,7
++--------------------------------------------------+
+| numbers.txt  Size=40 Line=0 Col=1 Alt=0          |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|===== * * * Top of File * * *                     |
+|      |...+....1....+....2....+....3....+....4....|
+|===== line 01                                     |
+|===== line 02                                     |
+|===== line 03                                     |
+|====>                                             |
+|0                               I E D I T  1 File |
++--------------------------------------------------+
++--------------------------------------------------+
+| numbers.txt  Size=40 Line=40 Col=1 Alt=0         |
+|                                                  |
+|===== line 37                                     |
+|===== line 38                                     |
+|===== line 39                                     |
+|===== line 40                                     |
+|      |...+....1....+....2....+....3....+....4....|
+|===== * * * End of File * * *                     |
+|                                                  |
+|                                                  |
+|====>                                             |
+|40,1                            I E D I T  1 File |
++--------------------------------------------------+
++--------------------------------------------------+
+| numbers.txt  Size=40 Line=41 Col=1 Alt=0         |
+|                                                  |
+|===== line 38                                     |
+|===== line 39                                     |
+|===== line 40                                     |
+|===== * * * End of File * * *                     |
+|      |...+....1....+....2....+....3....+....4....|
+|                                                  |
+|                                                  |
+|                                                  |
+|====>                                             |
+|                                I E D I T  1 File |
++--------------------------------------------------+
++--------------------------------------------------+
+| numbers.txt  Size=40 Line=41 Col=1 Alt=0         |
+|KEY C-HOME COMMAND top                            |
+|===== line 38                                     |
+|===== line 39                                     |
+|===== line 40                                     |
+|===== * * * End of File * * *                     |
+|      |...+....1....+....2....+....3....+....4....|
+|                                                  |
+|                                                  |
+|                                                  |
+|====>                                             |
+|                                I E D I T  1 File |
++--------------------------------------------------+
++--------------------------------------------------+
+| numbers.txt  Size=40 Line=41 Col=1 Alt=0         |
+|KEY C-HOME COMMAND top                            |
+|===== line 38                                     |
+|===== line 39                                     |
+|===== line 40                                     |
+|===== * * * End of File * * *                     |
+|      |...+....1....+....2....+....3....+....4....|
+|                                                  |
+|                                                  |
+|                                                  |
+|====>                                             |
+|                                I E D I T  1 File |
++--------------------------------------------------+
+cursor 11,7
+---- numbers.txt after the run:
+line 01
+line 02
+line 03
+line 04
+line 05
+line 06
+line 07
+line 08
+line 09
+line 10
+line 11
+line 12
+line 13
+line 14
+line 15
+line 16
+line 17
+line 18
+line 19
+line 20 abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmn
+line 21
+line 22
+line 23
+line 24
+line 25
+line 26
+line 27
+line 28
+line 29
+line 30
+line 31
+line 32
+line 33
+line 34
+line 35
+line 36
+line 37
+line 38
+line 39
+line 40

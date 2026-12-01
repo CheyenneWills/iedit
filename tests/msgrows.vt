@@ -1,0 +1,31 @@
+# vt: -r 16 -c 60
+# setup: for i in $(seq 1 20); do echo $i; done > f.txt
+# edit: f.txt
+# As XEDIT (checked on a real one): with MSGLINE ON 2 2 only the message
+# line's own row is kept blank -- the file area starts on row 3 -- and a
+# second message is written over row 3 only while it is there.  With
+# CMDLINE TOP, CURLINE ON 4 and SCALE ON 3 the command line is on row 2,
+# the scale on 3 and the current line on 4; a message is written over
+# the command line until the next key (Esc here).
+text :10
+keys enter
+screen
+text q case#q stay
+keys enter
+screen
+keys enter
+screen
+text cmdline top
+keys enter
+text curl on 4
+keys enter
+text scale on 3
+keys enter
+text top
+keys enter
+screen
+text q case
+keys enter
+screen
+keys esc
+screen

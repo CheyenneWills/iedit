@@ -1,0 +1,60 @@
+# vt: -r 16 -c 64
+# files: lspedit.fake other.fake
+# edit: lspedit.fake
+# covers: cmd/iedit/lsp.go cmd/iedit/screen.go cmd/iedit/cmds.go tests/fakelsp.py
+# The language server's changes.  COMPLETE from Ctrl-Space
+# with the cursor after "alp": a pick list of what matches, narrowed by
+# typing; the choice replaces the word (its extra edit adds a line at the
+# top, and the cursor still goes after the word).  With one match
+# ("gam") it goes in at once.  FIX on the line with BAD: a pick list; the
+# second runs a command, whose change comes back as workspace/applyEdit;
+# UNDO, then the first (an edit).  RENAME changes this file and reads in
+# other.fake to change it too.  FORMAT.
+text set lsp on
+keys enter
+wait 1.5
+text cursor file 3 4
+keys enter
+keys c-space
+screen
+text n
+screen
+keys enter
+cursor
+keys f12
+text cursor file 5 4
+keys enter
+keys c-space
+cursor
+keys f12
+screen
+text :3
+keys enter
+text lsp fix
+keys enter
+screen
+keys down enter
+screen
+text undo
+keys enter
+text lsp fix
+keys enter
+keys enter
+text :2
+keys enter
+text cl /beta/
+keys enter
+text lsp rename BETA
+keys enter
+screen
+text query ring
+keys enter
+screen
+keys esc
+text lsp format
+keys enter
+screen
+text qquit
+keys enter
+text qquit
+keys enter

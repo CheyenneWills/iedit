@@ -1,0 +1,5 @@
+#!/bin/sh
+# sends a command and ends without reading the reply (the editor must not
+# get SIGPIPE writing it)
+echo "CMD :3"
+exit 0

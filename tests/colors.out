@@ -1,0 +1,85 @@
++--------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0            |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|===== * * * Top of File * * *                     |
+|      |...+....1....+....2....+....3....+....4....|
+|===== /* sample */                                |
+|===== line two                                    |
+|=====         indented with a tab                 |
+|===== line four is a much longer line that goes on|
+|====>                                             |
+|                                I E D I T  1 File |
++--------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+bbbbbbffffffffffffffffffffffffffffffffffffffffffff
+gggggdhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+gggggdhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+gggggdhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+gggggdhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+fffffbiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+ffffffffffffffffffbbbbbbbbbbbbbbfffffffffffffffffb
+  a = B,b8,f#ff8000
+  b = b0
+  c = B,b17,f7
+  d = b4,f4
+  e = b4,f5
+  f = B,b0,f7
+  g = b4,f6
+  h = b4,f3
+  i = b0,f2
++--------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0            |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|===== * * * Top of File * * *                     |
+|      |...+....1....+....2....+....3....+....4....|
+|===== /* sample */                                |
+|===== line two                                    |
+|=====         indented with a tab                 |
+|===== line four is a much longer line that goes on|
+|====>                                             |
+|                                I E D I T  1 File |
++--------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+bbbbbbffffffffffffffffffffffffffffffffffffffffffff
+gggggdhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+gggggdhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+gggggdhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+gggggdhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+fffffbiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+ffffffffffffffffffbbbbbbbbbbbbbbfffffffffffffffffb
+  a = B,b8,f#ff8000
+  b = b0
+  c = B,b17,f7
+  d = b4,f4
+  e = b4,f5
+  f = B,b0,f7
+  g = b4,f6
+  h = b4,f3
+  i = b0,f2
+cursor 13,7
+---- sample.txt after the run:
+/* sample */
+line two
+	indented with a tab
+line four is a much longer line that goes on and on past the edge of an eighty column screen for sure
+last line

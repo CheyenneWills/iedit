@@ -1,0 +1,44 @@
+# Ruby
+syntax RUBY
+extensions rb rake gemspec ru
+names Rakefile Gemfile
+interpreters ruby
+keywords KEYWORD BEGIN END alias and begin break case class def defined?
+keywords KEYWORD do else elsif end ensure for if in module next not or
+keywords KEYWORD redo rescue retry return super then undef unless until
+keywords KEYWORD when while yield
+keywords BUILTIN true false nil self __FILE__ __LINE__ puts print p
+keywords BUILTIN require require_relative attr_accessor attr_reader
+keywords BUILTIN attr_writer include extend raise lambda proc private
+keywords BUILTIN protected public
+
+set idc = letters digits "_"
+
+ident     ::= any(letters "_") [span(idc)] [any("?!")]
+ws        ::= span(blank)
+const     ::= any(ucase) [span(idc)] arbno("::" any(ucase) [span(idc)])
+methname  ::= ident ["="] | "[]" ["="] | "<=>" | "==" | "+" | "-" | "*" | "/"
+defn      ::= ("def" : KEYWORD) ws ["self."] (methname : FUNCTION)
+classdef  ::= (("class" | "module") : KEYWORD) ws (const : TYPE)
+call      ::= (ident : keywords/CALL) &("(")
+
+state INIT
+   pos(1) "=begin" rem            => COMMENT -> DOC
+   "#" rem                        => COMMENT
+   quoted('"')                    => STRING
+   quoted("'")                    => STRING
+   "%w" any("([{") break(")]}") len(1) => STRING
+   "::"                           => none
+   ":" any(letters "_") [span(idc)] [any("?!=")] => BUILTIN    # symbols
+   ("@@" | "@" | "$") ident       => LABEL       # variables
+   any(digits) [span(idc ".")]    => NUMBER
+   defn                           => none
+   classdef                       => none
+   call                           => none
+   const                          => keywords/TYPE
+   ident                          => keywords
+
+# =begin ... =end
+state DOC
+   pos(1) "=end" rem              => COMMENT -> INIT
+   rem                            => COMMENT

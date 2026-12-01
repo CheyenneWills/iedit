@@ -1,0 +1,31 @@
+# vt: -r 12 -c 60
+# setup: printf '\tfoo\nbar\n\tbaz\n' > t.txt
+# edit: t.txt
+# covers: cmd/iedit/edit.go cmd/iedit/cmds.go cmd/iedit/screen.go
+# SET INDENT 4, TABSIN 8, a file indented with tabs.  Tab and Shift-Tab
+# in the text are SOS TABF and TABB: level by level; with insert mode on
+# the text is pushed (pulled) and the indentation made again -- tabs,
+# then blanks.  (The file, at the end: a tab and 4 blanks, foo; 4
+# blanks, bar; baz with no indentation.)
+text set indent 4
+keys enter
+text cursor file 1 1
+keys enter
+keys ins
+keys tab
+cursor
+keys f12
+text cursor file 2 1
+keys enter
+keys tab
+cursor
+keys f12
+text cursor file 3 9
+keys enter
+keys btab
+keys btab
+cursor
+screen
+keys f12
+text file
+keys enter

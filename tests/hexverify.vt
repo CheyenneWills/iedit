@@ -1,0 +1,39 @@
+# vt: -r 12 -c 60
+# files: hex.txt
+# edit: hex.txt
+# SET VERIFY with Hex: columns 1-8 as text and as hex side by
+# side; a tab is 09 (its filler blank), é in a UTF-8 file E9 (its code
+# point), a character over U+00FF **.  Typing over hex digits changes
+# the character (C9: É, saved as UTF-8); a pair that is not hex gives
+# Invalid hex-data on screen; Delete blanks a digit without moving the
+# rest.
+# (the keys as they were when this test was written: Tab and Shift-Tab
+# jump between the areas, Enter is Enter everywhere)
+text set key tab areanext
+keys enter
+text set key btab areaprev
+keys enter
+text set key enter
+keys enter
+text set verify 1 8 h 1 8
+keys enter
+mouse press 8 16
+text 41
+mouse press 10 22
+text c9
+keys enter
+screen
+mouse press 8 18
+text zz
+keys enter
+screen
+mouse press 8 18
+keys del
+text 7
+keys enter
+screen
+text query verify
+keys enter
+screen
+text file
+keys enter

@@ -1,0 +1,290 @@
+MACROS
+
+  A macro is a program that runs editor commands: to do a job the
+  built-in commands do not, or to set things up as a profile.  It can
+  be written in any language.  HELP GUIDE MACROS introduces them;
+  HELP TOPICS lists the other topics.
+
+WHERE MACROS ARE, AND HOW THEY RUN
+
+  A macro is a file NAME.iedit (or NAME.xedit, as one brought from CMS
+  might be called) in a "macros" directory of the configuration path
+  (HELP CONFIGURATION) -- ~/.config/iedit/macros for your own -- or in
+  one of the directories $IEDIT_PATH names (colon-separated).  SET
+  MACROPATH path replaces both using colon-separated paths like $PATH,
+  with * standing for the default directories: SET MACROPATH .:* looks
+  in the current directory first.  QUERY MACROPATH lists where macros
+  are looked for.
+
+  MACRO name [arguments]
+      Runs it.
+  name [arguments]
+      So does any command that is not built in -- but not in a profile
+      that is a list of commands, where only MACRO name runs one.
+  SET MACRO ON
+      Looks for a macro before a built-in command of the same name (so
+      a macro can replace one).  COMMAND name never runs a macro, and
+      neither does a line in a command-list profile.
+
+  Only a file named NAME.iedit or NAME.xedit is ever run as a macro,
+  wherever it is.  An ordinary macro must be executable (chmod +x),
+  with a #! first line naming its interpreter -- or be a compiled
+  program itself, under such a name.  If REXX support is built, a REXX
+  macro need not be executable (HELP REXX).
+
+  The macro gets its arguments as its command-line arguments (split at
+  blanks), and the whole argument string in $IEDIT_ARGS.  $IEDIT_MACRO
+  is set, so a program can tell it was run as a macro, and $IEDIT_NAME
+  is the name it was called by.
+
+  The whole macro is one change for UNDO.  PA1 (Alt-1) stops it, and
+  anything it started; pressed again, it kills them.  Keys typed while
+  it runs are kept for afterward.  Macros may run macros, ten deep.
+  While one runs, the status row shows its name (with those it was run
+  from: Macro OUTER > INNER), after a brief delay and whenever it calls
+  READ.
+
+TALKING TO THE EDITOR
+
+  The macro runs as a child process.  It sends requests on its standard
+  output, one line each, and reads the editor's replies on its standard
+  input:
+
+    the macro sends        the editor replies
+    CMD command            MSG text for each message the command
+                           gave, then RC n
+    EXTRACT /item/...      VAR name.0 n, VAR name.1 value ... for each
+                           item, then RC n
+    MSG text               RC 0 (the text becomes a message)
+    READ [options]         KEY key, LINE text, RC 0: shows the screen
+                           and returns the command line and the key
+                           that ended it (ENTER, PF3 -- XEDIT's name
+                           for F3 --, CLEAR ...).  Options are below.
+    EXIT [rc]              nothing: the macro is over
+
+  READ options:
+    CMDLINE    the default: only the command line comes back
+    ALL        also stack changed fields from top to bottom (file
+               lines, prefix areas, and SET CTLCHAR input fields on
+               reserved lines)
+    NOCHANGE   like ALL, without applying edits to the file
+    NUMBER     include line numbers for stacked file lines
+    TAG        prefix each stacked line with FIL, PRF, RES row col,
+               PFK n, PAK n, ETK, or CMD
+
+  A macro that simply ends is over too, with its exit status as its
+  return code.  Its standard error is shown only if it fails (non-zero
+  return code); otherwise it is discarded.  Text goes both ways in
+  UTF-8, whatever the file's own encoding, with tabs as tabs.
+
+RETURN CODES
+
+  0   done
+  1   Top or End of File was reached
+  2   not found
+  3   any other error
+  5   an invalid or missing operand
+  -3  no such command
+  -1  a request the editor does not know
+
+  A macro that ends with a return code other than 0 has failed, as a
+  command fails: it stays on the command line.
+
+MESSAGES
+
+  A macro's messages -- its MSG requests and what its commands say --
+  are shown when it READs or when it ends, in a box over the screen if
+  there are more than the message lines hold.  SET MSGMODE OFF keeps
+  its commands' messages from being shown (the macro still gets them),
+  for quiet work; SET MSGMODE ON again before it ends.
+
+READ
+
+  READ shows the screen with the messages so far and waits: the user can
+  scroll, type in the file and use the mouse as usual.  Enter, a
+  function key, PA2, PA3 or Clear ends it; it returns what was typed
+  on the command line (applying any edits typed in the file) and
+  clears the command line.  PA1 stops the macro instead.
+
+QUIT, FILE AND OTHER FILES
+
+  QUIT and FILE in a macro take effect when it ends.  After IEDIT
+  fileid, the macro's commands go to that file.
+
+EXTRACT ITEMS
+
+  Anything QUERY shows can be extracted (HELP QUERY, or the QUERY AND
+  EXTRACT section of the main help).  Items give values name.1,
+  name.2 ...: EXTRACT /CURLINE/ gives curline.3, the current line.
+  Useful ones: LINE, SIZE, COLUMN, CURSOR, CURLINE, FNAME, FTYPE,
+  FMODE, ALT, ZONE, TRUNC, TOF, EOF, LENGTH, RING, LASTMSG.
+
+IN PYTHON
+
+  The editor comes with a Python module, iedit, and puts the macro
+  path on PYTHONPATH so "import iedit" finds it:
+
+    #!/usr/bin/env python3
+    import iedit
+    v = iedit.extract("/line/size/")
+    iedit.msg("line %s of %s" % (v["line"][0], v["size"][0]))
+
+  iedit.cmd(command)     run a command; return the editor's reply, a
+                         dict: {"rc": 0, "msgs": [...]}, with "vars"
+                         when the command is EXTRACT, however written
+                         (cmd("extract/curline/")["vars"]["curline"]),
+                         and "key" and "line" for READ.  iedit.rc and
+                         iedit.msgs hold its return code and messages
+  iedit.extract(items)   "/curline/size/" -> {"curline": [...],
+                         "size": ["40"]}; None if an item is invalid
+  iedit.msg(text)        a message
+  iedit.read([options])  show the screen and return the command line
+                         typed.  The key is stored in iedit.read_key,
+                         and lines stacked by READ options (ALL,
+                         NOCHANGE, NUMBER, TAG) in iedit.read_queue
+  iedit.exit(rc)         end with return code rc
+  iedit.args             the argument string
+
+  print() goes to standard error in a macro: use iedit.msg() to show
+  something.
+
+IN THE SHELL (OR ANY OTHER LANGUAGE)
+
+    #!/bin/sh
+    # run a command, and read the replies up to its return code
+    ed() {
+       echo "CMD $*"
+       while read reply; do
+          case $reply in RC*) return ${reply#RC } ;; esac
+       done
+    }
+    ed TOP
+    ed "LOCATE /$1/" || echo "MSG $1 is not there"
+    echo "EXIT 0"
+
+THE MACROS THAT COME WITH THE EDITOR
+
+  WHERE          the file, line and column
+  CENTER         center the current line in the zone
+  RUN command    run a shell command, what it writes (standard error
+                 too) shown as it comes in a file kept in memory,
+                 !command (SHELL -TERMINAL); in it, RUN alone (or
+                 Alt-X) edits the place the cursor's line names --
+                 file:line[:col], as compilers and grep say it, or
+                 Python's File "file", line n
+  PROJECT [pattern ...]
+                 the project's files (its git repository's, else those
+                 below a .iedit) in a list like FILELIST's, *project*:
+                 git status, date, size, path; patterns narrow it
+                 (*.go, src, !test).  In the list, PROJECT (or
+                 Alt-X) edits the file on the cursor's line, and
+                 PROJECT REFRESH (or Alt-R) makes the list again.
+  PGREP [-flags] [text]
+                 project grep: lists matching lines across the project
+                 in *pgrep* as file:line:col: text (with no text, uses
+                 the word at the cursor).  A heading shows the query,
+                 and matches are highlighted (SET SHOWMATCH).  Files
+                 open in the ring are searched with unsaved changes.
+                 Flags follow grep (combined or separate):
+                   -i          ignore case
+                   -E          regular expression (egrep)
+                   -F          literal text (default)
+                   -w          whole words
+                   -C n        n context lines (-A after, -B before),
+                               shown as file-line- with -- between
+                   --          end of flags
+                 Other single-word flags (-m5, --max-count=5) pass
+                 straight to git grep (or rg).  In *pgrep*, PGREP (or
+                 Alt-X) jumps to the line under the cursor (switching
+                 to its ring buffer if already open).
+  PCHANGE [-flags] /old/new/
+                 project change: lists matches of old like PGREP (same
+                 flags except -E).  In the list, Alt-C (or PCHANGE)
+                 replaces old with new on the cursor's line and moves
+                 on to the next; Down skips one; PCHANGE ALL changes
+                 every remaining line.  Files are changed in the ring,
+                 not saved: run FILE or SAVE afterward (UNDO reverses a
+                 change within each file).
+  PRCHANGE [-flags] /regex/new/
+                 like PCHANGE, using an egrep regular expression.  new
+                 may contain \1..\9 (captured groups), \0 (whole
+                 match), and \\ (backslash):
+                 PRCHANGE /(\w+)\.Close\(\)/defer \1.Close()/.
+
+                 The lists are read-only, with their keys shown on the
+                 bottom line.  To bind them to keys in your profile
+                 (keys are per-file): SET KEY C-P COMMAND PROJECT,
+                 SET KEY C-F COMMAND PGREP -- the same key opens the
+                 list and picks from it.
+
+  They are in the editor's macros directory (share/iedit/macros where
+  it is installed), to read and copy.
+
+PREFIX MACROS
+
+  A non-command typed in a prefix area that names a macro -- or a
+  synonym defined with SET PREFIX SYNONYM new name -- runs that macro
+  from the top of the file down, after any built-in prefix commands
+  typed with it.  (With SET MACRO ON, a macro with a built-in prefix
+  command's name runs instead of it.)  Its arguments (as an XEDIT
+  prefix macro's):
+
+    PREFIX SET line [n]      typed on that line; n is a number typed
+                             before or after the name (U5 or 5U)
+    PREFIX SHADOW line [n]   typed on a shadow line
+    PREFIX CLEAR line        its pending entry was typed over, blanked
+                             out, or taken away by RESET
+
+  $IEDIT_NAME is the name as typed (LL, not the L a synonym gives):
+  XEDIT's macros take it from PARSE SOURCE, which cannot give it here,
+  so take it from the environment instead.  The entry leaves the
+  pending list as the macro starts.  A macro that fails (a return code
+  other than 0) stops the ones after it, which stay pending.
+  Afterward the current line is put back where it was, unless a macro
+  says SET PENDING ON / (a / prefix command for the line it wants).
+
+  A macro manages the pending list on the current line with SET
+  PENDING:
+
+    SET PENDING ON string     string waits there, and runs the next
+                              time prefix commands do
+    SET PENDING BLOCK string  one end of a block: it waits until the
+                              macro finds it (below)
+    SET PENDING ERROR string  shown as ?string until the next Enter
+    SET PENDING OFF           the line's entry goes
+
+  Find entries with EXTRACT /PENDING [BLOCK] [OLDNAME] name|* [target1
+  [target2]]/: returns the first matching entry from the top between
+  target1 (from Top of File) and target2 (from target1).  pending.1 is
+  its line, pending.2 the name as typed, pending.3 the resolved name,
+  pending.4 BLOCK (or empty), and pending.5 its operand.  pending.0 is
+  0 if none matches.
+
+  A block macro -- L lower-cases n lines, LL on two lines the lines
+  between them (SET PREFIX SYNONYM LL L) -- in Python:
+
+    #!/usr/bin/env python3
+    import os, sys, iedit
+    func, line = sys.argv[2], sys.argv[3]
+    n = sys.argv[4] if len(sys.argv) > 4 else "1"
+    if func == "CLEAR":
+        iedit.exit(0)
+    if len(os.environ["IEDIT_NAME"]) == 1:
+        iedit.cmd(":%s LOWERCAS %s" % (line, n))
+    else:
+        p = iedit.extract("/PENDING BLOCK LL :0 :%s/" % line)["pending"]
+        if p:                            # the other end: the block
+            iedit.cmd(":%s SET PENDING OFF" % p[0])
+            iedit.cmd(":%s LOWERCAS :%d" % (p[0], int(line) + 1))
+        else:                            # the first end: wait
+            iedit.cmd(":%s SET PENDING BLOCK LL" % line)
+
+A PROFILE AS A MACRO
+
+  A profile whose first line starts with #! (or that is a compiled
+  program) runs as a macro, and like every macro must be named
+  NAME.iedit or NAME.xedit.  It runs before the file is first shown and
+  receives the file's name as its argument (with IEDIT fileid (options,
+  everything after the command name).  It can EXTRACT values to
+  configure by file type, READ to prompt, and QUIT to skip editing the
+  file.  HELP CONFIGURATION says where profiles are looked for.

@@ -1,0 +1,31 @@
+# vt: -r 12 -c 60
+# covers: cmd/iedit/keys.go cmd/iedit/screen.go cmd/iedit/set.go cmd/iedit/core.go
+# setup: seq 1 20 > n.txt
+# edit: n.txt
+# Key chords.  SET KEY A-S,A-1 COMMAND DOWN 3: A-S now
+# starts chords (it is said so; alone it does nothing).  A-S shows
+# "A-S-" and waits; A-1 then runs the chord's command.  A-S then Esc
+# forgets it; A-S then a key the chord is not given: said so.  Names
+# that are no key's, and chords of three keys, are refused.  QUERY KEY
+# shows the chord.
+text set key a-s,a-1 command down 3
+keys enter
+screen
+keys a-s
+screen
+keys a-1
+screen
+keys a-s esc
+text set key a-s,a-1,a-2 command top
+keys enter
+screen
+keys home c-e
+text set key q-x command top
+keys enter
+screen
+keys home c-e
+keys a-s a-2
+screen
+text query key a-s,a-1
+keys enter
+screen

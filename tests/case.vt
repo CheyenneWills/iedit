@@ -1,0 +1,36 @@
+# vt: -r 14 -c 60
+# CASE U: the command line and changed file lines are uppercased when they
+# arrive (Enter)
+# (the keys as they were when this test was written: Tab and Shift-Tab
+# jump between the areas, Enter is Enter everywhere)
+text set key tab areanext
+keys enter
+text set key btab areaprev
+keys enter
+text set key enter
+keys enter
+text :2
+keys enter
+text case u
+keys enter
+# "line two" is lower case, so C/LINE/... finds nothing (and the failed
+# command stays on the command line, uppercased)
+text c/line/xxx/
+keys enter
+screen
+# add to line 2 (the current line) in the file area: still lower case on
+# the screen until Enter, then the whole line is uppercased
+keys c-e
+keys tab end
+text  zz
+screen
+keys enter
+screen
+text case m
+keys enter
+text c/LINE/line/
+keys enter
+screen
+keys c-e
+text qquit
+keys enter

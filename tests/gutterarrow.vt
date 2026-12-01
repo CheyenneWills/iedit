@@ -1,0 +1,12 @@
+# vt: -r 12 -c 60
+# covers: cmd/iedit/layout.go cmd/iedit/screen.go
+# With GUTTER ON at the left, beside a prefix area at the left, the
+# command line starts where the text does (one more = in the arrow), so
+# Up from it goes into the text rather than finding only the gutter's
+# protected columns.
+text set gutter on left
+keys enter
+screen
+keys up
+text X
+screen

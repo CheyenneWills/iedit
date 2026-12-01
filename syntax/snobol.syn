@@ -1,0 +1,33 @@
+# SNOBOL4 and SPITBOL: a * in column 1 is a comment line, - a control
+# line, + or . a continuation; a label starts in column 1.  The goto
+# field's :S( and :F( are shown as keywords.
+syntax SNOBOL
+extensions sno spt sbl spitbol snobol
+interpreters snobol4 spitbol sbl
+fold
+keywords BUILTIN any arb arbno bal break breakx fence abort fail len
+keywords BUILTIN notany pos rem rpos rtab span succeed tab array convert
+keywords BUILTIN copy data datatype date define differ dupl eq eval field
+keywords BUILTIN ge gt ident input integer item le lgt lpad lt ne opsyn
+keywords BUILTIN output prototype remdr replace reverse rpad size substr
+keywords BUILTIN table time trim load unload exit host set setexit sort
+keywords BUILTIN rsort end return freturn nreturn
+
+set idc = letters digits "_."
+
+ident     ::= any(letters) [span(idc)]
+# a call: name( -- built-in functions keep their color
+call      ::= (ident : keywords/CALL) "("
+
+state INIT
+   pos(1) any("*!#|;") rem        => COMMENT
+   pos(1) "-" rem                 => PREPROC
+   pos(1) any("+.")               => none
+   pos(1) span(~" \t;")           => LABEL
+   doubled("'")                   => STRING
+   doubled('"')                   => STRING
+   ":" [span(blank)] [any("sSfF")] "(" => KEYWORD
+   "&" span(letters)              => BUILTIN
+   any(digits) [span(digits ".")] => NUMBER
+   call                           => none
+   ident                          => keywords

@@ -1,0 +1,20 @@
+# vt: -r 10 -c 50
+# setup: printf 'abcdef\nabcdef\n' > f.txt
+# edit: f.txt
+# Ctrl-Tab (TABCHAR) types a tab as a character is typed:
+# inserted in insert mode, over the character at the cursor with it
+# off.  The status row shows ^ after the cursor's place while insert
+# mode is on (Ins toggles it).
+text :1
+keys enter
+keys up up up
+keys right right
+keys c-tab
+screen
+keys down home right right
+keys ins
+screen
+keys c-tab
+screen
+keys ins
+screen

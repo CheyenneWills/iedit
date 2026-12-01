@@ -1,0 +1,24 @@
+# vt: -r 14 -c 64
+# setup: mkdir -p proj/src && echo one > proj/src/a.c && echo two > proj/b.txt && echo three > top.txt
+# edit: -
+# iedit: -noprof proj
+# covers: cmd/iedit/fuzzy.go cmd/iedit/iedit.go cmd/iedit/cmds.go
+# A directory named is a pick list of the files below it,
+# with an entry for the directory above, which lists that one instead.
+# IEDIT directory does the same within the editor.
+screen
+keys enter
+screen
+text top
+keys enter
+screen
+text x proj/src
+keys enter
+screen
+keys enter
+screen
+keys esc
+wait 0.3
+text qquit
+keys enter
+keys esc

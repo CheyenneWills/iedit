@@ -1,0 +1,26 @@
+# vt: -r 14 -c 60
+# Macros from the command line: WHERE (a message) and CENTER (a change),
+# an unknown command; PA1 (Alt-1) stopping a macro that hangs, with keys
+# typed meanwhile kept for afterward
+text :2
+keys enter
+text where
+keys enter
+screen
+text center
+keys enter
+screen
+text frob
+keys enter
+screen
+keys c-k
+text tsleep
+keys enter
+wait 1
+text abc
+keys a-1
+wait 1
+screen
+keys bs bs bs
+text qquit
+keys enter

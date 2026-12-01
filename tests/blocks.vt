@@ -1,0 +1,46 @@
+# vt: -a -r 18 -c 60
+# files: sample.c
+# edit: sample.c
+# A mouse drag marks a block (BLOCK color), shown as it grows; Ctrl-C
+# copies it (to the terminal's clipboard too, OSC 52) and unmarks it; a click places the cursor and
+# Ctrl-V pastes it there (as a stream: the cursor ends after it); QUERY
+# BLOCK; the wheel scrolls; the terminal's own paste (bracketed) goes in
+# at a click; SET HIGHLIGHT ALTERED shows the changed lines; MARK LINE
+# twice and CLIPBOARD CUT
+mouse press 11 9
+mouse drag 12 15
+screen
+mouse drag 13 12
+mouse release 13 12
+screen
+keys c-c
+clipboard
+mouse press 14 7
+keys c-v
+cursor
+keys f12
+text query block
+keys enter
+mouse wheeldown 12 10
+screen
+mouse press 8 16
+paste XY\nZ
+keys f12
+text set highlight altered
+keys enter
+screen
+text :2
+keys enter
+text mark line
+keys enter
+text :3
+keys enter
+text mark line
+keys enter
+screen
+text clipboard cut
+keys enter
+screen
+clipboard
+text qquit
+keys enter

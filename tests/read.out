@@ -1,0 +1,103 @@
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                      |
+|What is your name?                                          |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== /* sample */                                          |
+|===== line two                                              |
+|=====         indented with a tab                           |
+|===== line four is a much longer line that goes on and on pa|
+|====>                                                       |
+|                  Macro tread             I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                      |
+|Hello, world (ENTER)                                        |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== /* sample */                                          |
+|===== line two                                              |
+|=====         indented with a tab                           |
+|===== line four is a much longer line that goes on and on pa|
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                      |
+|Hello, Mars (PF5)                                           |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== /* sample */                                          |
+|===== line two                                              |
+|=====         indented with a tab                           |
+|===== line four is a much longer line that goes on and on pa|
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=1                      |
+|Hello, again (ENTER)                                        |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== XX sample */                                          |
+|===== line two                                              |
+|=====         indented with a tab                           |
+|===== line four is a much longer line that goes on and on pa|
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=1                      |
+|What is your name?                                          |
+|Macro interrupted: tread                                    |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== XX sample */                                          |
+|===== line two                                              |
+|=====         indented with a tab                           |
+|===== line four is a much longer line that goes on and on pa|
+|====> tread                                                 |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
++------------------------------------------------------------+
+cursor 13,12
+---- sample.txt after the run:
+/* sample */
+line two
+	indented with a tab
+line four is a much longer line that goes on and on past the edge of an eighty column screen for sure
+last line

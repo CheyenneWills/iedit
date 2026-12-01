@@ -1,0 +1,94 @@
+# C and C++
+syntax C
+extensions c h cc cpp cxx hpp hh y l
+keywords KEYWORD if else for while do return switch case default break
+keywords KEYWORD continue goto sizeof struct union enum typedef static
+keywords KEYWORD extern const volatile register auto inline restrict
+keywords KEYWORD class public private protected new delete namespace
+keywords KEYWORD template typename this throw try catch operator virtual using
+keywords TYPE int char long short void double float unsigned signed bool
+keywords TYPE size_t ssize_t FILE
+keywords BUILTIN NULL true false nullptr
+
+set idc = letters digits "_"
+
+# the parts of the language the rules are made of
+ident     ::= any(letters "_") [span(idc)]
+ws        ::= span(blank)
+stars     ::= arbno("*" [ws])
+# a definition: at the start of a line, type words (ones that are not
+# keywords are taken to be types), then the name and "(" -- the
+# parameters follow, in state PARAMS
+# (a whole word: ~(any(idc)) keeps "main(" from being type "m", name "ain")
+typeword  ::= (ident : keywords/TYPE) ~(any(idc)) [ws] stars
+funcdef   ::= pos(1) typeword arbno(typeword) (ident : FUNCTION) [ws] ("(" : PAREN)
+# GNU style: the type on the line before (a type line, below: state
+# AFTERTYPE, for that one line), the name in column 1
+gnudef    ::= pos(1) (ident : keywords/FUNCTION) ~(any(idc)) [ws] ("(" : PAREN)
+# and that line, the type part of a declaration whose name is on the next
+# line: from column 1 to the end, type words ending in a star, C's own
+# type words (unsigned long), or one word after any qualifiers
+# ("unsigned long count" is a declaration whose name is on its line, so
+# not this)
+qualword  ::= ("static" | "extern" | "inline" | "const" | "volatile" | "register" | "_Noreturn") ~(any(idc))
+qualifier ::= (qualword : KEYWORD) [ws]
+ctype     ::= (("unsigned" | "signed" | "long" | "short" | "int" | "char" | "void" | "float" | "double" | "bool") : TYPE) ~(any(idc)) [ws]
+typeline  ::= pos(1) (arbno(typeword) (ident : keywords/TYPE) ~(any(idc)) [ws] "*" stars | arbno(qualifier) ctype arbno(ctype) | arbno(qualifier) (ident : keywords/TYPE) ~(any(idc)) [ws]) rpos(0)
+# in the parameters, a name before , ) or [ is a parameter's (a keyword
+# keeps its class: void, size_t)
+param     ::= (ident : keywords/PARAM) &([ws] (any(",)") | "["))
+# struct, union, enum and class names
+aggword   ::= "struct" | "union" | "enum" | "class"
+aggregate ::= (aggword : KEYWORD) ws (ident : TYPE)
+# a call: a name (not a keyword) and "("
+call      ::= (ident : keywords/CALL) [ws] "("
+# a backslash at the end of a line continues a preprocessor line or a
+# string on the next (states PPCONT and STRCONT)
+strbody   ::= arbno(span(~'"\\') | "\\" len(1))
+cont      ::= "\\" rpos(0)
+
+# (comments and strings over several lines push a state and pop it at
+# their end, so one in a parameter list goes back to the parameters)
+state INIT
+   "//" rem                       => COMMENT
+   "/*" arb "*/"                  => COMMENT
+   "/*" rem                       => COMMENT -> push COMMENT
+   "#" arb cont                   => PREPROC -> push PPCONT
+   "#" rem                        => PREPROC     # (# is only in these)
+   '"' strbody cont               => STRING -> push STRCONT
+   quoted('"')                    => STRING
+   quoted("'")                    => STRING
+   any(digits) [span(idc ".")]    => NUMBER
+   funcdef                        => none -> PARAMS
+   typeline                       => none -> AFTERTYPE
+   aggregate                      => none
+   call                           => none
+   ident                          => keywords
+
+# the line after a type line: a name in column 1 and "(" is the name
+# being defined
+state AFTERTYPE : INIT oneline
+   gnudef                         => none -> PARAMS
+
+# a definition's parameters, to the ")" that closes them: brackets
+# inside push another PARAMS and pop it (int (*cb)(void)); ";" or "{"
+# means a ")" went missing
+state PARAMS : INIT
+   "("                            => PAREN -> push PARAMS
+   ")"                            => PAREN -> pop
+   any(";{")                      => none -> INIT
+   call                           => none -> push PARAMS
+   param                          => none
+
+state COMMENT
+   arb "*/"                       => COMMENT -> pop
+   rem                            => COMMENT
+
+state PPCONT
+   arb cont                       => PREPROC
+   rem                            => PREPROC -> pop
+
+state STRCONT
+   strbody cont                   => STRING
+   strbody '"'                    => STRING -> pop
+   rem                            => STRING -> pop

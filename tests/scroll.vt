@@ -1,0 +1,20 @@
+# vt: -r 14 -c 60
+# FORWARD/BACKWARD (PF8/PF7, PgDn/PgUp), wrapping, :n, +n, = and ?
+keys f8
+screen
+keys f7 f7
+screen
+keys pgup
+screen
+text :3
+keys c-l
+screen
+text :3
+keys enter
+text -1
+keys enter
+keys f9
+keys f6
+screen
+text qquit
+keys enter

@@ -1,0 +1,102 @@
++----------------------------------------------------------------------+
+| q.c  Size=4 Line=0 Col=1 Alt=0                                       |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|         ┌ Messages ───────────────────────────────────────┐          |
+|         │ SYNRULE class TYPE (a capture in the rule)      │          |
+|===== * *│ SYNRULE token 1 9 int main(                     │          |
+|      |..│ SYNRULE rule c.syn:62 funcdef => none -> PARAMS │+....6....|
+|===== int│ SYNRULE state INIT (the line starts in INIT)    │          |
+|===== {  └ 1-4 of 4 -- Esc close  / search  : help ────────┘          |
+|=====     return 0; /* done */                                        |
+|===== }                                                               |
+|====>                                                                 |
+|                                                    I E D I T  1 File |
++----------------------------------------------------------------------+
++----------------------------------------------------------------------+
+| q.c  Size=4 Line=0 Col=1 Alt=0                                       |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|          ┌ Messages ──────────────────────────────────────┐          |
+|          │ SYNRULE class COMMENT (the rule's)             │          |
+|===== * * │ SYNRULE token 15 24 /* done */                 │          |
+|      |...│ SYNRULE rule c.syn:54 "/*" arb "*/" => COMMENT │+....6....|
+|===== int │ SYNRULE state INIT (the line starts in INIT)   │          |
+|===== {   └ 1-4 of 4 -- Esc close  / search  : help ───────┘          |
+|=====     return 0; /* done */                                        |
+|===== }                                                               |
+|====>                                                                 |
+|                                                    I E D I T  1 File |
++----------------------------------------------------------------------+
++----------------------------------------------------------------------+
+| q.c  Size=4 Line=0 Col=1 Alt=0                                       |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|         ┌ Messages ───────────────────────────────────────┐          |
+|         │ SYNRULE class FUNCTION (a capture in the rule)  │          |
+|===== * *│ SYNRULE token 1 9 int main(                     │          |
+|      |..│ SYNRULE rule c.syn:62 funcdef => none -> PARAMS │+....6....|
+|===== int│ SYNRULE state INIT (the line starts in INIT)    │          |
+|===== {  └ 1-4 of 4 -- Esc close  / search  : help ────────┘          |
+|=====     return 0; /* done */                                        |
+|===== }                                                               |
+|====>                                                                 |
+|1,6                                                 I E D I T  1 File |
++----------------------------------------------------------------------+
++----------------------------------------------------------------------+
+| q.c  Size=4 Line=0 Col=1 Alt=0                                       |
+|SYNRULE class none (no rule matches there)                            |
+|SYNRULE state INIT (the line starts in INIT)                          |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|===== * * * Top of File * * *                                         |
+|      |...+....1....+....2....+....3....+....4....+....5....+....6....|
+|===== int main(void)                                                  |
+|===== {                                                               |
+|=====     return 0; /* done */                                        |
+|===== }                                                               |
+|====>                                                                 |
+|                                                    I E D I T  1 File |
++----------------------------------------------------------------------+
++----------------------------------------------------------------------+
+| q.c  Size=4 Line=0 Col=1 Alt=0                                       |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|         ┌ Messages ────────────────────────────────────────┐         |
+|         │ synrule.1 class COMMENT (the rule's)             │         |
+|===== * *│ synrule.2 token 15 24 /* done */                 │         |
+|      |..│ synrule.3 rule c.syn:54 "/*" arb "*/" => COMMENT │....6....|
+|===== int│ synrule.4 state INIT (the line starts in INIT)   │         |
+|===== {  └ 1-4 of 4 -- Esc close  / search  : help ─────────┘         |
+|=====     return 0; /* done */                                        |
+|===== }                                                               |
+|====>                                                                 |
+|                                                    I E D I T  1 File |
++----------------------------------------------------------------------+
++----------------------------------------------------------------------+
+| q.c  Size=4 Line=0 Col=1 Alt=0                                       |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|         ┌ Messages ────────────────────────────────────────┐         |
+|         │ synrule.1 class COMMENT (the rule's)             │         |
+|===== * *│ synrule.2 token 15 24 /* done */                 │         |
+|      |..│ synrule.3 rule c.syn:54 "/*" arb "*/" => COMMENT │....6....|
+|===== int│ synrule.4 state INIT (the line starts in INIT)   │         |
+|===== {  └ 1-4 of 4 -- Esc close  / search  : help ─────────┘         |
+|=====     return 0; /* done */                                        |
+|===== }                                                               |
+|====>                                                                 |
+|                                                    I E D I T  1 File |
++----------------------------------------------------------------------+
+cursor 6,12
+---- q.c after the run:
+int main(void)
+{
+    return 0; /* done */
+}

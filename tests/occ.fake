@@ -1,0 +1,5 @@
+count = 0
+~ left out by #if
+~ and this
+total = count + count
+count = total

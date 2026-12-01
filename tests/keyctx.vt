@@ -1,0 +1,33 @@
+# vt: -r 12 -c 60
+# setup: seq 1 9 | sed 's/^/line /' > f.txt
+# edit: f.txt
+# covers: cmd/iedit/keyctx.go cmd/iedit/screen.go cmd/iedit/set.go cmd/iedit/cmds.go
+# Key contexts: Alt-Up given ? on the command line and :1 in the text
+# does each where the cursor is; a click on a reserved line given a
+# command runs it (the pointer's context, not the cursor's); SHOWKEY
+# shows a key's contexts.
+text set key cmdline a-up command ?
+keys enter
+text set key filearea a-up command :1
+keys enter
+text set key reserved mouse1 command :7
+keys enter
+text set reserved 3 a button
+keys enter
+text :5
+keys enter
+keys a-up
+screen
+keys esc
+keys up up
+keys a-up
+screen
+mouse press 3 5
+mouse release 3 5
+screen
+keys f12
+text showkey
+keys enter
+keys a-up
+screen
+keys space

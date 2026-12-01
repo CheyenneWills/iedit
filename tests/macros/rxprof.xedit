@@ -1,0 +1,5 @@
+/* A PROFILE XEDIT in REXX, for the tests: it gets the file name */
+arg fn
+'SET NUMBER ON'
+'SET CURLINE ON 4'
+say 'profile for' fn

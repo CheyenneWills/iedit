@@ -1,0 +1,96 @@
+# vt: -r 12 -c 60
+# covers: cmd/iedit/target.go
+# LOCATE: implicit and explicit, =, backward, not found (the current
+# line does not move, with STAY OFF or ON), WRAP, CASE, POINT (with a subcommand on the target
+# line), AND/NOT, ZONE, a letter as delimiter, COUNT.  A failed command
+# stays on the command line, so each command starts with Erase EOF.
+keys c-e
+text /line/
+keys enter
+screen
+keys f9
+screen
+keys c-e
+text -/line/
+keys enter
+screen
+keys c-e
+text locate /nothere/
+keys enter
+screen
+keys c-e
+text :2
+keys enter
+keys c-e
+text stay on
+keys enter
+keys c-e
+text /sample/
+keys enter
+screen
+keys c-e
+text wrap on
+keys enter
+keys c-e
+text /sample/
+keys enter
+screen
+keys c-e
+text /LINE/
+keys enter
+screen
+keys c-e
+text case m i
+keys enter
+keys c-e
+text /LINE/
+keys enter
+screen
+keys c-e
+text :5 point .end
+keys enter
+keys c-e
+text :0
+keys enter
+keys c-e
+text .end
+keys enter
+screen
+keys c-e
+text :0
+keys enter
+keys c-e
+text /line/ & ~/two/
+keys enter
+screen
+keys c-e
+text set zone 1 3
+keys enter
+keys c-e
+text /two/
+keys enter
+screen
+keys c-e
+text +99
+keys enter
+screen
+keys c-e
+text zone 1 *
+keys enter
+keys c-e
+text :0
+keys enter
+keys c-e
+text locate sfours
+keys enter
+screen
+keys c-e
+text :0
+keys enter
+keys c-e
+text count /line/ *
+keys enter
+screen
+keys c-e
+text qquit
+keys enter

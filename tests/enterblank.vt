@@ -1,0 +1,36 @@
+# vt: -r 16 -c 40
+# covers: cmd/iedit/screen.go cmd/iedit/core.go
+# setup: printf '    if x {\n\n\n    }\nthe end of a line well past the edge of the screen\n' > blank.txt
+# edit: blank.txt
+# Enter in the file text goes to the next line: with AUTOINDENT ON, at
+# its indentation, or if it is blank at that of the nearest line above
+# with text (a step further after an opening bracket), however many
+# blank lines come between (it went to the right edge from a blank
+# line); with AUTOINDENT OFF, at the first column.  Home in the text
+# goes to the line's first column, scrolling back to it if the text is
+# scrolled sideways.
+text cursor file 1 1
+keys enter
+keys enter
+cursor
+keys enter
+cursor
+keys enter
+cursor
+keys f12
+text autoindent off
+keys enter
+text cursor file 1 3
+keys enter
+keys enter
+keys enter
+cursor
+keys f12
+text cursor file 5 1
+keys enter
+keys end
+screen
+cursor
+keys home
+screen
+cursor

@@ -1,0 +1,41 @@
+# SQL (the common parts of most dialects)
+syntax SQL
+extensions sql ddl
+fold
+keywords KEYWORD select from where insert into values update set delete
+keywords KEYWORD create table alter drop index view join inner left right
+keywords KEYWORD outer full cross on as and or not null is in exists
+keywords KEYWORD between like ilike order by group having limit offset
+keywords KEYWORD union all distinct case when then else end primary key
+keywords KEYWORD foreign references default unique check constraint
+keywords KEYWORD begin commit rollback transaction with returning grant
+keywords KEYWORD revoke if replace trigger function procedure returns
+keywords KEYWORD language declare cascade asc desc using natural schema
+keywords KEYWORD database sequence temporary temp truncate explain
+keywords TYPE int integer bigint smallint tinyint decimal numeric real
+keywords TYPE float double precision char varchar text date time
+keywords TYPE timestamp interval boolean bool blob clob serial json jsonb
+keywords TYPE uuid bytea
+keywords BUILTIN count sum avg min max coalesce nullif now cast current_date
+keywords BUILTIN current_timestamp true false upper lower substring trim
+
+set idc = letters digits "_"
+
+ident     ::= any(letters "_") [span(idc)]
+ws        ::= span(blank)
+call      ::= (ident : keywords/CALL) &([ws] "(")
+
+state INIT
+   "--" rem                       => COMMENT
+   "/*" arb "*/"                  => COMMENT
+   "/*" rem                       => COMMENT -> COMMENT
+   doubled("'")                   => STRING
+   doubled('"')                   => none        # quoted names
+   any(digits) [span(digits ".")] => NUMBER
+   ":" ident                      => LABEL       # bind variables
+   call                           => none
+   ident                          => keywords
+
+state COMMENT
+   arb "*/"                       => COMMENT -> INIT
+   rem                            => COMMENT

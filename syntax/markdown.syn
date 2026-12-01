@@ -1,0 +1,35 @@
+# Markdown (CommonMark and GitHub's)
+syntax MARKDOWN
+# (SET SPELL ON checks the prose: not code or HTML)
+spell TEXT COMMENT KEYWORD LABEL TYPE BUILTIN
+extensions md markdown mkd
+names README CHANGELOG
+
+ws        ::= span(blank)
+link      ::= "[" break("]") "]" ("(" break(")") ")" | "[" break("]") "]")
+
+state INIT
+   pos(1) [ws] ("```" | "~~~") rem => STRING -> FENCE
+   pos(1) "#" rem                 => KEYWORD     # headings
+   pos(1) ("===" | "---") [span("=-")] rpos(0) => KEYWORD   # underlines
+   pos(1) [ws] ">" rem            => COMMENT     # quotes
+   pos(1) [ws] (any("-*+") | span(digits) any(".)")) &(ws) => LABEL  # lists
+   pos(1) span(" \t") ~(any("-*+>" digits)) rem => STRING   # indented code
+   "<!--" arb "-->"               => COMMENT
+   "<!--" rem                     => COMMENT -> HCOMMENT
+   "`" break("`") "`"             => STRING      # code
+   "**" break("*") "**"           => TYPE        # strong
+   "__" break("_") "__"           => TYPE
+   "*" notany(" *") [break("*")] "*" => BUILTIN  # emphasis
+   "!" link                       => BUILTIN     # images
+   link                           => BUILTIN
+   "<" ["/"] any(letters) break(">") ">" => PREPROC  # HTML and autolinks
+
+# a fenced code block, to its closing fence
+state FENCE
+   pos(1) [ws] ("```" | "~~~") rem => STRING -> INIT
+   rem                            => STRING
+
+state HCOMMENT
+   arb "-->"                      => COMMENT -> INIT
+   rem                            => COMMENT

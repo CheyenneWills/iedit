@@ -1,0 +1,202 @@
+GRAMMARS: COLORING A LANGUAGE OF YOUR OWN
+
+  A grammar tells the editor how to color one language: which words are
+  keywords, what a comment, a string or a number looks like.  The editor
+  comes with grammars for C, Go, Python, REXX, HLASM, Markdown and many
+  more (QUERY SYNTAX * lists them).  This help shows how to read one and
+  write your own.  The full reference (HELP GRAMMAR-REFERENCE, or the
+  file grammar-reference.md) has every detail.
+
+WHERE THEY GO
+
+  A grammar is a file NAME.syn.  Put your own in ~/.config/iedit/syntax;
+  one with the same name replaces a shipped grammar.  The quickest start
+  is to copy one for a language like yours (from share/iedit/syntax
+  where the editor is installed) and edit it.  After a change, SET
+  SYNTAX RELOAD reads it again; errors are reported with the file name
+  and line number.
+
+A FIRST GRAMMAR
+
+    # INI files
+    syntax INI
+    extensions ini cfg
+    keywords BUILTIN true false yes no
+
+    state INIT
+       pos(1) ";" rem                  => COMMENT
+       pos(1) "[" break("]") "]"       => LABEL
+       any(letters) [span(letters)]    => keywords
+
+  - syntax INI is the grammar's name (SET SYNTAX INI picks it).
+  - extensions ini cfg: files ending .ini or .cfg get it.
+  - keywords BUILTIN true false yes no: these words are colored as
+    BUILTIN.
+  - state INIT starts the rules.  Each rule is "pattern => CLASS":
+    what the pattern matches is colored as CLASS.
+  - pos(1) ";" rem: a ; in column 1, then the rest of the line -- a
+    comment.
+  - pos(1) "[" break("]") "]": a [, everything up to the next ], and
+    the ] -- a section heading.
+  - any(letters) [span(letters)]: a word, colored only if it is one of
+    the keywords.
+
+  # starts a comment in a grammar file (outside a string).
+
+HOW A LINE IS COLORED
+
+  Each line is colored from left to right.  At each place, the rules of
+  the current state are tried in the order written, and the first whose
+  pattern matches there wins: its match is colored, and scanning
+  resumes after it.  Where no rule matches, the character is left
+  uncolored.  So put the most specific rules first -- for example, a
+  comment's "//" before the rule for "/" on its own.
+
+THE LINES AT THE TOP
+
+  syntax NAME             the grammar's name (required)
+  extensions ext ...      file extensions that choose it
+  names name ...          whole file names that choose it (Makefile)
+  interpreters name ...   programs on a #! first line (python)
+  keywords CLASS word ... words colored as CLASS by "=> keywords"
+  fold                    keywords match whatever their case
+  color CLASS color ...   the color of a class of your own (RED,
+                          YELLOW ON BLUE, 208, RGB:ff8800 ...)
+  spell CLASS ...         the classes spelling is checked in (TEXT:
+                          what no rule colors); else COMMENT STRING
+  set NAME = chars        a named set of characters, for any(NAME)
+
+PATTERNS
+
+    "text"  'text'     the text itself
+    a b                a, then b
+    a | b              a, or else b
+    [ a ]              a, or nothing
+    ( a )              grouping
+    any(chars)         one of those characters
+    notany(chars)      one character that is not one of them
+    span(chars)        one or more of them, as many as there are
+    break(chars)       everything up to one of them
+    len(n)             n characters
+    rem                the rest of the line
+    arb                as few characters as possible (expanding if what
+                       follows needs it)
+    arbno(a)           a, any number of times
+    pos(1)  rpos(0)    only at the start / the end of the line
+    "(" bal ")"        brackets and what is in them, nested brackets and
+                       all; bal("([{}])") for other kinds as well
+    quoted('"')        a string in "quotes", where \" does not end it
+    doubled("'")       a string where '' stands for one '
+    &(a)  ~(a)         only where a comes next / does not (matching
+                       nothing itself)
+
+  chars is one or more of: a string of characters ("+-*/"), a set's
+  name, or a ready-made set -- letters, ucase, lcase, digits, blank (a
+  blank or a tab), all.  ~chars is everything else:
+  span(~"\"") is everything up to a quote.
+
+CLASSES AND COLORS
+
+  The classes the shipped grammars use already have colors: KEYWORD,
+  TYPE, BUILTIN, COMMENT, STRING, NUMBER, PREPROC, LABEL and FUNCTION.
+  SET SYNCOLOR COMMENT GREEN changes one; a "color" line gives a class
+  of your own one.  Use COMMENT and STRING for comments and strings:
+  bracket matching and spelling know them.  Besides a class, a rule
+  may say:
+
+    => keywords          color it if it is a keyword, as its keywords
+                         line says
+    => keywords/TYPE     a keyword's color, else TYPE's
+    => none              match it, but leave it uncolored
+
+NAMING PATTERNS
+
+  A pattern used in several rules can be given a name, then used by
+  that name:
+
+    ws       ::= span(blank)
+    ident    ::= any(letters "_") [span(letters digits "_")]
+    number   ::= span(digits) ["." span(digits)]
+
+  A name can be used before the line that defines it.
+
+COLORING PART OF A MATCH
+
+  (part : CLASS) colors just that part of what a rule matched:
+
+    state INIT
+       ("def" : KEYWORD) ws (ident : FUNCTION)     => none
+
+  colors "def" as a keyword and the name after it as a function being
+  defined, and leaves the blanks between them alone.
+
+LOOKING AHEAD
+
+  &(a) matches only where a comes next, without taking it:
+
+       (ident : CALL) &([ws] "(")      => none
+
+  colors a name as a call only when a "(" follows -- and leaves the "("
+  for the rules after.  ~(a) is the opposite: only where a does not
+  come next.
+
+COMMENTS AND STRINGS OVER SEVERAL LINES
+
+  A rule can move to another state.  The next lines are then colored by
+  that state's rules until one of them moves back -- so a comment from
+  /* to */ can go on over many lines:
+
+    state INIT
+       "/*" arb "*/"                   => COMMENT
+       "/*" rem                        => COMMENT -> COMMENT
+
+    state COMMENT
+       arb "*/"                        => COMMENT -> INIT
+       rem                             => COMMENT
+
+  A comment that ends on its line is colored by the first rule.  A
+  multi-line comment is colored to the end of the line by the second
+  rule, and subsequent lines start in state COMMENT until */ is found.
+
+  "-> push NAME" enters a state and "-> pop" returns to the previous
+  one -- useful for nested constructs such as a comment inside brackets.
+  "state ARGS : INIT" gives ARGS all of INIT's rules after its own, so
+  it needs only the rules that differ.
+
+MARKING THINGS YOU WANT TO SEE
+
+  Rules after a "check" line mark things over the ordinary colors --
+  trailing blanks, say -- and may give a message:
+
+    color BADSPACE DEFAULT ON RED
+    check
+       span(blank) rpos(0)     => BADSPACE "trailing blanks"
+
+  Give such a class a background, or marked blanks will be invisible.
+
+ADDING TO A GRAMMAR
+
+  A file that starts "extend NAME" adds its keywords, checks and rules
+  to grammar NAME instead of replacing it; "extend *" adds to every
+  file.  Put it in ~/.config/iedit/syntax with any name ending .syn:
+
+    extend C
+    keywords TYPE u8 u16 u32 u64
+
+TRYING IT OUT
+
+  - SET SYNTAX RELOAD reads your grammar again after a change.
+  - QUERY SYNRULE, with the cursor on something colored wrongly, says
+    which rule colored it, in what state, and why (bind it to a key
+    while debugging).
+  - SET SYNTAX NAME uses a grammar for a file whatever its name.
+  - iedit-synconv converts a Sublime Text or TextMate grammar to
+    IEDIT's format: a good start for a language that has one.
+
+MORE
+
+  The full reference (HELP GRAMMAR-REFERENCE) has the rest: patterns
+  that remember what they matched (for a string ended by whatever
+  quote began it, or a here-document), trying one way then another
+  (-> branch and -> fail), states that last one line or end with it,
+  the limits on matching, and iedit-synconv's details.

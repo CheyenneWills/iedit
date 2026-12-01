@@ -1,0 +1,28 @@
+# vt: -a -r 14 -c 60
+# setup: printf 'A note on speling.\nteh wrold is here\nall good\n' > note.txt
+# edit: note.txt
+# env: IEDIT_SPELLER=$root/tests/fakespell.py
+# covers: cmd/iedit/spell.go
+# SET SPELL ON marks words spelled wrongly (a fake speller
+# here); SPELL goes to the first, with what it could be in a pick list,
+# and Enter puts the first in its place; again, the next; SPELL NEXT to
+# the last; QUERY SPELL.
+text set spell on
+keys enter
+wait 0.3
+screen
+text spell
+keys enter
+screen
+keys enter
+screen
+text spell
+keys enter
+keys down
+keys enter
+screen
+text spell next
+keys enter
+text query spell
+keys enter
+screen

@@ -1,0 +1,22 @@
+# vt: -r 16 -c 76
+# covers: cmd/iedit/cmds.go cmd/iedit/screen.go cmd/iedit/keys.go
+# SHOWKEY says what each key does -- a PF key's setting, an
+# AID key, a key with a function or a command (SET KEY), an editing key,
+# a printable character, a modified key given nothing (Alt-F1: as F1),
+# a key it does not know (and what it sent) --
+# until Space; the screen is then as it was.  Alt-S is A-S (Alt and a
+# letter are given in upper case, as SET KEY has them).
+text set pf6 only ?
+keys enter
+text set key c-t command top
+keys enter
+text showkey
+keys enter
+keys f3 f6 s-f5 a-1 c-l c-space c-z tab enter a-tab c-t up del pgdn a-s esc
+text [1;3P
+text [1;3Z
+text x
+keys c-p
+screen
+keys space
+screen

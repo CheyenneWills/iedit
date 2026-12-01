@@ -1,0 +1,27 @@
+# vt: -r 12 -c 64
+# setup: mkdir sub && echo one > sub/one.txt && echo two > sub/two.txt
+# edit: one.txt
+# cwd: sub
+# covers: cmd/iedit/iedit.go cmd/iedit/fuzzy.go
+# SET STAYOPEN ON: when the last file is closed (QUIT, FILE, CANCEL)
+# the pick list comes, as at a start with no file named, instead of the
+# editor ending; the file chosen is edited (its profile run).  Esc in the
+# pick list ends the editor.  Started with a file, STAYOPEN is OFF.
+text query stayopen
+keys enter
+screen
+text set stayopen on
+keys enter
+text query stayopen
+keys enter
+screen
+text quit
+keys enter
+screen
+text two
+keys enter
+screen
+text cancel
+keys enter
+screen
+keys esc

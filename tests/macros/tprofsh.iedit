@@ -1,0 +1,11 @@
+#!/bin/sh
+# A profile macro: QUIT for a file called quitme, else set it up and say
+# what it was given
+case "$1" in
+*quitme*) echo "CMD QUIT"; read reply; exit 0 ;;
+esac
+echo "CMD SET STAY ON"
+read reply
+echo "MSG profile args: $*"
+read reply
+exit 0

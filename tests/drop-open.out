@@ -1,0 +1,121 @@
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=2 Col=6 Alt=0                      |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== /* sample */                                          |
+|===== line two                                              |
+|      <...+|...1....+....2....+....3....+....4....+....5....|
+|=====         indented with a tab                           |
+|===== line four is a much longer line that goes on and on pa|
+|===== last line                                             |
+|===== * * * End of File * * *                               |
+|====>                                                       |
+|2,6                                       I E D I T  1 File |
++------------------------------------------------------------+
+cursor 7,12
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=2 Col=6 Alt=0                      |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== /* samp┌ Open dropped file ─────────────┐             |
+|===== line tw│ ./drop one.txt                 │             |
+|      <...+|.└ O:open P:paste Esc ────────────┘...+....5....|
+|=====         indented with a tab                           |
+|===== line four is a much longer line that goes on and on pa|
+|===== last line                                             |
+|===== * * * End of File * * *                               |
+|====>                                                       |
+|2,6                                       I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=2 Col=6 Alt=0                      |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== /* sample */                                          |
+|===== line './drop one.txt'                                 |
+|      <...+|...1....+....2....+....3....+....4....+....5....|
+|=====         indented with a tab                           |
+|===== line four is a much longer line that goes on and on pa|
+|===== last line                                             |
+|===== * * * End of File * * *                               |
+|====>                                                       |
+|2,6                                       I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=2 Col=6 Alt=0                      |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== /* samp┌ Open dropped file ─────────────┐             |
+|===== line '.│ ./drop one.txt                 │             |
+|      <...+|.└ O:open P:paste Esc ────────────┘...+....5....|
+|=====         indented with a tab                           |
+|===== line four is a much longer line that goes on and on pa|
+|===== last line                                             |
+|===== * * * End of File * * *                               |
+|====>                                                       |
+|2,6                                       I E D I T  1 File |
++------------------------------------------------------------+
+cursor 13,7
++------------------------------------------------------------+
+| ./drop one.txt  Size=2 Line=0 Col=1 Alt=0                  |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== dropped one                                           |
+|===== second                                                |
+|===== * * * End of File * * *                               |
+|                                                            |
+|====>                                                       |
+|                                         I E D I T  2 Files |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| ./drop2.txt  Size=1 Line=0 Col=1 Alt=0                     |
+|2 files opened                                              |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== dropped two                                           |
+|===== * * * End of File * * *                               |
+|                                                            |
+|                                                            |
+|====>                                                       |
+|                                         I E D I T  4 Files |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| ./drop2.txt  Size=1 Line=0 Col=1 Alt=0                     |
+|                                                            |
+|                                                            |
+|        ┌ Messages ────────────────────────────────┐        |
+|        │ 4 file(s) in storage                     │        |
+|        │ sample.txt Size=5 Line=2 Col=6 Alt=1     │        |
+|===== * │ ./drop one.txt Size=2 Line=0 Col=1 Alt=0 │        |
+|      |.│ ./drop2.txt Size=1 Line=0 Col=1 Alt=0    │...5....|
+|===== dr│ ./extra.txt Size=1 Line=0 Col=1 Alt=0    │        |
+|===== * └ 1-5 of 5 -- Esc to close ────────────────┘        |
+|                                                            |
+|                                                            |
+|====>                                                       |
+|                                         I E D I T  4 Files |
++------------------------------------------------------------+
+cursor 5,11
+---- sample.txt after the run:
+/* sample */
+line two
+	indented with a tab
+line four is a much longer line that goes on and on past the edge of an eighty column screen for sure
+last line

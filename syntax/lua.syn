@@ -1,0 +1,41 @@
+# Lua
+syntax LUA
+extensions lua
+interpreters lua luajit
+keywords KEYWORD and break do else elseif end for function goto if in
+keywords KEYWORD local not or repeat return then until while
+keywords BUILTIN true false nil self print pairs ipairs require type
+keywords BUILTIN tostring tonumber setmetatable getmetatable error assert
+keywords BUILTIN pcall xpcall select next rawget rawset unpack string
+keywords BUILTIN table math io os coroutine
+
+set idc = letters digits "_"
+
+ident     ::= any(letters "_") [span(idc)]
+ws        ::= span(blank)
+funcname  ::= ident [span(idc ".:")]
+funcdef   ::= ("function" : KEYWORD) ws (funcname : FUNCTION)
+call      ::= (ident : keywords/CALL) &([ws] any("(\"'{"))
+
+# long brackets: [[ ]], [=[ ]=], [==[ ]==] ... (eq is the ='s)
+state INIT
+   "--[" [span("=")] $ eq "[" arb "]" *eq "]"   => COMMENT
+   "--[" [span("=")] $ eq "[" rem               => COMMENT -> LCOMMENT
+   "--" rem                       => COMMENT
+   "[" [span("=")] $ eq "[" arb "]" *eq "]"     => STRING
+   "[" [span("=")] $ eq "[" rem                 => STRING -> LSTRING
+   quoted('"')                    => STRING
+   quoted("'")                    => STRING
+   any(digits) [span(idc ".")]    => NUMBER
+   funcdef                        => none
+   call                           => none
+   ident                          => keywords
+
+# --[[ long comments ]] and [[ long strings ]] over several lines
+state LCOMMENT
+   arb "]" *eq "]"                => COMMENT -> INIT
+   rem                            => COMMENT
+
+state LSTRING
+   arb "]" *eq "]"                => STRING -> INIT
+   rem                            => STRING

@@ -1,0 +1,14 @@
+# vt: -r 12 -c 72
+# covers: macros/project.iedit macros/ieproject.py
+# setup: mkdir -p p/sub && cd p && printf 'top\n' > a.txt && printf 'in sub\n' > sub/c.txt && git init -q -b main . && git add a.txt sub/c.txt && git -c user.name=T -c user.email=t@t commit -qm one && touch -d '2026-01-02 03:04' a.txt sub/c.txt
+# home: here
+# cwd: p/sub
+# edit: c.txt
+# PROJECT started in a directory below the project's top:
+# the list is the whole project's, and picking a file above the current
+# directory (a.txt) edits it -- its text, not a new file -- as ../a.txt.
+text project
+keys enter
+screen
+keys a-x
+screen

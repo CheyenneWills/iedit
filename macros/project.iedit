@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""PROJECT [pattern ...] -- the project's files, to choose one to edit: a
+list like FILELIST's, in a file kept in memory called
+*project*, one file a line:
+
+    st date             size  path
+     M 2026-11-24 10:02    41214  syntax.go
+
+(st is git's: M changed, A added, ?? not in git).  The project is the
+git repository the current file is in (what .gitignore names left out),
+else the nearest directory above with a .iedit, else the file's own.
+Patterns narrow the list: a part of the path (syn), or a wildcard
+(*.go, src/*) -- * goes past a / -- and !pattern leaves files out.
+
+In the list, PROJECT -- or Alt-X -- edits the file on the line the
+cursor is on (or the current line), and PROJECT REFRESH -- or Alt-R --
+makes the list again (the same project and patterns).  A line at the
+bottom of the list shows the keys.  SET KEY C-P COMMAND PROJECT in the
+profile (keys are a file's), and Ctrl-P shows the list, and in it
+Ctrl-P edits the file the cursor is on.  The list is a file
+like any other: LOCATE, ALL /x/ and SORT (by date: SORT * D 4 19) work
+on it.
+
+Author: Cheyenne Wills (AI assisted by Claude)
+"""
+import fnmatch
+import os
+import re
+import time
+
+import iedit
+import ieproject
+
+LIST = "*project*"
+# a line: status, date, time, size, then the path (which may hold blanks)
+LINE = re.compile(r"^.. \S+ \S+ +-?\d+  (.+)$")
+
+args = iedit.args
+refresh = ieproject.in_list(LIST) and args.strip().upper() == "REFRESH"
+if refresh:
+    args = ieproject.recall("project", "args") or ""
+elif ieproject.in_list(LIST) and not args.strip():
+    root = ieproject.recall("project")
+    line = ieproject.pointed_line()
+    m = LINE.match(line or "")
+    if not root or not m:
+        iedit.msg("PROJECT: no file on that line")
+        iedit.exit(2)
+    ieproject.edit(os.path.join(root, m.group(1)))
+    iedit.exit(0)
+
+root = (ieproject.recall("project") if refresh else None) or ieproject.project_root()
+files = ieproject.project_files(root)
+
+# the patterns: a part of the path, a wildcard, or !either to leave out
+want, drop = [], []
+for w in args.split():
+    (drop if w.startswith("!") else want).append(w.lstrip("!"))
+
+
+def matches(path, pat):
+    if any(c in pat for c in "*?["):
+        return fnmatch.fnmatch(path, pat) or fnmatch.fnmatch(os.path.basename(path), pat)
+    return pat.lower() in path.lower()
+
+
+files = [f for f in files if (not want or any(matches(f, p) for p in want))
+         and not any(matches(f, p) for p in drop)]
+status = ieproject.git_status(root) if ieproject.is_git(root) else {}
+lines = []
+for f in files:
+    try:
+        st = os.stat(os.path.join(root, f))
+        when, size = time.strftime("%Y-%m-%d %H:%M", time.localtime(st.st_mtime)), st.st_size
+    except OSError:
+        when, size = "-" * 16, 0
+    lines.append("%-2s %s %9d  %s" % (status.get(f, ""), when, size, f))
+
+ieproject.show(LIST, lines)
+ieproject.remember("project", root, args)
+iedit.cmd("set key a-x command macro project")  # (Alt-X in the list)
+iedit.cmd("set key a-r command macro project refresh")
+ieproject.keys_line("Alt-X edit the file   Alt-R refresh the list")
+if lines:
+    iedit.cmd("cursor file 1 32")    # (on the first path)
+else:
+    iedit.cmd("cursor cmdline")
+iedit.msg("PROJECT %s: %d file(s); PROJECT on a line edits that file" %
+          (ieproject.shown(root), len(lines)))
+iedit.exit(0)

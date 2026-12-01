@@ -1,0 +1,26 @@
+# vt: -r 14 -c 64
+# files: lspsig.fake
+# edit: lspsig.fake
+# covers: cmd/iedit/lsp.go cmd/iedit/keys.go tests/fakelsp.py
+# Signature help.  Alt-S (LSP SIGNATURE) with the cursor in
+# the second argument of go(1, 2): the signature with that parameter
+# marked, its documentation (markdown's ** kept as it is), then the other
+# form.  COMPLETE putting in alphanumeric() leaves the cursor between
+# the brackets and shows the signature (only the one meant, on one
+# line).  The cursor does not move.
+text set lsp on
+keys enter
+wait 1.5
+text cursor file 1 11
+keys enter
+keys a-s
+screen
+cursor
+keys esc
+wait 0.3
+keys f12
+text cursor file 2 4
+keys enter
+keys c-space
+screen
+cursor

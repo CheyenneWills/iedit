@@ -1,0 +1,74 @@
+# vt: -r 16 -c 40
+# files: numbers.txt
+# edit: numbers.txt
+# covers: cmd/iedit/layout.go
+# TEXTWRAP ON: line 20 (100 characters) wraps over three rows of 34, with
+# the scale moved below them; typing past the end of a row carries on in
+# the next; insert and delete shift text across the rows; VERIFY limits
+# the columns
+# (the keys as they were when this test was written: Tab and Shift-Tab
+# jump between the areas, Enter is Enter everywhere)
+text set key tab areanext
+keys enter
+text set key btab areaprev
+keys enter
+text set key enter
+keys enter
+text :20
+keys enter
+text textwrap on
+keys enter
+screen
+# overtype the last two columns of the first row and carry on
+# (End would go to the end of the whole line: Right to the first row's
+# last two columns)
+keys tab
+keys right right right right right right right right
+keys right right right right right right right right
+keys right right right right right right right right
+keys right right right right right right right right
+text 12345
+cursor
+# insert at the start of the first row: everything moves along a column
+keys enter
+keys tab
+keys ins
+text >
+keys ins
+screen
+keys enter
+screen
+# delete it again, pulling the text back across the rows
+keys tab del
+keys enter
+screen
+# edit on the third row of the wrapped line
+keys tab down down right right
+text ZZ
+keys enter
+screen
+# a wrapped line is one field: End goes to the end of the whole line
+# (its third row), Home back to its start; Enter as RETURN (the default)
+# goes on to the next line, past the rows and the scale line
+text set key enter return
+keys enter
+keys tab end
+cursor
+keys home
+cursor
+keys enter
+cursor
+keys f12
+text set key enter
+keys enter
+text textwrap off
+keys enter
+text verify 1 10
+keys enter
+screen
+text right 5
+keys enter
+screen
+keys c-e
+text qquit
+keys enter

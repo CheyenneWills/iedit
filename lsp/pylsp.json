@@ -1,0 +1,13 @@
+// pylsp, the Python language server; settings may be written with dotted
+// keys, which stand for nested tables
+{
+  "command": ["pylsp"],
+  "extensions": ["py", "pyi"],
+  "languageId": "python",
+  "rootMarkers": ["pyproject.toml", "setup.py", "setup.cfg", ".git"],
+  "settings": {
+    "pylsp.plugins.pycodestyle.enabled": false,
+    "pylsp.configurationSources": ["flake8"],
+    "pylsp.plugins.flake8.enabled": true,
+  }
+}

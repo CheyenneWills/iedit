@@ -1,0 +1,45 @@
+# Go
+syntax GO
+extensions go
+keywords KEYWORD break case chan const continue default defer else
+keywords KEYWORD fallthrough for func go goto if import interface map
+keywords KEYWORD package range return select struct switch type var
+keywords TYPE bool byte complex64 complex128 error float32 float64 int
+keywords TYPE int8 int16 int32 int64 rune string uint uint8 uint16
+keywords TYPE uint32 uint64 uintptr any comparable
+keywords BUILTIN true false nil iota append cap clear close complex copy
+keywords BUILTIN delete imag len make max min new panic print println
+keywords BUILTIN real recover
+
+set idc = letters digits "_"
+
+ident     ::= any(letters "_") [span(idc)]
+ws        ::= span(blank)
+# func name, or func (r *T) name
+receiver  ::= "(" break(")") ")" [ws]
+funcdef   ::= ("func" : KEYWORD) ws [receiver] (ident : FUNCTION)
+typedef   ::= ("type" : KEYWORD) ws (ident : TYPE)
+call      ::= (ident : keywords/CALL) &([ws] "(")
+
+state INIT
+   "//" rem                       => COMMENT
+   "/*" arb "*/"                  => COMMENT
+   "/*" rem                       => COMMENT -> COMMENT
+   quoted('"')                    => STRING
+   quoted("'")                    => STRING
+   "`" break("`") "`"             => STRING
+   "`" rem                        => STRING -> RAW
+   any(digits) [span(idc ".")]    => NUMBER
+   funcdef                        => none
+   typedef                        => none
+   call                           => none
+   ident                          => keywords
+
+state COMMENT
+   arb "*/"                       => COMMENT -> INIT
+   rem                            => COMMENT
+
+# a raw string, `...`, over several lines
+state RAW
+   break("`") "`"                 => STRING -> INIT
+   rem                            => STRING

@@ -1,0 +1,68 @@
++----------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0  |
+|Input mode:                             |
+|                                        |
+|                                        |
+|                                        |
+|* * * Top of File * * *                 |
+||...+....1....+....2....+....3....+....4|
+|                                        |
+|                                        |
+|                                        |
+|====> * * * Input Zone * * *            |
+|                      Input-mode 1 File |
++----------------------------------------+
++----------------------------------------+
+| sample.txt  Size=6 Line=1 Col=1 Alt=1  |
+|                                        |
+|                                        |
+|                                        |
+|* * * Top of File * * *                 |
+|new first line                          |
+||...+....1....+....2....+....3....+....4|
+|                                        |
+|                                        |
+|                                        |
+|====> * * * Input Zone * * *            |
+|                      Input-mode 1 File |
++----------------------------------------+
++------+
+|   Siz|
+|====> |
+| File |
++------+
++----------------------------------------+
+| sample.txt  Size=6 Line=1 Col=1 Alt=1  |
+|                                        |
+|                                        |
+|                                        |
+|* * * Top of File * * *                 |
+|new first line                          |
+||...+....1....+....2....+....3....+....4|
+|                                        |
+|                                        |
+|                                        |
+|====> * * * Input Zone * * *            |
+|                      Input-mode 1 File |
++----------------------------------------+
++----------------------------------------+
+| sample.txt  Size=6 Line=1 Col=1 Alt=1  |
+|                                        |
+|                                        |
+|                                        |
+|* * * Top of File * * *                 |
+|new first line                          |
+||...+....1....+....2....+....3....+....4|
+|                                        |
+|                                        |
+|                                        |
+|====> * * * Input Zone * * *            |
+|                      Input-mode 1 File |
++----------------------------------------+
+cursor 10,1
+---- sample.txt after the run:
+/* sample */
+line two
+	indented with a tab
+line four is a much longer line that goes on and on past the edge of an eighty column screen for sure
+last line

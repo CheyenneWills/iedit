@@ -1,0 +1,52 @@
+# vt: -r 16 -c 60
+# setup: for i in $(seq 1 40); do echo "line $i"; done > f.txt && git init -q -b main . && git add f.txt && GIT_AUTHOR_DATE=2026-01-02T03:04:05 GIT_COMMITTER_DATE=2026-01-02T03:04:05 git -c user.name=T -c user.email=t@t commit -qm one
+# edit: f.txt
+# covers: cmd/iedit/screen.go
+# Moving the cursor up (or down) past the last row of the file area it
+# can go to scrolls the file, even when the row past it cannot be typed
+# on: IGIT BLAME's line over the file area (MSGLINE OVERLAY), a RESERVED
+# line at the top or bottom of it -- and so with the command line at
+# the top (CMDLINE TOP).
+text set msgl on 2 7 overlay
+keys enter
+text igit on
+keys enter
+text :30
+keys enter
+text igit blame on
+keys enter
+keys up up up up up up up up up up up up up up
+screen
+cursor
+keys f12
+text igit blame off
+keys enter
+text set msgl on 2 1
+keys enter
+text set reserved 3 red  reserved at the top
+keys enter
+text set reserved -3 red  reserved at the bottom
+keys enter
+keys up up up up up up up up up up up up
+screen
+cursor
+keys f12 up
+keys down down down down down down down down down down down down down down down
+screen
+cursor
+keys f12
+text set cmdline top
+keys enter
+text set msgl on 3 7 overlay
+keys enter
+text igit blame on
+keys enter
+text :20
+keys enter
+keys down
+keys up up up up up up up up up up up up
+screen
+cursor
+keys down down down down down down down down down down down down down down down down down down
+screen
+cursor

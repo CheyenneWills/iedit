@@ -1,0 +1,40 @@
+# Perl
+syntax PERL
+extensions pl pm t
+interpreters perl
+keywords KEYWORD my our local sub if elsif else unless while until for
+keywords KEYWORD foreach do last next redo return use no package require
+keywords KEYWORD eval and or not eq ne lt gt le ge cmp x BEGIN END
+keywords BUILTIN print printf say die warn defined undef shift push pop
+keywords BUILTIN open close chomp split join keys values exists delete
+keywords BUILTIN scalar ref bless wantarray sprintf length substr
+
+set idc = letters digits "_"
+
+ident     ::= any(letters "_") [span(idc)] arbno("::" any(letters "_") [span(idc)])
+ws        ::= span(blank)
+subdef    ::= ("sub" : KEYWORD) ws (ident : FUNCTION)
+# $x @x %x $#x ${x} and the special ones ($_ $0 $! ...)
+var       ::= any("$@%") ["#"] (ident | "{" break("}") "}" | any(digits "_!@/\\,;.&0"))
+qlike     ::= ("qw" | "qq" | "qr" | "q") ("(" break(")") ")" | "{" break("}") "}" | "[" break("]") "]" | "/" break("/") "/")
+
+state INIT
+   pos(1) "=" any(letters) rem    => COMMENT -> POD
+   pos(1) ("__END__" | "__DATA__") rem => COMMENT -> DATA
+   "#" rem                        => COMMENT
+   quoted('"')                    => STRING
+   quoted("'")                    => STRING
+   qlike                          => STRING
+   var                            => LABEL
+   any(digits) [span(idc ".")]    => NUMBER
+   subdef                         => none
+   ident                          => keywords
+
+# POD documentation, to =cut
+state POD
+   pos(1) "=cut" rem              => COMMENT -> INIT
+   rem                            => COMMENT
+
+# after __END__: data, not code
+state DATA
+   rem                            => COMMENT

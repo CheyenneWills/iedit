@@ -1,0 +1,322 @@
+# A sample profile: IEDIT's default settings and key assignments.
+#
+# The editor never reads this file itself.  It is here to copy: put it
+# in ~/.config/iedit/profile.iedit and change what you like.
+# As it stands it changes nothing -- every command sets what the editor
+# already has with no profile (iedit -noprof) -- so it also shows every
+# setting and its default.  Lines starting with # are comments.  The
+# settings are XEDIT's initial ones -- but CASE, MIXED RESPECT for every
+# file (XEDIT's depends on the file type) -- and IEDIT's own for what it
+# adds (HELP COMPATIBILITY in the editor says which).
+
+# ---------------------------------------------------------------------
+# [startup]: what every file shares (the ring's settings), set once,
+# when the editor starts -- changed later in a session, they are not
+# set back when the next file is opened.  The rest runs for each file:
+# [all] (and anything before the first section), and [file pattern
+# ...] or [syntax name ...] for the files they match (examples at the
+# end).  A profile with no sections runs whole for each file.  A line
+# INHERIT runs the next profile down the search order there (a
+# project's .iedit/profile might start with it).
+# ---------------------------------------------------------------------
+[startup]
+SET NONDISP "
+SET SCREEN 1
+SET MOUSE ON
+SET CURSOR INSERT BAR BLINK
+SET CURSOR OVERTYPE BLOCK STEADY
+#   (the cursor's shape: BLOCK, UNDERLINE or BAR, BLINK or STEADY)
+# SET REXX AUTO
+#   (REXX macros: OOREXX, REGINA, AUTO, OFF or a host program.  Left
+#    as a comment: set here, it would override the file "rexx" in the
+#    configuration directory, which is the usual place to select it)
+SET TITLE ON iedit - %n
+#   (the file in the terminal's title bar: %n its name, %p its path,
+#    %a * if changed)
+# SET STAYOPEN ON
+#   (ON: closing the last file opens the pick list instead of exiting.
+#    Left commented out: defaults to ON when started with the pick list,
+#    and OFF when started with files)
+SET LSP OFF
+#   (language servers)
+SET SEMANTIC ON
+#   (color by a language server's semantic tokens, when it has them)
+SET OCCURRENCES ON
+#   (where else the name at the cursor is, by a language server)
+SET FUZZY EXCLUDE *.o *.u *.so *.a *.pyc __pycache__/ node_modules/
+#   (files IEDIT (PICK leaves out)
+SET CLIPBOARD AUTO
+#   (the system's clipboard, else the terminal's; SYSTEM, TERMINAL,
+#   INTERNAL, or COMMAND /copy/paste/)
+# syntax coloring: SET SYNCOLOR class color ...  A grammar
+# file may use classes of its own; CALL has no color unless set.
+SET SYNCOLOR KEYWORD  WHITE NONE HIGH
+SET SYNCOLOR TYPE     GREEN NONE HIGH
+SET SYNCOLOR BUILTIN  TURQUOISE NONE HIGH
+SET SYNCOLOR COMMENT  TURQUOISE NONE NOHIGH
+SET SYNCOLOR STRING   YELLOW NONE NOHIGH
+SET SYNCOLOR NUMBER   PINK NONE NOHIGH
+SET SYNCOLOR PREPROC  PINK NONE HIGH
+SET SYNCOLOR LABEL    YELLOW NONE HIGH
+SET SYNCOLOR FUNCTION BLUE NONE HIGH
+
+[all]
+
+# ---------------------------------------------------------------------
+# Targets, searching and changing
+# ---------------------------------------------------------------------
+SET ARBCHAR OFF $
+SET CASE MIXED RESPECT
+SET REGEX ON `
+#   (regular expression targets: `...`)
+SET SPAN OFF BLANK 2
+SET STAY OFF
+SET STREAM ON
+#   (a column target's string is looked for past the current line)
+# SET FILLER x
+#   (the fill character EXPAND uses in place of a tab's blanks)
+# SET BFSLINE CRLF
+#   (what ends lines when the file is written: as the file was read,
+#    LF if it is new; left as a comment: set here, it would replace
+#    what each file was read with)
+SET VARBLANK OFF
+SET WRAP OFF
+SET ZONE 1 *
+SET TRUNC *
+SET SPILL OFF
+SET TABS 1 5 10 15 20 25 30 35 40 45 50 55 60 65 70 75 80 85 90 95 100 105 110 115 120
+# SET LASTLORC
+#   (empty: the last LOCATE, CLOCATE, CHANGE or FIND typed, for SCHANGE)
+# SET POINT .name
+#   (no line has a name to begin with)
+# SET RANGE :1 *
+#   (the whole file: RANGE limits every command to part of it)
+
+# ---------------------------------------------------------------------
+# The screen
+# ---------------------------------------------------------------------
+SET CMDLINE ON
+SET CURLINE ON M
+SET SCALE ON M+1
+SET TABLINE OFF -3
+SET TOFEOF ON
+SET MSGLINE ON 2 2
+SET MSGMODE ON LONG
+SET PREFIX ON LEFT
+SET NUMBER OFF
+SET SHADOW ON
+SET DISPLAY 0 0
+SET SCOPE DISPLAY
+# SET SELECT 0
+#   (every line's selection level is 0 to begin with; a line added gets
+#    DISPLAY's lowest)
+SET VERIFY 1 *
+SET HIGHLIGHT OFF
+# SET RESERVED row [color] text
+#   (no row is reserved to begin with)
+SET TEXTWRAP OFF
+SET TABSIN ON 8
+#   (tabs shown expanded to every 8 columns, saved as tabs)
+SET INDENT OFF
+#   (Tab and Shift-Tab go by the TABS columns; SET INDENT 4: by
+#   indentation levels of 4)
+SET LINEJOIN OFF
+#   (ON: in the text, Enter with insert mode on splits the line, Del at
+#   its end and Backspace at its start join lines)
+SET TABDISPLAY OFF
+#   (draw tabs as →───)
+SET SYNTAX AUTO
+#   (syntax coloring by file extension or #! line)
+
+# ---------------------------------------------------------------------
+# Commands and files
+# ---------------------------------------------------------------------
+SET LINEND ON #
+SET SYNONYM ON
+SET MACRO OFF
+SET TIMECHECK ON
+SET READONLY OFF
+#   (ON: prevents editing the file's text; [file /etc/*] SET READONLY
+#   ON, say)
+SET TRAILING ON
+#   (trailing blanks kept; OFF|REMOVE|SINGLE|EMPTY)
+SET JOURNAL ON
+#   (unsaved changes kept on disk for JOURNAL RECOVER)
+SET BACKUP OFF
+SET AUTOSAVE OFF
+#   (SET AUTOSAVE n writes a copy every n changes)
+#   (SET BACKUP ON .bak keeps a copy of each file as first read)
+SET AUTOINDENT ON
+#   (Enter and new lines start at the indentation)
+SET GUTTER OFF
+#   (SET GUTTER ON [LEFT|RIGHT]: git and folding marks)
+SET IGIT OFF
+#   (git markers; SET IGIT ON [HEAD|INDEX])
+IGIT BLAME OFF
+#   (who last changed the current line, on the status row)
+SET SPELL OFF
+#   (SET SPELL ON|ALL [language]: words spelled wrongly marked, with
+#   aspell or hunspell; SET SPELLCLASS syntax class ... says which of a
+#   grammar's classes are checked, e.g. SET SPELLCLASS GO COMMENT)
+
+# ---------------------------------------------------------------------
+# Colors: SET COLOR area color [ON background] [extended] [HIGH|NOHIGH]
+# DEFAULT is the 3270 base color (unprotected green, intensified red;
+# protected blue, intensified white).
+# ---------------------------------------------------------------------
+SET COLOR ARROW     DEFAULT NONE HIGH
+SET COLOR BLOCK     WHITE REVVIDEO NOHIGH
+SET COLOR CMDLINE   DEFAULT NONE NOHIGH
+SET COLOR CURLINE   DEFAULT NONE HIGH
+SET COLOR FILEAREA  DEFAULT NONE NOHIGH
+SET COLOR IDLINE    DEFAULT NONE HIGH
+SET COLOR MSGLINE   RED NONE HIGH
+SET COLOR PENDING   DEFAULT NONE HIGH
+SET COLOR PREFIX    DEFAULT NONE NOHIGH
+SET COLOR SCALE     DEFAULT NONE HIGH
+SET COLOR SHADOW    DEFAULT NONE NOHIGH
+SET COLOR STATAREA  DEFAULT NONE HIGH
+SET COLOR TABLINE   DEFAULT NONE HIGH
+SET COLOR TOFEOF    DEFAULT NONE NOHIGH
+SET COLOR CBLOCK    YELLOW REVVIDEO NOHIGH
+SET COLOR HIGHLIGHT DEFAULT ON BLUE NONE NOHIGH
+SET COLOR OVERLAY   WHITE ON BLUE NONE NOHIGH
+SET COLOR TABMARK   245 NONE NOHIGH
+SET COLOR GITADD    GREEN NONE NOHIGH
+SET COLOR GITCHANGE YELLOW NONE NOHIGH
+SET COLOR GITDELETE RED NONE NOHIGH
+SET COLOR GITBLAME  TURQUOISE NONE NOHIGH
+SET COLOR PICKMATCH YELLOW NONE HIGH
+SET COLOR HELPTITLE YELLOW NONE HIGH
+SET COLOR HELPENTRY TURQUOISE NONE HIGH
+SET COLOR HELPEMPH  WHITE NONE HIGH
+SET COLOR BRACKET   YELLOW ON BLUE NONE HIGH
+SET COLOR BRACKETERR WHITE ON RED NONE HIGH
+SET COLOR GAP       DEFAULT ON 235 NONE NOHIGH
+SET COLOR GUTTER    TURQUOISE ON 235 NONE NOHIGH
+SET COLOR DIAGERROR RED UNDERLINE HIGH
+SET COLOR DIAGWARNING YELLOW UNDERLINE HIGH
+SET COLOR DIAGINFO  TURQUOISE UNDERLINE NOHIGH
+SET COLOR INACTIVE  244 NONE NOHIGH
+SET COLOR OCCURRENCE DEFAULT ON 238 NONE NOHIGH
+SET COLOR OCCWRITE  DEFAULT ON 238 UNDERLINE NOHIGH
+SET COLOR SPELL     PINK UNDERLINE NOHIGH
+# CTOFEOF (Top/End of File as the current line) and CPREFIX (the current
+# line's prefix area) have CURLINE's color unless set; DIVIDER (between
+# side-by-side screens) has none.
+
+# ---------------------------------------------------------------------
+# Function keys: F1-F12, and F13-F24 for Shift-F1 to Shift-F12 (XEDIT's
+# PF keys: SET PFn is SET Fn).
+# SET Fn [BEFORE|AFTER|ONLY|IGNORE] command
+# ---------------------------------------------------------------------
+SET F1   BEFORE HELP MENU
+SET F2   BEFORE SOS LINEADD
+SET F3   BEFORE QUIT
+SET F4   BEFORE TABKEY
+SET F5   BEFORE SCHANGE 6
+SET F6   ONLY   ?
+SET F7   BEFORE BACKWARD
+SET F8   BEFORE FORWARD
+SET F9   ONLY   =
+SET F10  BEFORE RGTLEFT
+SET F11  BEFORE SPLTJOIN
+SET F12  BEFORE CURSOR HOME
+SET F13  BEFORE HELP MENU
+SET F14  BEFORE SOS LINEADD
+SET F15  BEFORE QUIT
+SET F16  BEFORE TABKEY
+SET F17  BEFORE SCHANGE 18
+SET F18  ONLY   ?
+SET F19  BEFORE BACKWARD
+SET F20  BEFORE FORWARD
+SET F21  ONLY   =
+SET F22  BEFORE RGTLEFT
+SET F23  BEFORE SPLTJOIN
+SET F24  BEFORE CURSOR HOME
+# PA keys: Alt-1, Alt-2, Alt-3 are PA1-PA3 (PA1 also stops a macro; it
+# has nothing set, CMS WINDOW POP WM in XEDIT meaning nothing here)
+SET PA2 BEFORE NULLKEY
+SET PA3 ONLY ?
+SET ENTER
+#   (SET ENTER [mode] command gives Enter a command; none: the command
+#   line runs)
+SET HEX OFF
+SET MASK IMMED
+#   (what a new line starts as: SET MASK IMMED text)
+SET COLPTR ON
+
+# ---------------------------------------------------------------------
+# Other keys.  SET KEY [context] name function, or SET KEY [context]
+# name COMMAND text; a context (FILEAREA, PREFIX, CMDLINE, RESERVED,
+# SHADOW, GUTTER, IDLINE, STATUS) binds the key only in that context,
+# where the cursor is (for a mouse button, the pointer).  Functions:
+# FIELDNEXT, FIELDPREV (3270 Tab and BackTab), AREANEXT, AREAPREV
+# (between the command line, the current line's text and its prefix
+# area), TABCHAR (insert a tab), RETURN (in the file text the next
+# line, elsewhere ENTER), UNDO (undo what was typed and not yet sent,
+# then the editor's UNDO).  Key names: C-A .. C-Z (Ctrl), A-x (Alt),
+# ENTER, A-ENTER, TAB, BTAB (Shift-Tab), C-TAB, A-TAB, F1 .. F12,
+# S-F1 .. S-F12, and UP DOWN LEFT RIGHT HOME END INS DEL PGUP PGDN.
+# ---------------------------------------------------------------------
+SET KEY FILEAREA ENTER RETURN
+SET KEY TAB   FIELDNEXT
+SET KEY BTAB  FIELDPREV
+SET KEY FILEAREA TAB  COMMAND SOS TABF
+SET KEY FILEAREA BTAB COMMAND SOS TABB
+SET KEY C-TAB TABCHAR
+SET KEY A-TAB TABCHAR
+SET KEY C-C   COMMAND CLIPBOARD COPY
+SET KEY C-X   COMMAND CLIPBOARD CUT
+SET KEY C-V   COMMAND CLIPBOARD PASTE
+SET KEY C-Z   UNDO
+SET KEY C-Y   COMMAND REDO
+SET KEY C-SPACE COMMAND LSP COMPLETE
+SET KEY C-]   COMMAND CMATCH
+SET KEY A-S   COMMAND LSP SIGNATURE
+
+# Fixed keys (3270 style; SET KEY can give the Ctrl and Alt ones a
+# command instead):
+#   Alt-Enter        ENTER: send the screen, run the command line
+#                    (plain Enter does this outside the file text;
+#                    inside it, Enter acts as RETURN above)
+#   PgUp / PgDn      BACKWARD / FORWARD (as F7 / F8)
+#   Alt-1 .. Alt-3   PA1 .. PA3 (PA1 also stops a macro)
+#   Ctrl-L           CLEAR: redisplay, ignoring what was typed
+#   Ins              insert mode on / off
+#   Esc              insert mode off (3270 RESET)
+#   Del, Backspace   delete a character
+#   Ctrl-E, Ctrl-K   erase to the end of the field (ERASE EOF)
+#   Home             the start of the field
+#   End              just after the text in the field
+#   arrows           move the cursor; off an edge of the file area
+#                    scrolls
+#   mouse            click places the cursor, drag marks a block (text:
+#                    STREAM, prefix area: LINE), the wheel scrolls
+
+# ---------------------------------------------------------------------
+# Accepted for PROFILE XEDIT compatibility, with no effect here
+# ---------------------------------------------------------------------
+SET APL OFF
+SET ETMODE OFF
+SET FULLREAD OFF
+SET IMAGE ON
+SET IMPCMSCP ON
+SET NULLS OFF
+SET RECFM V
+SET REMOTE ON
+SET SERIAL OFF 10 10
+# SET SIDCODE text
+#   (none)
+SET TEXT OFF
+
+# ---------------------------------------------------------------------
+# Settings for some files only (examples, left as comments)
+# ---------------------------------------------------------------------
+# [file *.c *.h]
+# SET TABSIN ON 8
+# [file Makefile *.mk !old/*]
+# SET TABSIN OFF
+# [syntax PYTHON]
+# SET TABS 1 5 9 13 17 21
+# [all]

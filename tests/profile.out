@@ -1,0 +1,55 @@
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                      |
+|test.ieditrc line 9: Invalid SET option: frob               |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|00000 * * * Top of File * * *                               |
+|00001 /* sample */                                          |
+|00002 line two                                              |
+|00003         indented with a tab                           |
+|00004 line four is a much longer line that goes on and on pa|
+|00005 last line                                             |
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=2 Col=1 Alt=0                      |
+|                                                            |
+|                                                            |
+|                                                            |
+|00000 * * * Top of File * * *                               |
+|00001 /* sample */                                          |
+|00002 line two                                              |
+|00003         indented with a tab                           |
+|00004 line four is a much longer line that goes on and on pa|
+|00005 last line                                             |
+|00006 * * * End of File * * *                               |
+|                                                            |
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
++------------------------------------------------------------+
+cursor 13,12
+---- sample.txt after the run:
+/* sample */
+line two
+	indented with a tab
+line four is a much longer line that goes on and on past the edge of an eighty column screen for sure
+last line

@@ -1,0 +1,26 @@
+# vt: -a -r 18 -c 64
+# files: brk.c
+# edit: brk.c
+# covers: cmd/iedit/live.go cmd/iedit/brackets.go
+# Live coloring, before any attention key (insert mode on).  Brackets
+# typed are matched in the text as typed: "(" just typed at the end of
+# line 3 (the cursor after it) has no partner -- BRACKETERR; with ")"
+# typed after it, both are BRACKET.  Then "/*" typed at the start of
+# line 4 makes it and the lines below comment-colored at once, as far
+# as the "*/" on line 6.  QQUIT: nothing is kept.
+text cursor file 3 1
+keys enter
+keys ins
+keys end
+text  (
+screen
+text )
+screen
+keys f12
+text cursor file 4 1
+keys enter
+text /*
+screen
+keys f12
+text qquit
+keys enter

@@ -1,0 +1,36 @@
+# vt: -r 14 -c 60
+# PF4 is TABKEY: it moves to the next TABS column (1 5 10 15 ...) in the
+# file area without sending anything, so typed text is kept until Enter.
+# Then PF12 (CURSOR HOME) between the command line and the file area.
+# (the keys as they were when this test was written: Tab and Shift-Tab
+# jump between the areas, Enter is Enter everywhere)
+text set key tab areanext
+keys enter
+text set key btab areaprev
+keys enter
+text set key enter
+keys enter
+text :2
+keys enter
+# line 2 is the current line, on row 7; its data starts in screen column 7
+keys tab
+text ab
+keys f4
+cursor
+text X
+keys f4
+cursor
+text Y
+keys f4
+cursor
+screen
+keys enter
+screen
+# PF12 (CURSOR HOME) from the command line goes back to where the cursor
+# was in the file area; from the file area, to the command line
+keys f12
+cursor
+keys f12
+cursor
+text qquit
+keys enter

@@ -1,0 +1,55 @@
+# Rust
+syntax RUST
+extensions rs
+keywords KEYWORD as async await break const continue crate dyn else enum
+keywords KEYWORD extern fn for if impl in let loop match mod move mut pub
+keywords KEYWORD ref return static struct super trait type unsafe use
+keywords KEYWORD where while
+keywords TYPE i8 i16 i32 i64 i128 isize u8 u16 u32 u64 u128 usize f32 f64
+keywords TYPE bool char str String Vec Option Result Box Self HashMap
+keywords BUILTIN true false self None Some Ok Err
+
+set idc = letters digits "_"
+
+ident     ::= any(letters "_") [span(idc)]
+ws        ::= span(blank)
+fndef     ::= ("fn" : KEYWORD) ws (ident : FUNCTION)
+typekw    ::= "struct" | "enum" | "trait" | "type" | "union"
+typedef   ::= (typekw : KEYWORD) ws (ident : TYPE)
+macro     ::= ident "!"
+call      ::= (ident : keywords/CALL) &([ws] ["::<" break(">") ">"] "(")
+strbody   ::= arbno(span(~'"\\') | "\\" len(1))
+charlit   ::= "'" ("\\" (any("nrt0\\'\"") | "x" len(2) | "u{" break("}") "}") | len(1)) "'"
+
+state INIT
+   "//" rem                       => COMMENT
+   "/*" arb "*/"                  => COMMENT
+   "/*" rem                       => COMMENT -> COMMENT
+   "#" ["!"] "[" break("]") "]"   => PREPROC     # attributes
+   # raw strings: r"...", r#"..."#, r##"..."## ... (h is the #'s)
+   ["b"] "r" [span("#")] $ h '"' arb '"' *h   => STRING
+   ["b"] "r" [span("#")] $ h '"' rem          => STRING -> push RAW
+   ["b"] '"' strbody '"'          => STRING
+   ["b"] '"' rem                  => STRING -> STR
+   ["b"] charlit                  => STRING
+   "'" ident                      => LABEL       # lifetimes
+   any(digits) [span(idc ".")]    => NUMBER
+   macro                          => PREPROC
+   fndef                          => none
+   typedef                        => none
+   call                           => none
+   ident                          => keywords
+
+state COMMENT
+   arb "*/"                       => COMMENT -> INIT
+   rem                            => COMMENT
+
+# a raw string over several lines
+state RAW
+   arb '"' *h                     => STRING -> pop
+   rem                            => STRING
+
+# a string over several lines
+state STR
+   strbody '"'                    => STRING -> INIT
+   rem                            => STRING

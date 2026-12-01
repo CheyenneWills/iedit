@@ -1,0 +1,133 @@
++----------------------------------------------------------------+
+| checks.c  Size=6 Line=0 Col=1 Alt=0                            |
+|                                                                |
+|                                                                |
+|                                                                |
+|                                                                |
+|                                                                |
+|===== * * * Top of File * * *                                   |
+|      |...+....1....+....2....+....3....+....4....+....5....+...|
+|===== int f(int x)                                              |
+|===== {                                                         |
+|=====     if(x) return 1;                                       |
+|=====     /* if(y) */                                           |
+|====>                                                           |
+|                                              I E D I T  1 File |
++----------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+eeeeedfffegefffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeedeeeehheeeeaaaaaaeiejjjeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeedeeeekkkkkkkkkkkeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+aaaaabeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = B,b0,f1
+  d = b235,f4
+  e = b0,f2
+  f = B,b0,f2
+  g = B,b0,f4
+  h = b#800080,f2
+  i = b0,f5
+  j = b1,f2
+  k = b0,f6
++----------------------------------------------------------------+
+| checks.c  Size=6 Line=3 Col=1 Alt=0                            |
+|a blank between if and (                                        |
+|                                                                |
+|===== * * * Top of File * * *                                   |
+|===== int f(int x)                                              |
+|===== {                                                         |
+|=====     if(x) return 1;                                       |
+|      |...+....1....+....2....+....3....+....4....+....5....+...|
+|=====     /* if(y) */                                           |
+|=====     return 0;                                             |
+|===== }                                                         |
+|===== * * * End of File * * *                                   |
+|====>                                                           |
+|                                              I E D I T  1 File |
++----------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+dddddegggdhdgggddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+bbbbbebbbbiibbbbaaaaaabjbkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+dddddeddddlllllllllllddddddddddddddddddddddddddddddddddddddddddd
+dddddeddddaaaaaadjdddddddddddddddddddddddddddddddddddddddddddddd
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+aaaaacdddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+aaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccaaaaaaaaaaaaaaaaac
+  a = B,b0,f7
+  b = B,b0,f1
+  c = b0
+  d = b0,f2
+  e = b235,f4
+  f = b0,f4
+  g = B,b0,f2
+  h = B,b0,f4
+  i = b#800080,f2
+  j = b0,f5
+  k = b1,f2
+  l = b0,f6
++----------------------------------------------------------------+
+| checks.c  Size=6 Line=3 Col=1 Alt=0                            |
+|a blank between if and (                                        |
+|                                                                |
+|===== * * * Top of File * * *                                   |
+|===== int f(int x)                                              |
+|===== {                                                         |
+|=====     if(x) return 1;                                       |
+|      |...+....1....+....2....+....3....+....4....+....5....+...|
+|=====     /* if(y) */                                           |
+|=====     return 0;                                             |
+|===== }                                                         |
+|===== * * * End of File * * *                                   |
+|====>                                                           |
+|                                              I E D I T  1 File |
++----------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+dddddegggdhdgggddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+bbbbbebbbbiibbbbaaaaaabjbkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+dddddeddddlllllllllllddddddddddddddddddddddddddddddddddddddddddd
+dddddeddddaaaaaadjdddddddddddddddddddddddddddddddddddddddddddddd
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+aaaaacdddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+aaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccaaaaaaaaaaaaaaaaac
+  a = B,b0,f7
+  b = B,b0,f1
+  c = b0
+  d = b0,f2
+  e = b235,f4
+  f = b0,f4
+  g = B,b0,f2
+  h = B,b0,f4
+  i = b#800080,f2
+  j = b0,f5
+  k = b1,f2
+  l = b0,f6
+cursor 13,7
+---- checks.c after the run:
+int f(int x)
+{
+    if(x) return 1;   
+    /* if(y) */
+    return 0;
+}

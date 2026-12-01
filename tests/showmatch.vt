@@ -1,0 +1,20 @@
+# vt: -r 10 -c 50 -a
+# setup: printf 'one two one\nOne more\nzone: none\n' > f.txt
+# edit: f.txt
+# SET SHOWMATCH shows every place a string target matches in
+# the color MATCH (reversed, over the line's own colors), as LOCATE
+# would find it: CASE and ZONE honored.  QUERY says it; OFF ends it.
+text set showmatch /one/
+keys enter
+screen
+text set case mixed ignore
+keys enter
+screen
+text set zone 1 4
+keys enter
+text query showmatch
+keys enter
+screen
+text set showmatch off
+keys enter
+screen

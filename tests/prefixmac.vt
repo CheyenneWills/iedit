@@ -1,0 +1,55 @@
+# vt: -r 16 -c 60
+# covers: cmd/iedit/prefix.go cmd/iedit/macro.go cmd/iedit/query.go cmd/iedit/cmds.go
+# Prefix macros (tests/macros u, l, t.iedit), each
+# typed in a line's prefix area (CURSOR FILE n 1 puts the cursor on the
+# line's text; Shift-Tab goes back to its prefix area).  U2 runs u.iedit
+# with PREFIX SET 1 2; T shows its arguments and the name typed (5T).
+# LL on one line waits (SET PENDING BLOCK: P ===>); LL on another finds
+# it (EXTRACT /PENDING BLOCK/) and lower-cases the block.  A waiting LL
+# blanked out calls the macro with PREFIX CLEAR.  A wrong operand (U*):
+# the macro's SET PENDING ERROR shows ?U* until the next Enter.  The
+# current line (0) is put back after the macros run.
+# (Tab and Shift-Tab in the text moving field by field, as when this
+# test was written)
+text set key filearea tab
+keys enter
+text set key filearea btab
+keys enter
+text set prefix synonym ll l
+keys enter
+text cursor file 1 1
+keys enter btab
+text u2
+keys enter
+screen
+text cursor file 3 1
+keys enter btab
+text 5t
+keys enter
+screen
+text cursor file 1 1
+keys enter btab
+text ll
+keys enter
+screen
+text cursor file 2 1
+keys enter btab
+text ll
+keys enter
+screen
+text cursor file 4 1
+keys enter btab
+text ll
+keys enter
+text cursor file 4 1
+keys enter btab c-e enter
+screen
+text cursor file 3 1
+keys enter btab
+text u*
+keys enter
+screen
+keys enter
+screen
+text qquit
+keys enter

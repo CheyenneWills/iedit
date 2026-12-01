@@ -1,0 +1,34 @@
+# vt: -r 12 -c 60
+# setup: printf 'hello world\n    indented text\n' > t.txt
+# edit: t.txt
+# covers: cmd/iedit/edit.go cmd/iedit/screen.go cmd/iedit/core.go
+# Enter in the text with insert mode on: the line split at the cursor,
+# the rest on a new line below (with AUTOINDENT at its indentation);
+# with insert mode off, Enter goes to the next line as before.  (The
+# file, at the end: hello / Xorld / "    indented" / "    text".)
+text set linejoin on
+keys enter
+text set autoindent on
+keys enter
+text cursor file 1 7
+keys enter
+keys ins
+keys enter
+cursor
+screen
+keys f12
+text cursor file 3 13
+keys enter
+keys enter
+cursor
+screen
+keys ins
+keys f12
+text cursor file 1 1
+keys enter
+keys enter
+cursor
+text X
+keys f12
+text file
+keys enter

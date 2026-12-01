@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+r"""PRCHANGE [-flags] /regex/new/ -- project change by a regular
+expression: as PCHANGE, but old is a regular expression (egrep's, as
+PGREP -E has it), and new may use what its groups matched:
+
+    \1 ... \9   what group 1 ... 9 matched
+    \0          all that matched
+    \\          a backslash
+
+    PRCHANGE /(\w+)\.Close\(\)/defer \1.Close()/
+
+Then, in the list (*pgrep*), Alt-C (or PRCHANGE) changes the line the
+cursor is on and goes on to the next; PRCHANGE ALL changes every one.
+The flags are PGREP's (-i, -w, -C n ...).
+
+Author: Cheyenne Wills (AI assisted by Claude)
+"""
+import re
+
+import iedit
+import iegrep
+import ieproject
+
+NAME = "PRCHANGE"
+
+args = iedit.args.strip()
+if ieproject.in_list(iegrep.LIST) and args.upper() in ("", "ALL"):
+    iegrep.change(NAME, args.upper() == "ALL")
+    iedit.exit(0)
+
+o, rest = iegrep.parse(args, NAME)
+o.regex = True
+old, new, ok = iegrep.delimited(rest)
+if not ok:
+    iedit.msg("PRCHANGE [-flags] /regex/new/")
+    iedit.exit(5)
+o.text = old
+pat = iegrep.compile_pattern(o)
+for g in re.findall(r"\\(\d)", new.replace("\\\\", "")):
+    if int(g) > pat.groups:
+        iedit.msg("PRCHANGE: \\%s, but the expression has %d group(s)" % (g, pat.groups))
+        iedit.exit(5)
+found = iegrep.show(NAME, o, (o.flagtext + " " + rest).strip(), change=new)
+iedit.exit(0 if found else 2)

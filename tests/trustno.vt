@@ -1,0 +1,12 @@
+# vt: -r 8 -c 64
+# home: yes
+# setup: mkdir .iedit && echo 'msg the .iedit profile ran' > .iedit/profile.iedit
+# iedit: -
+# covers: cmd/iedit/config.go cmd/iedit/iedit.go
+# A .iedit directory in the current directory is used only if the user
+# says so, when the editor starts: answered no, its profile does not run.
+text n
+keys enter
+screen
+text qquit
+keys enter

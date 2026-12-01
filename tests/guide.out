@@ -1,0 +1,61 @@
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                      |
+| ┌ Messages ──────────────────────────────────────────────┐ |
+| │ FINDING                                                │ |
+| │                                                        │ |
+| │ A target says where a command goes or how far it       │ |
+| │ reaches. Typed alone on the command line, a target     │ |
+| │ moves the current line there:                          │ |
+|=│                                                        │ |
+| │   Target     Means                                     │.|
+|=│   :12        line 12                                   │ |
+|=│   5, +5, -5  5 lines down, or up                       │ |
+|=│   *, -*      the end, or the top, of the file          │ |
+|=│   .name      the line named by POINT                   │a|
+|=│   /abc/      the next line containing abc              │ |
+|=└ 1-12 of 40 -- Esc close  / search  : help ─────────────┘ |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                      |
+| ┌ Messages ──────────────────────────────────────────────┐ |
+| │ HELP topic shows one of these; HELP alone, the referen │ |
+| │   GUIDE                                                │ |
+| │   COMPATIBILITY                                        │ |
+| │   CONFIGURATION                                        │ |
+| │   GIT                                                  │ |
+|=│   GRAMMAR-REFERENCE                                    │ |
+| │   GRAMMARS                                             │.|
+|=│   LSP                                                  │ |
+|=│   MACROS                                               │ |
+|=│   NEW                                                  │ |
+|=│   REXX                                                 │a|
+|=└ 1-11 of 11 -- Esc close  / search  : help ─────────────┘ |
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                      |
+| ┌ Messages ──────────────────────────────────────────────┐ |
+| │ HELP topic shows one of these; HELP alone, the referen │ |
+| │   GUIDE                                                │ |
+| │   COMPATIBILITY                                        │ |
+| │   CONFIGURATION                                        │ |
+| │   GIT                                                  │ |
+|=│   GRAMMAR-REFERENCE                                    │ |
+| │   GRAMMARS                                             │.|
+|=│   LSP                                                  │ |
+|=│   MACROS                                               │ |
+|=│   NEW                                                  │ |
+|=│   REXX                                                 │a|
+|=└ 1-11 of 11 -- Esc close  / search  : help ─────────────┘ |
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
+cursor 3,4
+---- sample.txt after the run:
+/* sample */
+line two
+	indented with a tab
+line four is a much longer line that goes on and on past the edge of an eighty column screen for sure
+last line

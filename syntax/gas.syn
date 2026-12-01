@@ -1,0 +1,50 @@
+# GNU as, the GNU assembler (AT&T syntax, as gcc -S writes it; .S
+# files go through the C preprocessor first)
+#
+# A statement is [label:] instruction operands, and ; starts another.
+# The first word of a statement is its instruction (KEYWORD), or a
+# .directive (PREPROC; the data ones TYPE).  %registers are BUILTIN,
+# $immediates NUMBER.  Comments are # (to the end of the line, unless
+# it begins a C preprocessor line: #include, #define, #if ...), // and
+# /* */.
+syntax GAS
+extensions s S sx
+keywords TYPE .byte .word .short .hword .int .long .quad .octa .single
+keywords TYPE .float .double .ascii .asciz .string .string8 .string16
+keywords TYPE .zero .space .skip .fill .comm .lcomm .uleb128 .sleb128
+keywords TYPE .2byte .4byte .8byte .dc .ds .incbin .equ .set .equiv
+
+set idstart = letters "_.$"
+set idc = letters digits "_.$@"
+set hexd = digits "abcdefABCDEF"
+
+ident     ::= any(idstart) [span(idc)]
+ws        ::= span(blank)
+label     ::= ((ident ":") : LABEL) | ((span(digits) ":") : LABEL)
+labels    ::= pos(1) [ws] arbno(label [ws])
+# the first word of a statement, after any labels: a .directive, or an
+# instruction
+stmt      ::= labels (("." ident) : keywords/PREPROC) ~(any(idc ":")) | labels (ident : keywords/KEYWORD) ~(any(idc ":"))
+cpp       ::= "include" | "define" | "undef" | "if" | "ifdef" | "ifndef" | "elif" | "else" | "endif" | "error" | "warning" | "pragma" | "line"
+number    ::= "0" any("xX") span(hexd) | "0" any("bB") span("01") | any(digits) [span(digits)] ~(any(letters "_"))
+
+state INIT
+   "/*" arb "*/"                          => COMMENT
+   "/*" rem                               => COMMENT -> COMMENT
+   "//" rem                               => COMMENT
+   pos(1) [ws] "#" [ws] cpp ~(any(idc)) rem => PREPROC
+   "#" rem                                => COMMENT
+   quoted('"')                            => STRING
+   "'" ("\\" len(1) | len(1)) ["'"]       => STRING
+   "%" ident                              => BUILTIN
+   "$" (number | ident | "-" number)      => NUMBER
+   stmt                                   => none
+   pos(1) [ws] label arbno([ws] label)    => none
+   span(digits) any("fb") ~(any(idc))     => LABEL       # 1f, 1b: local labels
+   number                                 => NUMBER
+   ";" [ws] (ident : keywords/KEYWORD) ~(any(idc ":")) => none
+   ident                                  => keywords
+
+state COMMENT
+   arb "*/"                               => COMMENT -> INIT
+   rem                                    => COMMENT

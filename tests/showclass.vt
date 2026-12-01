@@ -1,0 +1,25 @@
+# vt: -r 18 -c 64
+# files: brk.c
+# edit: brk.c
+# covers: cmd/iedit/live.go cmd/iedit/layout.go
+# SET SHOWCLASS ON: the status row shows the syntax class at the cursor
+# -- on "int" its class; after "/*" typed (insert mode, before any
+# attention key) the text it opens is COMMENT.  QUERY SHOWCLASS.
+text set showclass on
+keys enter
+text query showclass
+keys enter
+text cursor file 1 1
+keys enter
+screen
+keys f12
+text cursor file 4 1
+keys enter
+keys ins
+text /*
+keys right right right
+wait 1
+screen
+keys f12
+text qquit
+keys enter

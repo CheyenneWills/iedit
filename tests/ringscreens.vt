@@ -1,0 +1,29 @@
+# vt: -r 14 -c 50
+# setup: echo a > a.txt && echo b > b.txt && echo c > c.txt
+# edit: a.txt b.txt c.txt
+# covers: cmd/iedit/cmds.go
+# SCREEN 2 shows the next file in the ring in the new screen (b.txt
+# under a.txt).  IEDIT (X) with no file goes on to the next file in the
+# ring, round to the first -- in a second screen too, whose view of a
+# file is its own.  SCREEN 1 from the lower screen (c.txt) keeps its
+# file.
+text scr 2
+keys enter
+text x
+keys enter
+text x
+keys enter
+text x
+keys enter
+screen
+text x
+keys enter
+screen
+text sos tabcmdf
+keys enter
+text x
+keys enter
+screen
+text scr 1
+keys enter
+screen

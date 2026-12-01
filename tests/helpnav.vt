@@ -1,0 +1,18 @@
+# vt: -r 14 -c 76
+# In the help box (any box of messages), : asks for a help
+# topic in its bottom edge -- HELP set key, or just the words -- and the
+# box shows that help instead; one there is none of says so and stays.
+text help
+keys enter
+text :help set key
+screen
+keys enter
+screen
+text :nosuchtopic
+keys enter
+screen
+text :grammars
+keys enter
+screen
+keys esc
+screen

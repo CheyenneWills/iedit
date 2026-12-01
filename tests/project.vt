@@ -1,0 +1,61 @@
+# vt: -r 12 -c 72
+# covers: macros/project.iedit macros/pgrep.iedit macros/ieproject.py
+# setup: printf 'one\nfind me here\n' > a.txt && mkdir src && printf 'x\ny find me\n' > src/b.go && echo z > ignored.log && printf '*.log\nstate/\n' > .gitignore && git init -q -b main . && git add a.txt src/b.go .gitignore && git -c user.name=T -c user.email=t@t commit -qm one && touch -d '2026-01-02 03:04' a.txt src/b.go .gitignore && mkdir state && printf 'set key c-p command project\nset key c-f command pgrep\n' > state/prof
+# iedit: -p state/prof
+# edit: a.txt
+# The PROJECT and PGREP macros (Python).  PROJECT lists the
+# git repository's files (not what .gitignore names; !pattern leaves the
+# test's own out), and on a line of the list edits that file.  PGREP finds text in the project's files:
+# on disk, but for a file being edited with changes not saved, as it is
+# being edited (a.txt's line 2, changed, is not found; its new line 3
+# is: QUERY SEARCH, the editor's search of a file's view); on a hit it
+# goes to the file at that line and column.  In either list Alt-X
+# picks as well (the macros give it, and a line at the bottom shows
+# it); in PROJECT's Alt-R makes the list again, with its patterns.  The keys are given in the
+# profile: keys are a file's, and the profile runs for each.
+text :2
+keys enter
+text c/find me here/changed/
+keys enter
+text :2
+keys enter
+text input find me new
+keys enter
+text pgrep find me
+keys enter
+screen
+keys down
+keys c-f
+screen
+cursor
+keys f12
+text project !out !sample !state
+keys enter
+screen
+keys down down
+keys c-p
+screen
+keys f12
+keys f12
+text project src
+keys enter
+screen
+keys a-r
+screen
+keys a-x
+screen
+text pgrep -w fin
+keys enter
+screen
+text pgrep -iw FIND
+keys enter
+screen
+keys f12
+text pgrep --no-such-flag a
+keys enter
+screen
+text iedit a.txt
+keys enter
+text query search /e/
+keys enter
+screen

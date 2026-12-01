@@ -1,0 +1,5 @@
+#!/bin/sh
+# hangs until stopped (PA1)
+echo "CMD :4"
+read reply
+sleep 30

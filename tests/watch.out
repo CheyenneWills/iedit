@@ -1,0 +1,56 @@
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=2 Col=1 Alt=0                      |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== /* sample */                                          |
+|=====│line TWO                                              |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|=====         indented with a tab                           |
+|===== line four is a much longer line that goes on and on pa|
+|====>                                                       |
+|                                    main  I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=2 Col=1 Alt=0                      |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== /* sample */                                          |
+|===== line TWO                                              |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|=====         indented with a tab                           |
+|===== line four is a much longer line that goes on and on pa|
+|====>                                                       |
+|                                    main  I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=2 Col=1 Alt=0                      |
+|'sample.txt' has changed on disk: RELOAD reads it again     |
+|===== * * * Top of File * * *                               |
+|===== /* sample */                                          |
+|===== line TWO                                              |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|=====         indented with a tab                           |
+|===== line four is a much longer line that goes on and on pa|
+|====>                                                       |
+|                                    main  I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=2 Col=1 Alt=0                      |
+|'sample.txt' has changed on disk: RELOAD reads it again     |
+|===== * * * Top of File * * *                               |
+|===== /* sample */                                          |
+|===== line TWO                                              |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|=====         indented with a tab                           |
+|===== line four is a much longer line that goes on and on pa|
+|====>                                                       |
+|                                    main  I E D I T  1 File |
++------------------------------------------------------------+
+cursor 9,7
+---- sample.txt after the run:
+/* sample */
+line TWO
+	indented with a tab
+line four is a much longer line that goes on and on past the edge of an eighty column screen for sure
+last line
+added elsewhere

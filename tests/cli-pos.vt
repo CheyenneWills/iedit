@@ -1,0 +1,13 @@
+# vt: -r 14 -c 60
+# covers: cmd/iedit/drop.go cmd/iedit/iedit.go cmd/iedit/cmds.go
+# edit: -
+# setup: printf 'alpha line\nbeta target line\ngamma\n' > other.txt
+# iedit: -noprof sample.txt:4:75
+# file:line:col opens sample.txt at line 4 column 75 (scrolling sideways
+# when needed); F12 moves to the command line, and IEDIT file:line:col
+# opens other.txt at line 2 column 6.
+screen
+cursor
+keys f12
+text iedit other.txt:2:6
+keys enter

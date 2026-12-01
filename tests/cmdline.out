@@ -1,0 +1,82 @@
+cursor 2,7
++--------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0            |
+|====>                                             |
+|                                                  |
+|                                                  |
+|===== * * * Top of File * * *                     |
+|      |...+....1....+....2....+....3....+....4....|
+|===== /* sample */                                |
+|===== line two                                    |
+|=====         indented with a tab                 |
+|===== line four is a much longer line that goes on|
++--------------------------------------------------+
++--------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0            |
+|CMDLINE TOP                                       |
+|                                                  |
+|                                                  |
+|===== * * * Top of File * * *                     |
+|      |...+....1....+....2....+....3....+....4....|
+|===== /* sample */                                |
+|===== line two                                    |
+|=====         indented with a tab                 |
+|===== line four is a much longer line that goes on|
++--------------------------------------------------+
++--------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0            |
+|                                                  |
+|                                                  |
+|                                                  |
+|===== * * * Top of File * * *                     |
+|      |...+....1....+....2....+....3....+....4....|
+|===== /* sample */                                |
+|===== line two                                    |
+|=====         indented with a tab                 |
+|====>                                             |
++--------------------------------------------------+
+cursor 7,7
++--------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0            |
+|                                                  |
+|                                                  |
+|                                                  |
+|===== * * * Top of File * * *                     |
+|      |...+....1....+....2....+....3....+....4....|
+|===== /* sample */                                |
+|===== line two                                    |
+|=====         indented with a tab                 |
+|===== line four is a much longer line that goes on|
++--------------------------------------------------+
+cursor 9,7
++--------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0            |
+|                                                  |
+|                                                  |
+|                                                  |
+|===== * * * Top of File * * *                     |
+|      |...+....1....+....2....+....3....+....4....|
+|===== /* sample */                                |
+|===== line two                                    |
+|====>                                             |
+|                                I E D I T  1 File |
++--------------------------------------------------+
++--------------------------------------------------+
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
++--------------------------------------------------+
+cursor 9,12
+---- sample.txt after the run:
+/* sample */
+line two
+	indented with a tab
+line four is a much longer line that goes on and on past the edge of an eighty column screen for sure
+last line

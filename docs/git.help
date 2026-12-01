@@ -1,0 +1,79 @@
+GIT: THE IGIT COMMAND AND SET IGIT
+
+  If the file is in a git repository, the editor can show which lines
+  differ from git's copy, step through the changes, show and undo them,
+  and say who last changed a line.  Because it invokes git, it is OFF
+  until you turn it on.  HELP GUIDE GIT is the short version; HELP
+  TOPICS lists the other topics.
+
+TURNING IT ON
+
+  SET IGIT ON           compare with the last commit (HEAD)
+  SET IGIT ON INDEX     compare with the index (what git add has staged)
+  SET IGIT OFF          stop
+
+  Put SET IGIT ON in your profile to have it always.  QUERY IGIT shows
+  the setting.  A file not in a repository, or not tracked by git, has
+  nothing to compare against: IGIT (or IGIT STATUS) says why.
+
+  While it is on, the status row shows the branch checked out, before
+  "I E D I T" ("main  I E D I T  1 File"), or the commit when HEAD is
+  detached ("(1a2b3c4)"); switching branches outside the editor updates
+  it immediately.  It is left out when the screen is too narrow for it.
+
+THE MARKERS
+
+  Markers appear beside each line that differs from git's copy, between
+  the prefix area and the text (or in the gutter's first column, with
+  SET GUTTER ON):
+
+    a green bar      the line was added
+    a yellow bar     the line was changed
+    a red top bar    lines were deleted just above it (or on End of
+                     File when the file's last lines were deleted)
+
+  The colors are GITADD, GITCHANGE and GITDELETE (SET COLOR).  The
+  lines are compared as they are in the editor, saved or not, so the
+  markers follow your typing at each Enter.  There are no markers with
+  PREFIX OFF unless the gutter is on.
+
+  Git's copy is read again when the repository changes -- after a
+  commit, a checkout, or (with INDEX) a git add -- so the markers stay
+  up to date when you work in git from another window.
+
+THE IGIT COMMAND
+
+  IGIT [STATUS]    the branch, and how many lines are added, changed
+                   and deleted
+  IGIT NEXT         to the next change below the current line
+  IGIT PREV         to the one above it
+  IGIT DIFF         the change at the current line, as messages: git's
+                   lines with -, the file's with +
+  IGIT REVERT       put the change at the current line back as git has
+                   it (UNDO takes that back)
+  IGIT REFRESH      read git's copy again now
+  IGIT BLAME ON     who last changed the current line (see below)
+  IGIT BLAME OFF    stop that
+  IGIT ON, IGIT OFF  the same as SET IGIT ON and SET IGIT OFF
+
+  Bind them to keys in your profile (keys are per-file) to step through
+  a file's changes quickly:
+
+    SET KEY A-N COMMAND IGIT NEXT
+    SET KEY A-P COMMAND IGIT PREV
+
+BLAME
+
+  With IGIT BLAME ON, the first message line shows who last changed a
+  line: the commit, its author and date, and its summary -- or "Not
+  committed yet" for a line that differs from git's copy.  It follows
+  the cursor: on a line's text or in its prefix area it shows that
+  line's blame; elsewhere (such as the command line), it shows the
+  current line's.  A message covers it until the next Enter or other
+  attention key.  Its color is GITBLAME.
+
+WHAT IT RUNS
+
+  The editor runs git itself (git show, git blame and the like, in the
+  file's directory), never in the background and only while IGIT is ON.
+  git must be on $PATH.

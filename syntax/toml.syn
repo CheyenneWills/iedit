@@ -1,0 +1,34 @@
+# TOML
+syntax TOML
+extensions toml
+names Pipfile
+keywords BUILTIN true false inf nan
+
+set idc = letters digits "_-"
+
+ws        ::= span(blank)
+barekey   ::= span(idc) | quoted('"') | quoted("'")
+dottedkey ::= barekey arbno([ws] "." [ws] barekey)
+key       ::= pos(1) [ws] (dottedkey : TYPE) &([ws] "=")
+
+state INIT
+   "#" rem                        => COMMENT
+   pos(1) [ws] "[[" break("]") "]]" => LABEL     # arrays of tables
+   pos(1) [ws] "[" break("]") "]" => LABEL       # tables
+   key                            => none
+   '"""' arb '"""'                => STRING
+   '"""' rem                      => STRING -> ML2
+   "'''" arb "'''"                => STRING
+   "'''" rem                      => STRING -> ML1
+   quoted('"')                    => STRING
+   "'" break("'") "'"             => STRING
+   any("+-" digits) [span(digits "._:-+TZeExob" letters)] => NUMBER
+   any(letters) [span(idc)]       => keywords
+
+state ML2
+   arb '"""'                      => STRING -> INIT
+   rem                            => STRING
+
+state ML1
+   arb "'''"                      => STRING -> INIT
+   rem                            => STRING

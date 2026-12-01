@@ -1,0 +1,22 @@
+# vt: -r 10 -c 60
+# covers: cmd/iedit/watch.go cmd/iedit/events.go cmd/iedit/git.go
+# Changes made outside the editor are seen without a key being
+# pressed (inotify): a file changed on disk is reported once; a commit in
+# another terminal takes git's change markers away.
+shell git init -q -b main . && git add sample.txt && git -c user.name=T -c user.email=t@t commit -qm one
+text set igit on
+keys enter
+text :2
+keys enter
+text c /two/TWO/
+keys enter
+text save
+keys enter
+wait 1
+screen
+shell git -c user.name=T -c user.email=t@t commit -qam two
+wait 1.5
+screen
+shell echo added elsewhere >> sample.txt
+wait 1.5
+screen

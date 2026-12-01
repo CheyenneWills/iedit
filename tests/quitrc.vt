@@ -1,0 +1,23 @@
+# vt: -r 8 -c 60
+# covers: cmd/iedit/core.go cmd/iedit/iedit.go
+# setup: echo two > b.txt
+# edit: sample.txt b.txt
+# QUIT n (and QQUIT n): n is the editor's exit status if the file is
+# the last (its return code to what called it).  Quitting the
+# first file with QUIT 5 does not end the editor; QQUIT 7 on the last,
+# changed, does: the status is 7.  A QUIT n that is not a number is
+# refused.
+text quit five
+keys enter
+screen
+keys home c-e
+text quit 5
+keys enter
+screen
+text :1
+keys enter
+text c/two/TWO/
+keys enter
+text qquit 7
+keys enter
+status

@@ -1,0 +1,43 @@
+# Bourne shell, bash, ksh, zsh
+syntax SH
+extensions sh bash ksh zsh
+interpreters sh bash ksh zsh dash
+keywords KEYWORD if then else elif fi case esac for while until do done
+keywords KEYWORD in function select return local export readonly set
+keywords KEYWORD unset shift exit break continue trap eval exec source
+
+set idc = letters digits "_"
+
+word      ::= any(letters "_") [span(idc "-")]
+ws        ::= span(blank)
+# function definitions: name() and function name
+funcdef   ::= (word : FUNCTION) [ws] "()" | fnword ws (word : FUNCTION)
+fnword    ::= "function" : KEYWORD
+# a here-document's word: tag is what ends it
+tagword   ::= any(letters "_") [span(idc)]
+heretag   ::= "'" break("'") . tag "'" | '"' break('"') . tag '"' | ["\\"] tagword . tag
+
+state INIT
+   "#" rem                                => COMMENT
+   "<<<"                                  => none
+   "<<-" [ws] heretag                     => STRING -> push HEREDOCT
+   "<<" [ws] heretag                      => STRING -> push HEREDOC
+   quoted('"')                            => STRING
+   "'" (break("'") "'" | rem)             => STRING
+   "${" (break("}") "}" | rem)            => BUILTIN
+   "$" (span(idc) | any("#?$!@*-" digits)) => BUILTIN
+   any(digits) [span(digits)]             => NUMBER
+   funcdef                                => none
+   word                                   => keywords
+
+# A here-document: the rest of the <<EOF line is shell as usual (INIT's
+# rules: the state's own match only in column 1); the lines after it are
+# the document, up to the line that is the word alone (with <<-, after
+# tabs).
+state HEREDOC : INIT
+   pos(1) *tag rpos(0)                    => STRING -> pop
+   pos(1) rem                             => STRING
+
+state HEREDOCT : INIT
+   pos(1) [span(blank)] *tag rpos(0)      => STRING -> pop
+   pos(1) rem                             => STRING

@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+# A profile macro: NUMBER ON for .txt files, a question asked with READ
+# (before the first display), and QUIT for a file called quitme
+import sys, iedit
+if "quitme" in sys.argv[1]:
+    iedit.cmd("quit")
+    sys.exit(0)
+if iedit.extract("/ftype/")["ftype"][0] == "txt":
+    iedit.cmd("set number on")
+iedit.msg("Profile for %s: scale on?" % " ".join(sys.argv[1:]))
+if iedit.read().lower().startswith("y"):
+    iedit.cmd("set scale on")
+else:
+    iedit.cmd("set scale off")
+iedit.cmd("cmsg top")

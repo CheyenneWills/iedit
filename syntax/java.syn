@@ -1,0 +1,51 @@
+# Java
+syntax JAVA
+extensions java
+keywords KEYWORD abstract assert break case catch class continue default
+keywords KEYWORD do else enum extends final finally for if implements
+keywords KEYWORD import instanceof interface native new package private
+keywords KEYWORD protected public return static strictfp super switch
+keywords KEYWORD synchronized this throw throws transient try volatile
+keywords KEYWORD while var record yield sealed permits non-sealed
+keywords TYPE boolean byte char double float int long short void
+keywords TYPE String Object Integer Long Double Boolean Character List
+keywords TYPE Map Set
+keywords BUILTIN true false null System
+
+set idc = letters digits "_$"
+
+ident     ::= any(letters "_$") [span(idc)]
+ws        ::= span(blank)
+generic   ::= "<" break(">") ">"
+# a method: at the start of a line, words for its type and modifiers,
+# then its name, if "(" follows (not "return f(" and the like)
+notdecl   ::= ("return" | "new" | "throw" | "else" | "case" | "yield") ~(any(idc))
+# (a whole word: ~(any(idc)) keeps "foo(" from being type "f", name "oo")
+typeword  ::= (ident : keywords/TYPE) ~(any(idc)) [ws] [generic [ws]] arbno("[]" [ws])
+methoddef ::= pos(1) [ws] ~(notdecl) typeword arbno(typeword) (ident : FUNCTION) &([ws] "(")
+typekw    ::= "class" | "interface" | "enum" | "record"
+typedef   ::= (typekw : KEYWORD) ws (ident : TYPE)
+call      ::= (ident : keywords/CALL) &([ws] "(")
+
+state INIT
+   "//" rem                       => COMMENT
+   "/*" arb "*/"                  => COMMENT
+   "/*" rem                       => COMMENT -> COMMENT
+   '"""' rem                      => STRING -> TEXTBLOCK
+   quoted('"')                    => STRING
+   quoted("'")                    => STRING
+   "@" ident                      => PREPROC     # annotations
+   any(digits) [span(idc ".")]    => NUMBER
+   typedef                        => none
+   methoddef                      => none
+   call                           => none
+   ident                          => keywords
+
+state COMMENT
+   arb "*/"                       => COMMENT -> INIT
+   rem                            => COMMENT
+
+# a text block: """ to """, over several lines
+state TEXTBLOCK
+   arb '"""'                      => STRING -> INIT
+   rem                            => STRING

@@ -1,0 +1,22 @@
+# vt: -r 12 -c 60
+# files: lspfmt.fake
+# edit: lspfmt.fake
+# covers: cmd/iedit/lsp.go tests/fakelsp.py
+# LSP FORMAT with a target formats only those lines, from the
+# current line (2 lines from line 2: lines 2 and 3), as other commands
+# take a target; with none, the whole file.
+text set lsp on
+keys enter
+wait 1.5
+text :2
+keys enter
+text lsp format 2
+keys enter
+wait 1
+screen
+text lsp format
+keys enter
+wait 1
+screen
+text file
+keys enter

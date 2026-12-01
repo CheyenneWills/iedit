@@ -1,0 +1,23 @@
+# JSON (and JSON with comments)
+syntax JSON
+extensions json jsonc json5 geojson
+keywords BUILTIN true false null
+
+set idc = letters digits "_"
+
+ws        ::= span(blank)
+# a key: a string followed by a colon
+key       ::= (quoted('"') : TYPE) &([ws] ":")
+
+state INIT
+   "//" rem                       => COMMENT
+   "/*" arb "*/"                  => COMMENT
+   "/*" rem                       => COMMENT -> COMMENT
+   key                            => none
+   quoted('"')                    => STRING
+   ["-"] any(digits) [span(digits ".eE+-")] => NUMBER
+   any(letters) [span(idc)]       => keywords
+
+state COMMENT
+   arb "*/"                       => COMMENT -> INIT
+   rem                            => COMMENT

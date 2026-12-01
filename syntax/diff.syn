@@ -1,0 +1,15 @@
+# diff and patch output (unified and context)
+syntax DIFF
+extensions diff patch rej
+color ADDED GREEN
+color REMOVED RED
+color HUNK TURQUOISE
+
+state INIT
+   pos(1) ("+++ " | "--- " | "*** ") rem => PREPROC  # file names
+   pos(1) ("diff " | "index " | "Index: " | "new file" | "deleted file" | "similarity" | "rename ") rem => KEYWORD
+   pos(1) "@@" rem                => HUNK
+   pos(1) "***************" rem   => HUNK
+   pos(1) any("+>") rem           => ADDED
+   pos(1) any("-<") rem           => REMOVED
+   pos(1) "! " rem                => HUNK

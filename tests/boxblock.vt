@@ -1,0 +1,29 @@
+# vt: -a -r 18 -c 60
+# files: sample.c
+# edit: sample.c
+# A mouse drag with Ctrl (or Alt) held marks a BOX block (its
+# columns in the BLOCK color); Ctrl-C copies it (a rectangle, padded)
+# and unmarks it; Ctrl-V pastes it at a click, into the lines from there
+# down, at that column (a tab it lands in becomes blanks); QUERY BLOCK;
+# marked again, CLIPBOARD CUT takes the columns out
+mouse press 11 9 ctrl
+mouse drag 13 12 ctrl
+mouse release 13 12 ctrl
+screen
+keys c-c
+clipboard
+mouse press 14 9
+keys c-v
+keys f12
+text query block
+keys enter
+screen
+mouse press 11 9 ctrl
+mouse drag 13 12 ctrl
+mouse release 13 12 ctrl
+keys f12
+text clipboard cut
+keys enter
+screen
+text qquit
+keys enter

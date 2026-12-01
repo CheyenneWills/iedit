@@ -1,0 +1,25 @@
+# vt: -r 12 -c 50 -a
+# files: tabs.txt
+# edit: tabs.txt
+# SET TABDISPLAY ON draws each tab across its width as ───→ in the TABMARK
+# color (gray by default, then pink here); OFF goes back to blanks; with
+# TABSIN OFF a tab is a single →.
+text set tabdisplay on
+keys enter
+text query tabdisplay
+keys enter
+screen
+text set color tabmark pink
+keys enter
+screen
+text set tabsin off
+keys enter
+screen
+text set tabsin on
+keys enter
+text set tabd off
+keys enter
+screen
+keys c-e
+text qquit
+keys enter

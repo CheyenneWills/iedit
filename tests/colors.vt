@@ -1,0 +1,19 @@
+# vt: -a -r 14 -c 50
+# Extended colors: backgrounds (fg ON bg), more names, palette numbers and
+# RGB:rrggbb, BRIGHT; and the CTOFEOF and GAP areas
+text set color filearea yellow on blue
+keys enter
+text set color curline bright white on 17
+keys enter
+text set color prefix cyan on blue
+keys enter
+text set color gap on blue
+keys enter
+# (SET COLOUR and GREY, the British spellings, are taken too)
+text set colour idline rgb:ff8000 on grey
+keys enter
+text set color ctofeof magenta on blue
+keys enter
+text :0
+keys enter
+screen

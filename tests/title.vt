@@ -1,0 +1,37 @@
+# vt: -r 8 -c 60
+# covers: cmd/iedit/title.go cmd/iedit/iedit.go cmd/iedit/screen.go
+# setup: echo two > b.txt
+# edit: sample.txt
+# SET TITLE puts the file in the terminal's title bar (iedit -
+# name), following the file shown; a format with %n, %p, %a (* while it
+# has changes not saved).  OFF, and the end of the editor, put the
+# terminal's own title back.
+title
+text iedit b.txt
+keys enter
+title
+text set title on %n%a -- IEDIT
+keys enter
+title
+text :1
+keys enter
+text c/two/TWO/
+keys enter
+title
+text set title off
+keys enter
+title
+text set title on iedit - %n
+keys enter
+title
+text query title
+keys enter
+screen
+keys home c-e
+text qquit
+keys enter
+title
+text qquit
+keys enter
+status
+title

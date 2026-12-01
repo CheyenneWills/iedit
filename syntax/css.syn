@@ -1,0 +1,34 @@
+# CSS
+syntax CSS
+extensions css
+keywords KEYWORD important
+keywords BUILTIN inherit initial unset none auto
+
+set idc = letters digits "_-"
+
+ident     ::= any(letters "_-") [span(idc)]
+ws        ::= span(blank)
+# a property: a name followed by a colon (a selector's :hover has no
+# blank or value after it the same way, so only names at the start of a
+# line or after { or ; count)
+prop      ::= (ident : TYPE) &([ws] ":" ~(any(letters ":")))
+call      ::= (ident : CALL) &("(")
+
+state INIT
+   "/*" arb "*/"                  => COMMENT
+   "/*" rem                       => COMMENT -> COMMENT
+   "@" ident                      => PREPROC     # @media, @import ...
+   quoted('"')                    => STRING
+   quoted("'")                    => STRING
+   "!" [ws] "important"           => KEYWORD
+   "#" span(digits "abcdefABCDEF") ~(any(idc)) => NUMBER   # colors
+   "#" ident                      => LABEL       # ids
+   ["-"] (any(digits) [span(digits ".")] | "." span(digits)) [span(letters "%")] => NUMBER
+   prop                           => none
+   call                           => none
+   "." ident                      => LABEL       # classes
+   ident                          => keywords
+
+state COMMENT
+   arb "*/"                       => COMMENT -> INIT
+   rem                            => COMMENT

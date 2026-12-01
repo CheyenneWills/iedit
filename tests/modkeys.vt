@@ -1,0 +1,27 @@
+# vt: -r 12 -c 50
+# files: numbers.txt
+# edit: numbers.txt
+# covers: cmd/iedit/keys.go cmd/iedit/screen.go
+# Keys with Shift, Alt or Ctrl have names of their own (S-UP,
+# C-HOME, C-S-DEL ...) that SET KEY gives commands to; one given nothing
+# is the key without them: Ctrl-Up and Shift-Up move up, Ctrl-PgDn is
+# PgDn.  Ctrl-Home here goes to the top, Ctrl-End to the bottom.
+text set key c-home command top
+keys enter
+text set key c-end command bottom
+keys enter
+text :20
+keys enter
+keys up up
+cursor
+keys c-up s-up
+cursor
+keys c-home
+screen
+keys c-end
+screen
+keys c-pgdn
+screen
+text query key c-home
+keys enter
+screen

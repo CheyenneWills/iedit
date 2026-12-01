@@ -1,0 +1,31 @@
+# Icon and Unicon
+syntax ICON
+extensions icn iol
+interpreters icon iconx unicon
+keywords KEYWORD break by case create default do else end every fail
+keywords KEYWORD global if initial invocable link local next not of
+keywords KEYWORD procedure record repeat return static suspend then to
+keywords KEYWORD until while class method import package abstract
+keywords KEYWORD critical thread
+
+set idc = letters digits "_"
+
+ident     ::= any(letters "_") [span(idc)]
+ws        ::= span(blank)
+# procedure and method names, and record and class names
+procdef   ::= (("procedure" | "method") : KEYWORD) ws (ident : FUNCTION)
+typedef   ::= (("record" | "class") : KEYWORD) ws (ident : TYPE)
+# a call: a name (not a keyword) and "("
+call      ::= (ident : keywords/CALL) [ws] "("
+
+state INIT
+   "#" rem                        => COMMENT
+   "$" span(letters)              => PREPROC     # $define, $include ...
+   quoted('"')                    => STRING
+   quoted("'")                    => STRING
+   "&" span(letters)              => BUILTIN
+   any(digits) [span(idc ".")]    => NUMBER
+   procdef                        => none
+   typedef                        => none
+   call                           => none
+   ident                          => keywords

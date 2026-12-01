@@ -1,0 +1,30 @@
+# vt: -r 12 -c 50
+# files: utf8.txt
+# edit: utf8.txt
+# A UTF-8 file: each character one column; typing UTF-8; CHANGE with a
+# non-ASCII string; saved as UTF-8
+# (the keys as they were when this test was written: Tab and Shift-Tab
+# jump between the areas, Enter is Enter everywhere)
+text set key tab areanext
+keys enter
+text set key btab areaprev
+keys enter
+text set key enter
+keys enter
+screen
+text :3
+keys enter
+keys tab end
+text  é ü
+keys enter
+text c/é/E/ * *
+keys enter
+screen
+text :0
+keys enter
+text /✓/
+keys enter
+screen
+keys c-e
+text file
+keys enter

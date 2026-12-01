@@ -1,0 +1,32 @@
+# vt: -r 14 -c 60
+# covers: cmd/iedit/keys.go cmd/iedit/screen.go cmd/iedit/set.go cmd/iedit/query.go
+# Custom mouse button actions: Ctrl+Left drag still marks a BOX block
+# when C-MOUSE1 is bound; MIDDLE runs CLIPBOARD PASTE at the clicked
+# spot; C-LEFT click without drag runs SPLIT CURSOR at the clicked
+# column; WHEELUP runs :5; QUERY MOUSE * lists the bindings.
+text set mouse middle command clipboard paste
+keys enter
+text set mouse c-left command split cursor
+keys enter
+text set mouse wheelup command :5
+keys enter
+# 1. Ctrl+Left drag on line 1..2 marks a BOX block without running C-MOUSE1.
+mouse press 9 7 ctrl
+mouse drag 10 10 ctrl
+mouse release 10 10 ctrl
+keys c-c f12
+text q block
+keys enter
+screen
+# 2. Middle-click line 2 ("line two") col 8 (file col 2): pastes BOX there.
+mouse middle 10 8
+screen
+# 3. Ctrl+Left click on line 1 ("/* sample */") col 10 (file col 4): splits at col 4.
+mouse press 9 10 ctrl
+mouse release 9 10 ctrl
+screen
+# 4. Wheel up runs bound WHEELUP (:5) instead of default scroll.
+mouse wheelup 9 7
+keys f12
+text q mouse *
+keys enter

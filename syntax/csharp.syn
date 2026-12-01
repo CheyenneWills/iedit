@@ -1,0 +1,55 @@
+# C#
+syntax CSHARP
+extensions cs csx
+keywords KEYWORD abstract as base break case catch checked class const
+keywords KEYWORD continue default delegate do else enum event explicit
+keywords KEYWORD extern finally fixed for foreach goto if implicit in
+keywords KEYWORD interface internal is lock namespace new operator out
+keywords KEYWORD override params private protected public readonly ref
+keywords KEYWORD return sealed sizeof stackalloc static struct switch
+keywords KEYWORD this throw try typeof unchecked unsafe using virtual
+keywords KEYWORD volatile while async await var record get set init
+keywords KEYWORD where yield partial
+keywords TYPE bool byte char decimal double float int long object sbyte
+keywords TYPE short string uint ulong ushort void dynamic
+keywords BUILTIN true false null Console Math List Dictionary Task
+
+set idc = letters digits "_"
+
+ident     ::= any(letters "_@") [span(idc)]
+ws        ::= span(blank)
+generic   ::= "<" break(">") ">"
+notdecl   ::= ("return" | "new" | "throw" | "else" | "case" | "await" | "yield") ~(any(idc))
+# (a whole word: ~(any(idc)) keeps "Foo(" from being type "F", name "oo")
+typeword  ::= (ident : keywords/TYPE) ~(any(idc)) [ws] [generic [ws]] arbno("[]" [ws]) ["?" [ws]]
+# (a generic method's name is followed by <...> and then "(")
+methoddef ::= pos(1) [ws] ~(notdecl) typeword arbno(typeword) (ident : FUNCTION) &([ws] [generic [ws]] "(")
+typekw    ::= "class" | "interface" | "enum" | "struct" | "record"
+typedef   ::= (typekw : KEYWORD) ws (ident : TYPE)
+call      ::= (ident : keywords/CALL) &([ws] "(")
+# a verbatim string, @"...", where "" is a quote; it may run on
+vbody     ::= arbno(span(~'"') | '""')
+
+state INIT
+   "//" rem                       => COMMENT
+   "/*" arb "*/"                  => COMMENT
+   "/*" rem                       => COMMENT -> COMMENT
+   "#" rem                        => PREPROC
+   any("@$") '"' vbody '"'        => STRING
+   any("@$") '"' rem              => STRING -> VERBATIM
+   ["$"] quoted('"')              => STRING
+   quoted("'")                    => STRING
+   "[" ident &(break("]") "]")    => PREPROC     # attributes
+   any(digits) [span(idc ".")]    => NUMBER
+   typedef                        => none
+   methoddef                      => none
+   call                           => none
+   ident                          => keywords
+
+state COMMENT
+   arb "*/"                       => COMMENT -> INIT
+   rem                            => COMMENT
+
+state VERBATIM
+   vbody '"'                      => STRING -> INIT
+   rem                            => STRING

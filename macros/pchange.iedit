@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""PCHANGE [-flags] /old/new/ -- project change: change text in the
+project's files, one place at a time, or all at once.
+
+The lines of the project's files that have old are listed as PGREP
+lists them (in *pgrep*, what was found shown; the flags are PGREP's:
+-i, -w, -C n, ... but not -E -- PRCHANGE is for regular expressions).
+Then, in that list:
+
+    Alt-C (or PCHANGE)    change old to new in the line the cursor is
+                          on, in its file, and go on to the next one
+    Down                  leave that one as it is
+    Alt-X (or PGREP)      go to the line, to look at it first
+    PCHANGE ALL           change every one not yet changed
+
+The files are changed as they are being edited (they are put in the
+ring), not saved: FILE or SAVE them after (QUERY RING lists them; UNDO
+in a file takes a change back).  A line changed shows in the list as it
+is now.  Any delimiter that is not a letter, a digit or a blank may be
+used for /: PCHANGE |a/b|c/d|.
+
+Author: Cheyenne Wills (AI assisted by Claude)
+"""
+import iedit
+import iegrep
+import ieproject
+
+NAME = "PCHANGE"
+
+args = iedit.args.strip()
+if ieproject.in_list(iegrep.LIST) and args.upper() in ("", "ALL"):
+    iegrep.change(NAME, args.upper() == "ALL")
+    iedit.exit(0)
+
+o, rest = iegrep.parse(args, NAME)
+if o.regex:
+    iedit.msg("PCHANGE changes text as it is: PRCHANGE `old`new` for a regular expression")
+    iedit.exit(5)
+old, new, ok = iegrep.delimited(rest)
+if not ok:
+    iedit.msg("PCHANGE [-flags] /old/new/")
+    iedit.exit(5)
+o.text = old
+found = iegrep.show(NAME, o, (o.flagtext + " " + rest).strip(), change=new)
+iedit.exit(0 if found else 2)

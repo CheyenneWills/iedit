@@ -1,0 +1,29 @@
+# vt: -r 14 -c 50
+# covers: cmd/iedit/edit.go cmd/iedit/layout.go cmd/iedit/screen.go cmd/iedit/core.go
+# INPUT alone: input mode.  The lines after the current line give way to
+# the input zone, with no prefix area; Enter goes from row to row, and
+# Enter on a row not typed in adds the rows typed (the last becomes the
+# current line) and gives a new input zone.  Enter with nothing typed
+# ends input mode.  POWERINP: one stream of rows to type in; Enter puts
+# it into lines split between words, # starting a new one.
+text :2
+keys enter
+text input
+keys enter
+screen
+text first new line
+keys enter
+text second
+keys enter enter
+screen
+keys enter
+screen
+text powerinp
+keys enter
+screen
+text the quick brown fox jumps over the lazy dog and keeps on running far away#new
+text  paragraph
+keys enter
+screen
+keys enter
+screen

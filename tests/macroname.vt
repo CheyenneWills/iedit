@@ -1,0 +1,13 @@
+# vt: -r 10 -c 60
+# setup: printf '#!/bin/sh\necho "CMD inner"\nwhile read l; do case "$l" in RC*) break;; esac; done\n' > outer.iedit && printf '#!/bin/sh\nsleep 1\n' > inner.iedit && chmod +x outer.iedit inner.iedit
+# env: IEDIT_PATH=.
+# covers: cmd/iedit/macro.go cmd/iedit/layout.go
+# While a macro runs, the status row shows its name (and the
+# macros it was run from: outer runs inner, which takes a second), after
+# the cursor's place; gone when it has ended.
+text outer
+keys enter
+wait 0.6
+screen
+wait 1.2
+screen

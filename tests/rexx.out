@@ -1,0 +1,103 @@
++----------------------------------------------------------------+
+| sample.txt  Size=5 Line=6 Col=1 Alt=0                          |
+|                                                                |
+|===== line two                                                  |
+|=====         i┌ Messages ──────────────────────┐               |
+|===== line four│ size 5 rc 0                    │n and on past t|
+|===== last line│ first word /* of sample        │               |
+|===== * * * End│ Target not found               │               |
+|      |...+....│ locate rc 2                    │.+....5....+...|
+|               │ EOF reached                    │               |
+|               │ now at line 6 of 5 6           │               |
+|               └ 1-6 of 6 -- Esc to close ──────┘               |
+|                                                                |
+|====>                                                           |
+|                                              I E D I T  1 File |
++----------------------------------------------------------------+
++----------------------------------------------------------------+
+| sample.txt  Size=5 Line=6 Col=1 Alt=0                          |
+|LASTMSG Error 35.929:  Missing expression in logical expression |
+|===== line two                                                  |
+|=====         indented with a tab                               |
+|===== line four is a much longer line that goes on and on past t|
+|===== last line                                                 |
+|===== * * * End of File * * *                                   |
+|      |...+....1....+....2....+....3....+....4....+....5....+...|
+|                                                                |
+|                                                                |
+|                                                                |
+|                                                                |
+|====>                                                           |
+|                                              I E D I T  1 File |
++----------------------------------------------------------------+
++----------------------------------------------------------------+
+| sample.txt  Size=5 Line=6 Col=1 Alt=0                          |
+|REXX OOREXX rexx/iedit-rexx-oorexx                              |
+|===== line two                                                  |
+|=====         indented with a tab                               |
+|===== line four is a much longer line that goes on and on past t|
+|===== last line                                                 |
+|===== * * * End of File * * *                                   |
+|      |...+....1....+....2....+....3....+....4....+....5....+...|
+|                                                                |
+|                                                                |
+|                                                                |
+|                                                                |
+|====>                                                           |
+|                                              I E D I T  1 File |
++----------------------------------------------------------------+
++----------------------------------------------------------------+
+| sample.txt  Size=5 Line=6 Col=1 Alt=0                          |
+|REXX is OFF: rxtest                                             |
+|===== line two                                                  |
+|=====         indented with a tab                               |
+|===== line four is a much longer line that goes on and on past t|
+|===== last line                                                 |
+|===== * * * End of File * * *                                   |
+|      |...+....1....+....2....+....3....+....4....+....5....+...|
+|                                                                |
+|                                                                |
+|                                                                |
+|                                                                |
+|====> rxtest                                                    |
+|                                              I E D I T  1 File |
++----------------------------------------------------------------+
++----------------------------------------------------------------+
+| sample.txt  Size=5 Line=6 Col=1 Alt=0                          |
+|Invalid operand: bogus                                          |
+|===== line two                                                  |
+|=====         indented with a tab                               |
+|===== line four is a much longer line that goes on and on past t|
+|===== last line                                                 |
+|===== * * * End of File * * *                                   |
+|      |...+....1....+....2....+....3....+....4....+....5....+...|
+|                                                                |
+|                                                                |
+|                                                                |
+|                                                                |
+|====> set rexx bogus                                            |
+|                                              I E D I T  1 File |
++----------------------------------------------------------------+
++----------------------------------------------------------------+
+| sample.txt  Size=5 Line=6 Col=1 Alt=0                          |
+|Invalid operand: bogus                                          |
+|===== line two                                                  |
+|=====         indented with a tab                               |
+|===== line four is a much longer line that goes on and on past t|
+|===== last line                                                 |
+|===== * * * End of File * * *                                   |
+|      |...+....1....+....2....+....3....+....4....+....5....+...|
+|                                                                |
+|                                                                |
+|                                                                |
+|                                                                |
+|====> set rexx bogus                                            |
+|                                              I E D I T  1 File |
++----------------------------------------------------------------+
+cursor 13,7
+---- sample.txt after the run:
+/* sample */
+line two
+	indented with a tab
+line four is a much longer line that goes on and on past the edge of an eighty column screen for sure
+last line

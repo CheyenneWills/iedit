@@ -1,0 +1,33 @@
+# vt: -r 14 -c 60
+# covers: cmd/iedit/set.go cmd/iedit/query.go cmd/iedit/layout.go cmd/iedit/macro.go cmd/iedit/macrojson.go
+# SET CTLCHAR: ! the escape character, % protected and high, ? an input
+# field (NOPROTECT) -- the control characters not shown; QUERY CTLCHAR
+# and QUERY CTLCHAR ?.  The macro PANEL puts such a field on a reserved
+# line and READs ALL TAG: what is typed in the field comes back as RES
+# row col text.
+text set ctlchar ! escape
+keys enter
+text set ctlchar % protect high
+keys enter
+text set ctlchar ? noprotect red underline
+keys enter
+text set reserved 3 noh Name: !?          !%(type it)
+keys enter
+screen
+text query ctlchar
+keys enter
+screen
+text query ctlchar ?
+keys enter
+screen
+text set reserved 3 off
+keys enter
+text panel
+keys enter
+mouse press 3 8
+mouse release 3 8
+text Bob
+keys enter
+screen
+text qquit
+keys enter

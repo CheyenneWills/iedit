@@ -1,0 +1,20 @@
+# vt: -r 12 -c 50 --inband
+# covers: cmd/iedit/keys.go cmd/iedit/screen.go
+# A terminal that reports its size in-band (DEC mode 2048,
+# asked about with DECRQM) is not polled for it.  Here the pty keeps its
+# size on a resize and only the report says it changed, so the screen
+# can only be laid out again from the report.  After SHELL the reports
+# are turned on again.
+wait 0.5
+screen
+resize 16 60
+screen
+text shell true
+keys enter
+wait 0.5
+keys enter
+wait 0.5
+resize 10 44
+screen
+text qquit
+keys enter

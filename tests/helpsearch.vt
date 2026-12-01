@@ -1,0 +1,25 @@
+# vt: -a -r 14 -c 76
+# covers: cmd/iedit/screen.go
+# In the help (or any message panel), / searches: the line
+# found is brought into view and marked (PICKMATCH), and the bottom edge
+# says where; n and N go to the next and previous (round the ends), and
+# / with Enter alone searches again; a string not there is "not found".
+text help
+keys enter
+text /
+text spell
+screen
+keys enter
+screen
+text n
+screen
+text N
+screen
+text /
+keys enter
+screen
+text /
+text zzqqxx
+keys enter
+screen
+keys esc

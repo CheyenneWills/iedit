@@ -1,0 +1,200 @@
++------------------------------------------------------------+
+| sample.c  Size=7 Line=0 Col=1 Alt=0                        |
+| ┌ Fuzzy: sample.c ───────────────────────────────────────┐ |
+| │ > in                                                   │ |
+| ├────────────────────────────────────────────────────────┤ |
+| │  3 int main(void)                                      │ |
+| │  1 #include <stdio.h>                                  │ |
+|=│  6         return printf("%s %d\n", s, 42) < 0;        │ |
+| │                                                        │.|
+|=│                                                        │ |
+|=│                                                        │ |
+|=│                                                        │ |
+|=│                                                        │ |
+|=└ 1 of 3 -- Enter: go to it, Esc: cancel ────────────────┘ |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccdddeedddddddddddddddddddddddddddddddddddddddddddddddddccb
+bccccccffccccccccccccccccccccccccccccccccccccccccccccccccccb
+gccccccccccccccccccccccffcccccccccccccccccccccccccccccccccca
+bcccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+hcccccccccccccccccccccccccccccccccccccccccccccccccccccccccch
+hcccccccccccccccccccccccccccccccccccccccccccccccccccccccccch
+hcccccccccccccccccccccccccccccccccccccccccccccccccccccccccch
+hcccccccccccccccccccccccccccccccccccccccccccccccccccccccccch
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccch
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b4,f7
+  d = R,b4,f7
+  e = B,R,b4,f3
+  f = B,b4,f3
+  g = B,b0,f1
+  h = b0,f2
+cursor 7,8
++------------------------------------------------------------+
+| sample.c  Size=7 Line=1 Col=1 Alt=0                        |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== #include <stdio.h>                                    |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== /* a comment */                                       |
+|===== int main(void)                                        |
+|===== {                                                     |
+|=====         char *s = "hello";      // greet              |
+|====>                                                       |
+|1,2                                       I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+fffffdggggggggggggggggggffffffffffffffffffffffffffffffffffff
+bbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+cccccdhhhhhhhhhhhhhhhccccccccccccccccccccccccccccccccccccccc
+cccccdiiicjjjjciiiiccccccccccccccccccccccccccccccccccccccccc
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccdcccccccciiiicccccckkkkkkkccccccchhhhhhhhcccccccccccccc
+aaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b0,f2
+  d = b235,f4
+  e = b0,f4
+  f = B,b0,f1
+  g = B,b0,f5
+  h = b0,f6
+  i = B,b0,f2
+  j = B,b0,f4
+  k = b0,f3
++------------------------------------------------------------+
+| sample.c  Size=7 Line=1 Col=1 Alt=0                        |
+| ┌ Fuzzy: sample.c ───────────────────────────────────────┐ |
+| │ > re                                                   │ |
+| ├────────────────────────────────────────────────────────┤ |
+| │  6         return printf("%s %d\n", s, 42) < 0;        │ |
+|=│  5         char *s = "hello";      // greet            │ |
+|=│                                                        │ |
+| │                                                        │.|
+|=│                                                        │ |
+|=│                                                        │ |
+|=│                                                        │ |
+|=│                                                        │ |
+|=└ 1 of 2 -- Enter: go to it, Esc: cancel ────────────────┘ |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb
+bccdddddddddddeedddddddddddddddddddddddddddddddddddddddddccb
+fccccccccccccccccgccccccccgcccccccccccccccccccccccccccccccch
+icccccccccccccccccccccccccccccccccccccccccccccccccccccccccci
+bcccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+fccccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+fccccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+fccccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+fccccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+accccccccccccccccccccccccccccccccccccccccccccccccccccccccccf
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b4,f7
+  d = R,b4,f7
+  e = B,R,b4,f3
+  f = b0,f2
+  g = B,b4,f3
+  h = b0,f4
+  i = B,b0,f1
++------------------------------------------------------------+
+| sample.c  Size=7 Line=1 Col=1 Alt=0                        |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== #include <stdio.h>                                    |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== /* a comment */                                       |
+|===== int main(void)                                        |
+|===== {                                                     |
+|=====         char *s = "hello";      // greet              |
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+fffffdggggggggggggggggggffffffffffffffffffffffffffffffffffff
+bbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+cccccdhhhhhhhhhhhhhhhccccccccccccccccccccccccccccccccccccccc
+cccccdiiicjjjjciiiiccccccccccccccccccccccccccccccccccccccccc
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccdcccccccciiiicccccckkkkkkkccccccchhhhhhhhcccccccccccccc
+aaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b0,f2
+  d = b235,f4
+  e = b0,f4
+  f = B,b0,f1
+  g = B,b0,f5
+  h = b0,f6
+  i = B,b0,f2
+  j = B,b0,f4
+  k = b0,f3
++------------------------------------------------------------+
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  a = plain
+cursor 13,12
+---- sample.c after the run:
+#include <stdio.h>
+/* a comment */
+int main(void)
+{
+	char *s = "hello";	// greet
+	return printf("%s %d\n", s, 42) < 0;
+}

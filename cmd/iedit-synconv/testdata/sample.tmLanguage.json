@@ -1,0 +1,41 @@
+{
+  "name": "TMSample",
+  "scopeName": "source.tmsample",
+  "fileTypes": ["tms"],
+  "comment": "A grammar for the converter's tests (TextMate's form): what it converts, in small.",
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#keywords" },
+    { "include": "#string" },
+    { "include": "#heredoc" },
+    { "include": "#quote" },
+    { "include": "#parens" },
+    { "match": "\\b\\d+\\b", "name": "constant.numeric.tms" },
+    { "match": "\\b(fn)\\s+(\\w+)",
+      "captures": { "1": { "name": "storage.type.tms" }, "2": { "name": "entity.name.function.tms" } } }
+  ],
+  "repository": {
+    "comment": { "match": "//.*$", "name": "comment.line.tms" },
+    "keywords": { "match": "\\b(if|else|return)\\b", "name": "keyword.control.tms" },
+    "string": {
+      "begin": "\"", "end": "\"",
+      "name": "string.quoted.double.tms",
+      "patterns": [ { "match": "\\\\.", "name": "constant.character.escape.tms" } ]
+    },
+    "heredoc": {
+      "begin": "<<(\\w+)", "end": "^\\1$",
+      "beginCaptures": { "0": { "name": "keyword.operator.heredoc.tms" } },
+      "endCaptures": { "0": { "name": "keyword.operator.heredoc.tms" } },
+      "contentName": "string.unquoted.heredoc.tms"
+    },
+    "quote": {
+      "begin": "^> ", "while": "^> ",
+      "name": "markup.quote.tms"
+    },
+    "parens": {
+      "begin": "\\(", "end": "\\)",
+      "applyEndPatternLast": 1,
+      "patterns": [ { "include": "$self" } ]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+# vt: -r 10 -c 50
+# SET ENTER IGNORE (as XEDIT): in the file area Enter is still an
+# attention -- what was typed is taken, ALT counts it -- but the cursor
+# does not move and the command line ("top") is not run.
+text set enter ignore
+keys enter
+text top
+keys up up
+text X
+keys enter
+screen
+cursor

@@ -1,0 +1,25 @@
+# YAML
+syntax YAML
+extensions yaml yml
+keywords BUILTIN true false null yes no on off True False Null TRUE FALSE
+
+set idc = letters digits "_-./"
+
+ws        ::= span(blank)
+# a key: at the start of a line (after indentation and "- "), up to ": "
+# or a colon at the end of the line
+keyword   ::= notany(" \t#:-'\"{[&*!|>") [break(":#")]
+key       ::= pos(1) [ws] arbno("-" ws) (keyword : TYPE) &(":" (ws | rpos(0)))
+qkey      ::= pos(1) [ws] arbno("-" ws) ((quoted('"') | quoted("'")) : TYPE) &([ws] ":")
+
+state INIT
+   pos(1) ("---" | "...") rem     => PREPROC     # document markers
+   "#" rem                        => COMMENT
+   key                            => none
+   qkey                           => none
+   quoted('"')                    => STRING
+   quoted("'")                    => STRING
+   any("&*") span(idc)            => LABEL       # anchors and aliases
+   "!" [span(idc "!")]            => PREPROC     # tags
+   ["-"] any(digits) [span(digits ".:eE+-")] => NUMBER
+   any(letters) [span(idc)]       => keywords

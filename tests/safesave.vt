@@ -1,0 +1,14 @@
+# vt: -r 14 -c 60
+# TIMECHECK: the file is changed on disk while it is being edited; FILE is
+# refused once, then FILE again overwrites it
+text :1
+keys enter
+text c/sample/SAMPLE/
+keys enter
+shell printf 'changed elsewhere\n' > sample.txt
+text file
+keys enter
+screen
+keys c-e
+text file
+keys enter

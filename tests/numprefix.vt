@@ -1,0 +1,29 @@
+# vt: -r 14 -c 60
+# files: numbers.txt
+# edit: numbers.txt
+# covers: cmd/iedit/screen.go cmd/iedit/prefix.go cmd/iedit/edit.go
+# With NUMBER ON the first character typed in a prefix area blanks the
+# rest of it, so the line number shown there does not run on into the
+# command; then D2 deletes two lines, and UNDO takes ALT back to 0.
+# (Tab and Shift-Tab in the text moving field by field, as when this
+# test was written)
+text set key filearea tab
+keys enter
+text set key filearea btab
+keys enter
+text set number on
+keys enter
+text :3
+keys enter
+keys tab tab tab tab tab tab
+cursor
+text d
+screen
+text 2
+keys enter
+screen
+text undo
+keys enter
+screen
+text qquit
+keys enter

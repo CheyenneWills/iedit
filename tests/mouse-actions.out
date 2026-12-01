@@ -1,0 +1,71 @@
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=0                      |
+|BLOCK NONE                                                  |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== /* sample */                                          |
+|===== line two                                              |
+|=====         indented with a tab                           |
+|===== line four is a much longer line that goes on and on pa|
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| sample.txt  Size=5 Line=0 Col=1 Alt=1                      |
+|2 line(s) pasted                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== /* sample */                                          |
+|===== l/* sine two                                          |
+|=====  line       indented with a tab                       |
+|===== line four is a much longer line that goes on and on pa|
+|====>                                                       |
+|2,2                                       I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| sample.txt  Size=6 Line=0 Col=1 Alt=2                      |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== /*                                                    |
+|===== sample */                                             |
+|===== l/* sine two                                          |
+|=====  line       indented with a tab                       |
+|====>                                                       |
+|1,4                                       I E D I T  1 File |
++------------------------------------------------------------+
++------------------------------------------------------------+
+| sample.txt  Size=6 Line=5 Col=1 Alt=2                      |
+|                                                            |
+|===== /*                                                    |
+|===== sample */                                             |
+|===== l/*┌ Messages ──────────────────────────────┐         |
+|=====  li│ MOUSE ON                               │         |
+|===== lin│ MOUSE C-MOUSE1 COMMAND split cursor    │and on pa|
+|      |..│ MOUSE MOUSE2   COMMAND clipboard paste │....5....|
+|===== las│ MOUSE WHEELUP  COMMAND :5              │         |
+|===== * *└ 1-4 of 4 -- Esc to close ──────────────┘         |
+|                                                            |
+|                                                            |
+|====>                                                       |
+|                                          I E D I T  1 File |
++------------------------------------------------------------+
+cursor 6,12
+---- sample.txt after the run:
+/* sample */
+line two
+	indented with a tab
+line four is a much longer line that goes on and on past the edge of an eighty column screen for sure
+last line

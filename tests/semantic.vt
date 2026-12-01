@@ -1,0 +1,34 @@
+# vt: -a -r 14 -c 60
+# files: sem.fake
+# edit: sem.fake
+# covers: cmd/iedit/lsp.go cmd/iedit/syntax.go tests/fakelsp.py
+# A language server's semantic tokens color names by their
+# class, over the grammar's (sem.fake has none), those of a class with a
+# color: PARAM, TYPE, FUNCTION here (CALL and VARIABLE have none, so
+# c_sum and v_total stay plain).  A line typed on loses them until the
+# server answers; SET SEMANTIC OFF takes them away.
+text set syncolor param yellow
+keys enter
+text set syncolor type turquoise
+keys enter
+text set syncolor function pink high
+keys enter
+text set lsp on
+keys enter
+wait 1.5
+screen
+text :3
+keys enter
+text c /p_b/p_c/
+keys enter
+wait 1.5
+screen
+text set semantic off
+keys enter
+screen
+text set semantic on
+keys enter
+wait 1.5
+screen
+text qquit
+keys enter

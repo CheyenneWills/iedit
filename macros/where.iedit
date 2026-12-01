@@ -1,0 +1,8 @@
+#!/usr/bin/env python3
+"""WHERE -- say where you are: file, line, column and size."""
+import iedit
+
+v = iedit.extract("/fname/ftype/line/column/size/alt/")
+name = v["fname"][0] + ("." + v["ftype"][0] if v["ftype"][0] else "")
+iedit.msg("%s: line %s of %s, column %s, %s change(s)" %
+          (name, v["line"][0], v["size"][0], v["column"][0], v["alt"][0]))

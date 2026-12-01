@@ -1,0 +1,36 @@
+title 'iedit - sample.txt'
+title 'iedit - b.txt'
+title 'b.txt -- IEDIT'
+title 'b.txt* -- IEDIT'
+title 'TERMINAL'
+title 'iedit - b.txt'
++------------------------------------------------------------+
+| b.txt  Size=1 Line=1 Col=1 Alt=1                           |
+|TITLE ON iedit - %n                                         |
+|===== * * * Top of File * * *                               |
+|===== TWO                                                   |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== * * * End of File * * *                               |
+|====>                                                       |
+|                                         I E D I T  2 Files |
++------------------------------------------------------------+
+title 'iedit - sample.txt'
+status 0
+title 'TERMINAL'
++------------------------------------------------------------+
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
++------------------------------------------------------------+
+cursor 7,12
+---- sample.txt after the run:
+/* sample */
+line two
+	indented with a tab
+line four is a much longer line that goes on and on past the edge of an eighty column screen for sure
+last line

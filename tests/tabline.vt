@@ -1,0 +1,23 @@
+# vt: -r 12 -c 60
+# covers: cmd/iedit/layout.go cmd/iedit/set.go cmd/iedit/prefix.go cmd/iedit/core.go
+# SET TABLINE puts a T in each tab column on its row; the TABL prefix
+# command moves it to that row.  SET TOFEOF OFF leaves the Top and End
+# of File lines blank.  SET ENTER IGNORE gives Enter a command for when
+# the command line is empty: TOP here.
+text set tabs 1 4 9 20
+keys enter
+text set tabline on 4
+keys enter
+screen
+keys tab tab down text:tabl enter
+screen
+text set tofeof off
+keys enter
+screen
+text set enter ignore top
+keys enter
+text :5
+keys enter
+screen
+keys enter
+screen

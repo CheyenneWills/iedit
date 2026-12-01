@@ -1,0 +1,38 @@
+# vt: -r 24 -c 70
+# files: numbers.txt
+# edit: numbers.txt
+# covers: cmd/iedit/screens.go cmd/iedit/screen.go
+# Moving between logical screens: Tab goes on from one screen's prefix
+# area to the next screen's command line; Down from a screen's command
+# line goes to the next screen's Top of File (skipping its protected
+# rows), and Down again to its first line;
+# the file area edge scrolls the screen the cursor is in and the cursor
+# stays on its row; PF12 goes to that screen's command line
+# (the keys as they were when this test was written: Tab and Shift-Tab
+# jump between the areas, Enter is Enter everywhere)
+text set key tab areanext
+keys enter
+text set key btab areaprev
+keys enter
+text set key enter
+keys enter
+text screen 2
+keys enter
+cursor
+keys tab tab tab
+cursor
+keys tab tab tab
+cursor
+keys down down
+cursor
+keys down down down down down down
+cursor
+keys down down down
+cursor
+screen
+keys up up up up up up up up up
+cursor
+keys f12
+cursor
+text qquit
+keys enter

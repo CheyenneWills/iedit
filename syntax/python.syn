@@ -1,0 +1,59 @@
+# Python
+syntax PYTHON
+extensions py pyw
+interpreters python
+keywords KEYWORD and as assert async await break class continue def del
+keywords KEYWORD elif else except finally for from global if import in
+keywords KEYWORD is lambda nonlocal not or pass raise return try while
+keywords KEYWORD with yield
+keywords BUILTIN True False None self print len range open str int list
+keywords BUILTIN dict set tuple isinstance super
+
+set idc = letters digits "_"
+# string prefixes: r b u f, rb br fr ...
+let pre = [any("rRbBuUfF") [any("rRbBfF")]]
+
+ident     ::= any(letters "_") [span(idc)]
+ws        ::= span(blank)
+funcdef   ::= ("def" : KEYWORD) ws (ident : FUNCTION)
+classdef  ::= ("class" : KEYWORD) ws (ident : TYPE)
+call      ::= (ident : keywords/CALL) &([ws] "(")
+# match and case are keywords only where they start a statement that ends
+# with ":" (soft keywords): anywhere else they are names
+softkw    ::= "match" | "case"
+colonend  ::= breakx(":") ":" [ws] ["#" rem] rpos(0)
+# (after the word: more of a name, or what follows a name)
+asname    ::= any(idc) | [ws] any("=.,)")
+softstmt  ::= (softkw : KEYWORD) ~(asname) &(colonend)
+# type is a keyword where it starts a statement followed by a name and
+# then = (not ==) or [: type Point = tuple[float, float]; the name is a
+# TYPE (colored by the lookahead)
+aliasrest ::= ws (ident : TYPE) [ws] ("=" ~("=") | "[")
+typestmt  ::= ("type" : KEYWORD) &(aliasrest)
+# (one rule for the soft keywords, so a line is checked for them once)
+softkwstmt ::= pos(1) [ws] (softstmt | typestmt)
+
+state INIT
+   "#" rem                        => COMMENT
+   pre '"""' arb '"""'            => STRING
+   pre '"""' rem                  => STRING -> TQ2
+   pre "'''" arb "'''"            => STRING
+   pre "'''" rem                  => STRING -> TQ1
+   pre quoted('"')                => STRING
+   pre quoted("'")                => STRING
+   "@" span(idc ".")              => PREPROC     # decorators
+   any(digits) [span(idc ".")]    => NUMBER
+   softkwstmt                     => none
+   funcdef                        => none
+   classdef                       => none
+   call                           => none
+   ident                          => keywords
+
+# inside a triple-quoted string
+state TQ2
+   arb '"""'                      => STRING -> INIT
+   rem                            => STRING
+
+state TQ1
+   arb "'''"                      => STRING -> INIT
+   rem                            => STRING

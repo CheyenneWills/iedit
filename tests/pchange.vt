@@ -1,0 +1,38 @@
+# vt: -r 16 -c 60 -a
+# covers: macros/pgrep.iedit macros/pchange.iedit macros/prchange.iedit macros/iegrep.py macros/ieproject.py cmd/iedit/showmatch.go
+# setup: printf 'a\nold one\nb\nc\nd\nkeep old\ne\n' > a.txt && printf 'x\nold two\n' > b.txt && printf 'state/\n' > .gitignore && git init -q -b main . && git add a.txt b.txt .gitignore && git -c user.name=T -c user.email=t@t commit -qm one
+# edit: a.txt
+# PGREP -C 1 lists each line found with a line of context
+# around it (path-line-, -- between groups), after a line saying what
+# was searched for, what was found shown in the color MATCH.  PCHANGE
+# /old/new/ lists the same; Alt-C changes the line the cursor is on, in
+# its file (not saved), shows the line changed and goes on to the next;
+# Down leaves one.  PRCHANGE takes a regular expression, and \1 in new
+# (keep old: o-keep);
+# PRCHANGE ALL changes every line left.  PCHANGE refuses -E.
+text pgrep -C 1 old
+keys enter
+screen
+keys f12
+text pchange /old/new/
+keys enter
+screen
+keys a-c
+screen
+keys down
+keys a-c
+screen
+text pchange -E /o/x/
+keys enter
+screen
+keys esc
+text prchange /(\w+) (o)ld/\2-\1/
+keys enter
+keys f12
+text prchange all
+keys enter
+screen
+keys esc
+text iedit b.txt
+keys enter
+screen

@@ -1,0 +1,28 @@
+# vt: -r 14 -c 60
+# covers: cmd/iedit/clip.go cmd/iedit/block.go
+# setup: printf 'one\ntwo\nthree\nabcdef\nghijkl\n' > f.txt && printf 'from elsewhere\nsecond\n' > clip.txt
+# edit: f.txt
+# The system's clipboard, through the programs SET CLIPBOARD
+# COMMAND names (here: files).  PASTE takes what the program gives (two
+# lines ending with a new line: pasted as lines, after the current
+# one); COPY hands a box to it, and what it gives back, being what was
+# copied, is pasted as the box it was.  QUERY CLIPBOARD.
+text set clipboard command |cat > clip.txt|cat clip.txt|
+keys enter
+text query clipboard
+keys enter
+screen
+text :1
+keys enter
+text clipboard paste
+keys enter
+screen
+text mark box 6 2 7 3
+keys enter
+text clipboard copy
+keys enter
+text :2
+keys enter
+text clipboard paste
+keys enter
+screen

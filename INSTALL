@@ -1,0 +1,182 @@
+Installing IEDIT from a release tarball
+=======================================
+
+A tarball, iedit-VERSION-DATE-OS-ARCH.tar.gz (DATE is the commit date,
+YYYYMMDD), holds the editor ready to run: static binaries (no C library
+or Go needed) plus their grammars, macros, language server
+configurations and help.  Download the archive for your platform:
+
+    linux-amd64     Linux on most PCs
+    linux-arm64     Linux on ARM
+    linux-s390x     Linux on IBM Z
+    darwin-arm64    macOS on Apple silicon
+    darwin-amd64    macOS on Intel
+    freebsd-amd64   FreeBSD on PCs
+    freebsd-arm64   FreeBSD on ARM
+
+It has been tried on Linux; on macOS and FreeBSD it builds, though it
+has not yet been widely tested.  The examples below use linux-amd64;
+substitute the name for your platform.
+
+
+1. Unpack it
+------------
+
+For everyone (as root):
+
+    cd /opt
+    tar -xzf iedit-2.0-20261226-linux-amd64.tar.gz
+    ln -sf /opt/iedit/bin/iedit /usr/local/bin/iedit
+    ln -sf /opt/iedit/bin/iedit-synconv /usr/local/bin/iedit-synconv
+
+For yourself alone (no root):
+
+    mkdir -p ~/.local/opt ~/.local/bin
+    cd ~/.local/opt
+    tar -xzf ~/Downloads/iedit-2.0-20261226-linux-amd64.tar.gz
+    ln -sf ~/.local/opt/iedit/bin/iedit ~/.local/bin/iedit
+
+(~/.local/bin must be on your PATH.)  The tarball unpacks to
+iedit-2.0/ and creates an iedit symlink to it.  The editor finds
+its files relative to the binary, so the tree may live anywhere.
+
+On macOS, a tarball downloaded with a browser is quarantined, and the
+unsigned binaries are blocked on first run.  Clear the quarantine
+attribute after unpacking:
+
+    xattr -dr com.apple.quarantine /opt/iedit-2.0
+
+
+2. Check it
+-----------
+
+    iedit -version          # IEDIT iedit-2.0
+    iedit -help             # the options
+
+
+3. Python 3
+-----------
+
+The macros that come with the editor -- RUN, PROJECT, PGREP, PCHANGE,
+PRCHANGE, WHERE and CENTER -- are Python 3 scripts and require python3
+on PATH (the editor itself, including SHELL -TERMINAL, does not).  Most
+Linux systems already have it; if not:
+
+    pkg install python3          # FreeBSD (as root)
+    apt install python3          # Debian, Ubuntu
+    dnf install python3          # Fedora
+    xcode-select --install       # macOS: the command-line tools have it
+
+
+4. REXX macros (optional)
+-------------------------
+
+REXX macros (such as PROFILE XEDIT or NAME.xedit macros brought from
+CMS) need the REXX host.  It is a small program built from the C source
+in src/rexx that runs a macro under a REXX interpreter and relays its
+commands to the editor.  Macros in other languages (#! python3, sh ...)
+do not need it.
+
+What it needs:
+
+  - a C compiler (cc or gcc) and make;
+  - ooRexx (tested with 5.3) or Regina, with its development files: the
+    header rexx.h and the libraries librexx and librexxapi (ooRexx), or
+    rexxsaa.h and libregina (Regina).  Package names vary; for example
+      Regina, Debian/Ubuntu:  regina-rexx libregina3-dev
+      Regina, Fedora:         regina-rexx regina-rexx-devel
+      ooRexx: the packages from the ooRexx project
+              (sourceforge.net/projects/oorexx) include them.
+
+Build and install it into the tree (as the owner of the unpacked
+directory: root for /opt, yourself for ~/.local/opt; on FreeBSD, use
+gmake -- GNU make -- instead of make):
+
+    make -C /opt/iedit/src/rexx install                # for ooRexx
+    make -C /opt/iedit/src/rexx REXX=regina install    # for Regina
+
+It is built in src/rexx and installed in the tree's libexec/iedit,
+where bin/iedit looks for it.  If your interpreter is installed in a
+non-standard location, pass its compiler and linker flags:
+
+    R=/opt/ooRexx
+    make -C /opt/iedit/src/rexx install OOREXX_CFLAGS=-I$R/include \
+        OOREXX_LIBS="-L$R/lib -Wl,-rpath,$R/lib -lrexx -lrexxapi"
+
+(REGINA_CFLAGS and REGINA_LIBS for Regina, whose flags otherwise come
+from regina-config.)
+
+By default (AUTO), IEDIT uses ooRexx's host if built, otherwise
+Regina's.  To choose one explicitly, put SET REXX REGINA (or OOREXX)
+in your profile, or write that word in ~/.config/iedit/rexx.
+
+To check which host is active, run QUERY REXX in the editor (it prints
+"(no interpreter)" if none is found).  To test it, create a small REXX
+macro:
+
+    mkdir -p ~/.config/iedit/macros
+    printf '%s\n' "/* hello */" "say 'Hello from REXX'" \
+        > ~/.config/iedit/macros/hello.xedit
+
+and run HELLO on the editor's command line.  (A REXX macro need not be
+executable; HELP REXX explains what one can do.)
+
+The host lives inside the versioned directory, so rebuild it after
+unpacking a new version.  The ooRexx build has been tested; the Regina
+build has not been tried yet.
+
+Optional tools used automatically if installed: git, aspell or
+hunspell (for spelling), and language servers (gopls, clangd,
+pyright ...).
+
+
+5. Your settings
+----------------
+
+    mkdir -p ~/.config/iedit
+    cp /opt/iedit/share/doc/iedit/examples/profile.sample \
+       ~/.config/iedit/profile.iedit
+
+The sample sets every setting to its default: change what you like.
+Settings for everyone on the system go in /etc/iedit/profile.iedit.
+In the editor, HELP GUIDE is the user's guide, HELP alone is the
+reference, and HELP CONFIGURATION covers the remaining setup details.
+
+To use IEDIT as the editor for git (and Sublime Merge), opening files
+in an already running instance or starting a new one:
+
+    git config --global core.editor "iedit --remote --wait"
+
+When run from the desktop (Sublime Merge, a launcher) with no editor
+running, iedit --remote opens a terminal window using $IEDIT_TERMINAL,
+else $TERMINAL, else xdg-terminal-exec or x-terminal-emulator if
+available.  Programs started from the desktop do not see your shell's
+startup files, so set the variable where the desktop session reads it
+-- for a systemd session (GNOME, KDE Plasma, and most others):
+
+    mkdir -p ~/.config/environment.d
+    echo 'TERMINAL=kitty' > ~/.config/environment.d/terminal.conf
+
+and log in again (TERMINAL is shared by many programs; IEDIT_TERMINAL
+applies only to IEDIT).  Elsewhere, use ~/.profile if your display
+manager reads it, or a small wrapper script that sets the variable and
+runs iedit.  On macOS only $IEDIT_TERMINAL is used, and the terminal
+must accept a command to run (kitty, alacritty and wezterm do;
+Terminal.app does not):
+
+    launchctl setenv IEDIT_TERMINAL kitty   # for apps started after
+
+
+Upgrading and removing
+----------------------
+
+The next version unpacks beside this one (iedit-2.0/) and updates the
+iedit symlink to point to it, leaving the old version until you remove
+it.  To remove IEDIT, delete the tree, its symlink, and the links made
+in step 1:
+
+    rm -rf /opt/iedit-2.0 /opt/iedit
+    rm -f /usr/local/bin/iedit /usr/local/bin/iedit-synconv
+
+Your ~/.config/iedit and ~/.local/state/iedit (journals) are yours to
+keep or remove.

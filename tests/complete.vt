@@ -1,0 +1,33 @@
+# vt: -r 12 -c 60
+# covers: cmd/iedit/complete.go cmd/iedit/screen.go cmd/iedit/core.go
+# setup: mkdir -p src/lib && echo n > notes.txt && echo m > 'my file.txt' && echo c > src/main.c && echo h > src/main.h
+# Tab completes a file name after a command that takes one
+# (IEDIT, GET, FILE ...): a name it alone matches (a directory with /, a
+# blank escaped with \); as much as several share, and on a second Tab
+# the list of them.  After another command Tab moves as before.  Home
+# and Ctrl-E clear the command line between tries.
+text xedit no
+keys tab
+screen
+cursor
+keys home c-e
+text xedit my
+keys tab
+screen
+keys home c-e
+text xedit src/l
+keys tab
+screen
+keys home c-e
+text get src/ma
+keys tab
+screen
+keys tab
+screen
+keys home c-e
+text xedit no
+keys tab enter
+screen
+text locate no
+keys tab
+cursor

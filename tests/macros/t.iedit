@@ -1,0 +1,5 @@
+#!/usr/bin/env python3
+# A prefix macro for the tests: says what it was called with.
+import os
+import iedit
+iedit.msg("T: %s (name %s)" % (iedit.args, os.environ.get("IEDIT_NAME")))

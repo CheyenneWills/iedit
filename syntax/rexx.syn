@@ -1,0 +1,69 @@
+# REXX: comments nest, so each depth is a state (C1 .. C9)
+syntax REXX
+extensions rexx rex xedit exec cmd
+interpreters rexx regina
+fold
+keywords KEYWORD address arg by call do drop else end exit expose for
+keywords KEYWORD forever if interpret iterate leave nop numeric options
+keywords KEYWORD otherwise parse procedure pull push queue return say
+keywords KEYWORD select signal then to trace upper until value var when
+keywords KEYWORD while with
+
+set idc = letters digits "_.!?@#$"
+set idstart = letters "_!?@#$"
+let incomment = span(~"*/") | any("*/")
+
+ident     ::= any(idstart) [span(idc)]
+ws        ::= span(blank)
+# CALL name (in any case), and name( -- a function call, no blank before
+# the parenthesis
+callword  ::= any("cC") any("aA") any("lL") any("lL")
+callstmt  ::= (callword : KEYWORD) ws (ident : keywords/CALL)
+call      ::= (ident : keywords/CALL) "("
+
+state INIT
+   "/*"                                   => COMMENT -> C1
+   doubled("'")                           => STRING
+   doubled('"')                           => STRING
+   any(idstart) [span(idc)] [span(blank)] ":" => LABEL
+   any(digits) [span(idc)]                => NUMBER
+   callstmt                               => none
+   call                                   => none
+   ident                                  => keywords
+
+state C1
+   "*/"  => COMMENT -> INIT
+   "/*"  => COMMENT -> C2
+   incomment => COMMENT
+state C2
+   "*/"  => COMMENT -> C1
+   "/*"  => COMMENT -> C3
+   incomment => COMMENT
+state C3
+   "*/"  => COMMENT -> C2
+   "/*"  => COMMENT -> C4
+   incomment => COMMENT
+state C4
+   "*/"  => COMMENT -> C3
+   "/*"  => COMMENT -> C5
+   incomment => COMMENT
+state C5
+   "*/"  => COMMENT -> C4
+   "/*"  => COMMENT -> C6
+   incomment => COMMENT
+state C6
+   "*/"  => COMMENT -> C5
+   "/*"  => COMMENT -> C7
+   incomment => COMMENT
+state C7
+   "*/"  => COMMENT -> C6
+   "/*"  => COMMENT -> C8
+   incomment => COMMENT
+state C8
+   "*/"  => COMMENT -> C7
+   "/*"  => COMMENT -> C9
+   incomment => COMMENT
+state C9
+   "*/"  => COMMENT -> C8
+   "/*"  => COMMENT -> C9
+   incomment => COMMENT

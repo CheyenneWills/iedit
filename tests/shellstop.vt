@@ -1,0 +1,27 @@
+# vt: -r 10 -c 60
+# setup: printf 'one\n' > f.txt && printf '#!/bin/sh\necho started\nwhile :; do sleep 0.05; done\n' > forever.sh && chmod +x forever.sh
+# edit: f.txt
+# SHELL -STOP stops the command of the output shown (its
+# return code then 128 + SIGTERM's 15); QUIT on an output file whose
+# command runs stops it too (the process is gone after: count.txt, the
+# processes left, is empty).
+text shell -terminal ./forever.sh
+keys enter
+wait 0.4
+screen
+keys f12
+text shell -stop
+keys enter
+wait 0.5
+screen
+text shell -terminal ./forever.sh
+keys enter
+wait 0.4
+keys f12
+text quit
+keys enter
+wait 1
+shell ps -eo pid,pgid,stat,args | grep "[f]orever.sh" > count.txt
+text iedit count.txt
+keys enter
+screen

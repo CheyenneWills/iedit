@@ -1,0 +1,30 @@
+# vt: -r 16 -c 64
+# covers: cmd/iedit/fuzzy.go cmd/iedit/cmds.go
+# IEDIT (PICK lists the files below the current directory --
+# not hidden directories, binary files or SET FUZZY EXCLUDE's patterns
+# (*.o ...) -- and typing narrows the list, letters in a file's own name
+# counting for more; Enter edits the one chosen.  Patterns pick files (a
+# / in one matches the path), !pattern leaves more out.  SET FUZZY
+# EXCLUDE replaces the patterns left out.
+text shell mkdir -p src/lib .hidden notes && echo a > src/lib/layout.icn && echo b > src/main.c && echo c > src/main.o && echo d > .hidden/x.txt && echo e > notes/lay.txt && printf 'z\0z' > data.bin
+keys enter
+keys enter
+text x (pick
+keys enter
+screen
+text lay
+screen
+keys enter
+screen
+text x *.c *.icn !src/lib/* (pick noprof
+keys enter
+screen
+keys esc
+text set fuzzy exclude *.txt
+keys enter
+text query fuzzy
+keys enter
+text x (pick
+keys enter
+screen
+keys esc

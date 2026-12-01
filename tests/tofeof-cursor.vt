@@ -1,0 +1,33 @@
+# vt: -r 12 -c 50
+# setup: printf 'a\nb\n' > f.txt
+# edit: f.txt
+# The arrows may put the cursor on the Top of File and End of File lines,
+# though nothing can be typed there (the x is not taken).  PF2 (SOS
+# LINEADD) on Top of File adds a first line; on End of File, a last line.
+# BackTab from Top of File goes to its prefix area (and A there adds a
+# line after it).
+# (Tab and Shift-Tab in the text moving field by field, as when this
+# test was written)
+text set key filearea tab
+keys enter
+text set key filearea btab
+keys enter
+keys up up up up
+cursor
+text x
+screen
+keys f2
+cursor
+screen
+keys down down down
+cursor
+keys f2
+cursor
+screen
+keys up up up up
+cursor
+keys btab
+cursor
+text a
+keys enter
+screen

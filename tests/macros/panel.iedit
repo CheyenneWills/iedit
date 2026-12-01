@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+# PANEL: a reserved line with an input field (SET CTLCHAR), read with
+# READ ALL TAG; what it stacked shown on the message line.
+import iedit
+iedit.cmd("set ctlchar ! escape")
+iedit.cmd("set ctlchar % protect high")
+iedit.cmd("set ctlchar ? noprotect")
+iedit.cmd("set reserved 3 noh Name: !?          !%end")
+iedit.read("all tag")
+iedit.cmd("set reserved 3 off")
+iedit.msg("Q: " + " | ".join(iedit.read_queue))

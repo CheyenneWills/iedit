@@ -1,0 +1,80 @@
+# Sample: converted from sample.sublime-syntax by iedit-synconv
+# 48 rules converted; 0 not (left as comments, # not converted),
+# 0 only approximately (# approximately).
+syntax SAMPLE
+extensions smp
+interpreters sample
+keywords KEYWORD else if return while
+
+state INIT
+   "#"                                    => COMMENT -> push COMMENTS_2
+   ("def" : TYPE) span(blank) ((any(letters "_") [span(letters digits "_")]) : FUNCTION) => none
+   "\""                                   => STRING -> push STRING
+   "<<" span(letters digits "_") $ g1     => STRING -> push HEREDOC
+   &("(")                                 => none -> push PARENS
+   span(digits) ["." span(digits)]        => NUMBER
+   "." ((any(letters "_") [span(letters digits "_")]) : CALL) => none
+   "<?"                                   => PREPROC -> push EMBEDDED_MAIN_WP1
+   "?>"                                   => PREPROC
+   &("[")                                 => none -> branch LIST LIST_LAMBDA LIST_PLAIN
+   any(letters "_") [span(letters digits "_")] => keywords
+
+state COMMENTS_2 eol
+   "#"                                    => COMMENT -> push COMMENTS_2
+   len(1)                                 => COMMENT
+
+state STRING
+   "\\" len(1)                            => STRING
+   "\""                                   => STRING -> pop
+   len(1)                                 => STRING
+
+state HEREDOC
+   pos(1) *g1 rpos(0)                     => STRING -> pop
+   len(1)                                 => STRING
+
+state PARENS
+   "#"                                    => COMMENT -> push COMMENTS_2
+   "("                                    => none
+   ")"                                    => none -> pop
+   ("def" : TYPE) span(blank) ((any(letters "_") [span(letters digits "_")]) : FUNCTION) => none
+   "\""                                   => STRING -> push STRING
+   "<<" span(letters digits "_") $ g1     => STRING -> push HEREDOC
+   &("(")                                 => none -> push PARENS
+   span(digits) ["." span(digits)]        => NUMBER
+   "." ((any(letters "_") [span(letters digits "_")]) : CALL) => none
+   "<?"                                   => PREPROC -> push EMBEDDED_MAIN_WP1
+   "?>"                                   => PREPROC
+   &("[")                                 => none -> branch LIST LIST_LAMBDA LIST_PLAIN
+   any(letters "_") [span(letters digits "_")] => keywords
+
+state LIST_LAMBDA
+   "#"                                    => COMMENT -> push COMMENTS_2
+   "["                                    => none
+   any(letters "_") [span(letters digits "_")] => PARAM
+   "]" [span(blank)] "->"                 => none -> pop
+   "]"                                    => none -> fail LIST
+   "," [span(blank)]                      => none
+
+state LIST_PLAIN
+   "#"                                    => COMMENT -> push COMMENTS_2
+   "["                                    => none
+   any(letters "_") [span(letters digits "_")] => NUMBER
+   "]"                                    => none -> pop
+   "," [span(blank)]                      => none
+
+state EMBEDDED_MAIN_WP1
+   &("?>")                                => none -> pop
+   "#"                                    => COMMENT -> push COMMENTS_2_MAIN_WP1
+   "\""                                   => STRING -> push STRING_MAIN_WP1
+   any(letters "_") [span(letters digits "_")] => TYPE
+
+state COMMENTS_2_MAIN_WP1 eol
+   &("?>")                                => COMMENT -> pop
+   "#"                                    => COMMENT -> push COMMENTS_2_MAIN_WP1
+   len(1)                                 => COMMENT
+
+state STRING_MAIN_WP1
+   &("?>")                                => STRING -> pop
+   "\\" len(1)                            => STRING
+   "\""                                   => STRING -> pop
+   len(1)                                 => STRING

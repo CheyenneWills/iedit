@@ -1,0 +1,68 @@
+# vt: -r 16 -c 60
+# files: numbers.txt
+# edit: numbers.txt
+# covers: cmd/iedit/screen.go cmd/iedit/keys.go
+# In the text of the file the cursor stays in the text.  Scrolling up
+# until Top of File is in view leaves it on Top of File (where the
+# cursor may rest); further Ups do nothing.  Downs scroll until End of
+# File is in view, the cursor on it; further Downs do nothing, and Left
+# at the start of the text does not go into the prefix area.  PF12 goes
+# to the command line, where Left does not go onto the ====> arrow, and
+# Up comes back into the file (End of File, then the last line).
+# (the keys as they were when this test was written: Tab and Shift-Tab
+# jump between the areas, Enter is Enter everywhere)
+text set key tab areanext
+keys enter
+text set key btab areaprev
+keys enter
+text set key enter
+keys enter
+text :8
+keys enter
+keys tab up up up
+cursor
+keys up
+keys up
+keys up
+keys up
+keys up
+keys up
+keys up
+keys up
+keys up
+keys up
+screen
+cursor
+keys up
+cursor
+keys f12
+text :34
+keys enter
+keys tab down down down down down
+cursor
+keys down
+keys down
+keys down
+keys down
+keys down
+keys down
+keys down
+keys down
+keys down
+keys down
+screen
+cursor
+keys down
+cursor
+keys left left left left left left left left
+cursor
+keys f12
+cursor
+keys left left
+cursor
+keys up up
+cursor
+keys f12
+keys f12
+text qquit
+keys enter

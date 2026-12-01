@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+# A prefix macro for the tests: L [n] lower-cases n lines; LL on two
+# lines (SET PREFIX SYNONYM LL L) the block between them.  The name typed
+# is $IEDIT_NAME; the other end of a block is found with EXTRACT
+# /PENDING BLOCK/ and marked with SET PENDING BLOCK.  CLEAR says so.
+import os
+import sys
+import iedit
+pref, func, pline = (sys.argv[1:4] + ["", "", ""])[:3]
+op = sys.argv[4] if len(sys.argv) > 4 else ""
+name = os.environ.get("IEDIT_NAME", "L")
+if func == "CLEAR":
+    iedit.cmd("MSG L cleared on line " + pline)
+    iedit.exit(0)
+if len(name) == 1:
+    iedit.cmd(":%s LOWERCAS %s" % (pline, op or "1"))
+else:
+    p = iedit.extract("/PENDING BLOCK %s :0 :%s/" % (name, pline))["pending"]
+    if p:
+        iedit.cmd(":%s SET PENDING OFF" % p[0])
+        iedit.cmd(":%s LOWERCAS :%d" % (p[0], int(pline) + 1))
+    else:
+        iedit.cmd(":%s SET PENDING BLOCK %s" % (pline, name))

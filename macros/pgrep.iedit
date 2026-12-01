@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""PGREP [-flags] [text] -- project grep: search the project's files.
+The lines that have text go in a file kept in memory called *pgrep*,
+after a line saying what was searched for:
+
+    PGREP -w count: 3 line(s) in 2 file(s), ~/src/proj
+    cmd/a.go:12:5:   n := count(x)
+    lib/b.go:40:9:   // count them
+
+(the file, relative to the project, the line and the column), what was
+found shown in them (SET SHOWMATCH; the color MATCH).  In that list,
+PGREP -- or Alt-X, as a line at its bottom says -- goes to the line the
+cursor is on: to the file (to it in the ring, if it is being edited
+already) at that line and column.
+
+The flags are grep's, and may be put together (-iw):
+
+    -i          in any case (else the case must match)
+    -E          text is a regular expression (egrep's)
+    -F          text is found as it is (the default)
+    -w          only whole words
+    -C n        n lines of context around each line found (-A n after
+                it, -B n before; -C2, --context=2 ... too): path-line-
+                and the line, -- between the groups
+    --          the end of the flags (for text that starts with -)
+
+Any other flag, of one word (-m5, --max-count=5, -g*.go), is given to
+git grep (or rg) as it is.  text is the rest of the line, blanks and
+all; with none, the word the cursor is on.  The project, and the files
+searched, are as PROJECT's: git grep's in a git repository (what
+.gitignore names left out), else rg's if there is rg, else every file
+below the project but binary ones.  A file being edited is searched as
+it is being edited.  SET KEY C-F COMMAND PGREP in the profile (keys are
+a file's): Ctrl-F on a word searches for it, and on a line of the list
+goes there.  PCHANGE and PRCHANGE change what is found.
+
+Author: Cheyenne Wills (AI assisted by Claude)
+"""
+import re
+
+import iedit
+import iegrep
+import ieproject
+
+args = iedit.args.strip()
+
+# in the list, with nothing to search for: go to the line
+if ieproject.in_list(iegrep.LIST) and not args:
+    iegrep.goto()
+    iedit.exit(0)
+
+o, text = iegrep.parse(args, "PGREP")
+if not text:
+    # the word the cursor is on
+    v = iedit.extract("/cursor/curline/")
+    c = int(v["cursor"][3]) if v else -1
+    line = v["curline"][2] if v else ""
+    if v and int(v["cursor"][2]) > 0:
+        iedit.cmd(":%s" % v["cursor"][2])
+        line = iedit.extract("/curline/")["curline"][2]
+    # (the cursor's column counts a tab as the columns it takes)
+    t = iedit.extract("/tabsin/")
+    if t and t["tabsin"][0].upper() == "ON" and "\t" in line:
+        line = line.expandtabs(int(t["tabsin"][1]))
+    for w in re.finditer(r"\w+", line):
+        if w.start() < c <= w.end():
+            text = w.group()
+    if not text:
+        iedit.msg("PGREP: give the text to search for")
+        iedit.exit(5)
+o.text = text
+found = iegrep.show("PGREP", o, (o.flagtext + " " + text).strip())
+iedit.exit(0 if found else 2)

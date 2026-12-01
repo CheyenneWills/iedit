@@ -1,0 +1,32 @@
+# vt: -r 14 -c 60
+# CHANGE with target, count and starting occurrence; UNDO of a CHANGE and
+# of an edit typed in the file area
+# (the keys as they were when this test was written: Tab and Shift-Tab
+# jump between the areas, Enter is Enter everywhere)
+text set key tab areanext
+keys enter
+text set key btab areaprev
+keys enter
+text set key enter
+keys enter
+text :1
+keys enter
+text c/i/I/+3 2 2
+keys enter
+screen
+# overtype the start of the current line (line 3) in the file area
+keys tab
+text XX
+keys enter
+screen
+text undo
+keys enter
+screen
+text undo
+keys enter
+screen
+text undo
+keys enter
+screen
+text qquit
+keys enter

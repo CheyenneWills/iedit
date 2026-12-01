@@ -1,0 +1,22 @@
+# vt: -r 10 -c 60
+# setup: mkdir a b && echo one > a/f.txt && echo two > b/g.txt
+# edit: a/f.txt
+# covers: cmd/iedit/curdir.go
+# SET CURDIR: the editor's directory changes, the file stays where it is
+# and its name (the ID line) is shown from the new directory; names typed
+# after it (GET) are taken from there; - goes back; a directory that is
+# not there is refused.
+text set curdir a
+keys enter
+text get ../b/g.txt
+keys enter
+screen
+text set curdir -
+keys enter
+screen
+text set curdir nosuch
+keys enter
+screen
+keys esc
+text file
+keys enter

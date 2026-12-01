@@ -1,0 +1,23 @@
+# vt: -r 8 -c 50
+# setup: printf 'abc def\nabc def\n' > f.txt
+# edit: f.txt
+# covers: cmd/iedit/screen.go cmd/iedit/core.go
+# Blanks typed at the end of the command line are the command's, as on
+# XEDIT: CINSERT foo... inserts them, C/abc/xxx... (no closing
+# delimiter) puts them in; PF6 (?) brings the command back with them.
+text :1
+keys enter
+text clocate :4
+keys enter
+text cinsert foo
+keys space space space
+keys enter
+text c/abc/xxx
+keys space space space
+keys enter
+text :2
+keys enter
+keys f6 f6
+screen
+keys enter
+screen

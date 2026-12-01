@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""CENTER -- center the text of the current line between the zone
+columns (or the truncation column, or 72, if the zone goes to the end)."""
+import iedit
+
+v = iedit.extract("/curline/zone/trunc/line/size/")
+line, size = int(v["line"][0]), int(v["size"][0])
+if not 1 <= line <= size:
+    iedit.msg("CENTER: no current line")
+    iedit.exit(1)
+text = v["curline"][2].strip()
+left, right = v["zone"]
+if right == "*":
+    right = v["trunc"][0] if v["trunc"][0] != "*" else "72"
+left, right = int(left), int(right)
+pad = max(0, (right - left + 1 - len(text)) // 2)
+iedit.exit(iedit.cmd("replace " + " " * (left - 1 + pad) + text)["rc"])

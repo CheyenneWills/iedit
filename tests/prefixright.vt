@@ -1,0 +1,23 @@
+# vt: -r 14 -c 50
+# Right arrow from the prefix area across the gap column into the text
+# (the gap is in no field; this used to be run-time error 107); once in
+# the text, Left stays in the text; Tab goes on to the prefix area and
+# the command line
+# (the keys as they were when this test was written: Tab and Shift-Tab
+# jump between the areas, Enter is Enter everywhere)
+text set key tab areanext
+keys enter
+text set key btab areaprev
+keys enter
+text set key enter
+keys enter
+keys tab tab
+cursor
+keys right right right right right right right
+cursor
+keys left left left left
+cursor
+keys tab tab
+cursor
+text qquit
+keys enter

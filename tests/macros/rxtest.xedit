@@ -1,0 +1,16 @@
+/* A REXX macro for the tests: EXTRACT, commands and their RC, SAY */
+arg n
+'EXTRACT /size/curline/'
+say 'size' size.1 'rc' rc
+':1'
+'extract/curline/'
+parse var curline.3 first .
+'TOP'
+'COMMAND EXTRACT /fname/'
+say 'first word' first 'of' fname.1
+'LOCATE /xyzzy-not-there/'
+say 'locate rc' rc
+'NEXT' n
+'EXTRACT /line/'
+say 'now at line' line.1 'of' size.1 curline.0
+exit 0

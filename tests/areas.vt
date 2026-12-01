@@ -1,0 +1,68 @@
+# vt: -r 14 -c 60
+# files: numbers.txt
+# edit: numbers.txt
+# covers: cmd/iedit/screen.go cmd/iedit/layout.go
+# Tab / Shift-Tab jump between the command line, the text of the current
+# line and its prefix area; moving off an edge of the file area scrolls
+#; a change typed before scrolling is kept.  (SET KEY BTAB
+# AREAPREV is the default; set here as a check that SET KEY takes it.)
+# (the keys as they were when this test was written: Tab and Shift-Tab
+# jump between the areas, Enter is Enter everywhere)
+text set key tab areanext
+keys enter
+text set key btab areaprev
+keys enter
+text set key enter
+keys enter
+text set key btab areaprev
+keys enter
+text :5
+keys enter
+keys tab
+cursor
+keys tab
+cursor
+keys tab
+cursor
+keys btab
+cursor
+keys btab
+cursor
+keys btab
+cursor
+# off the top: line 4 becomes current, cursor stays on the top row
+keys tab up up up
+cursor
+text X
+keys up up
+cursor
+screen
+# off the bottom (Down skips the scale line, which is protected)
+keys down down down down down down down down
+cursor
+screen
+# off the right edge of line 20 (current after :20), then back left
+# (Right to the field's last column: END would go on to the end of the
+# line, scrolling there)
+keys enter
+text :20
+keys enter
+keys tab
+keys right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right
+cursor
+keys right
+cursor
+screen
+keys left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left
+cursor
+screen
+keys enter
+text right 10
+keys enter
+screen
+text left 4
+keys enter
+screen
+keys c-e
+text qquit
+keys enter

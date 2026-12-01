@@ -1,0 +1,14 @@
+# vt: -r 10 -c 50
+# edit: long.txt
+# setup: printf '%070dneedle here\n' 0 | tr 0 x > long.txt
+# SCHANGE finds a string past the right of the screen: the file area
+# scrolls to it, the cursor is put on it, and the change key changes it.
+text :1
+keys enter
+text set pf5 schange 6
+keys enter
+text c/needle/pin/
+keys f5
+screen
+keys f6
+screen

@@ -1,0 +1,41 @@
+# vt: -r 14 -c 60
+# files: numbers.txt
+# edit: numbers.txt
+# covers: cmd/iedit/layout.go cmd/iedit/set.go
+# SET MSGLINE ON pos [p] [OVERLAY] | OFF.  OVERLAY keeps no row for
+# messages: the file is shown on rows 2 and 3 until there is a message,
+# which covers its row, and is gone (the file back) after the next Enter.
+# Without OVERLAY the message rows are kept blank, wherever they are: -3
+# is the third row from the bottom.  M is the middle.  OFF puts every
+# message in the box over the screen.
+text :5
+keys enter
+text set msgline on 2 2 overlay
+keys enter
+screen
+text q size
+keys enter
+screen
+keys enter
+screen
+text set msgline on -3 1
+keys enter
+screen
+text q size
+keys enter
+screen
+text set msgline on m 2 overlay
+keys enter
+text q size
+keys enter
+screen
+text set msgline off
+keys enter
+text q size
+keys enter
+screen
+keys esc
+text set msgline on 2 2
+keys enter
+text qquit
+keys enter

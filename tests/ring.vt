@@ -1,0 +1,23 @@
+# vt: -r 14 -c 60
+# files: numbers.txt
+# edit: sample.txt numbers.txt
+# Two files in the ring; X switches between them; QUIT moves to the next
+screen
+text x
+keys enter
+screen
+text x sample.txt
+keys enter
+screen
+text c/line/LINE/ * *
+keys enter
+text quit
+keys enter
+screen
+text x numbers.txt
+keys enter
+text qquit
+keys enter
+screen
+text file
+keys enter

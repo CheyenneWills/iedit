@@ -1,0 +1,24 @@
+# vt: -r 14 -c 60 -a
+# files: sample.c
+# edit: sample.c
+# FUZZY: a pick list of the lines with the letters typed, in order, best
+# first (together, at word starts); Down selects the next; Enter makes
+# the line current with the cursor on the first matched letter;
+# Backspace widens the search; Esc leaves the current line alone.
+text fuzzy
+keys enter
+text in
+screen
+keys down enter
+cursor
+screen
+keys f12
+text fuzzy ret
+keys enter
+keys bs
+screen
+keys esc
+screen
+keys c-e
+text qquit
+keys enter

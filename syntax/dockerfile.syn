@@ -1,0 +1,22 @@
+# Dockerfile (and Containerfile)
+syntax DOCKERFILE
+extensions dockerfile containerfile
+names Dockerfile Containerfile
+fold
+keywords KEYWORD from run cmd label maintainer expose env add copy
+keywords KEYWORD entrypoint volume user workdir arg onbuild stopsignal
+keywords KEYWORD healthcheck shell as
+
+set idc = letters digits "_"
+
+ws        ::= span(blank)
+var       ::= "$" ("{" break("}") "}" | any(letters "_") [span(idc)])
+
+state INIT
+   pos(1) [ws] "#" rem            => COMMENT
+   pos(1) [ws] any(letters) [span(letters)] => keywords
+   ws (("AS" | "as") : KEYWORD) ~(any(idc)) => none
+   quoted('"')                    => STRING
+   quoted("'")                    => STRING
+   var                            => BUILTIN
+   "--" any(letters) [span(idc "-")] => LABEL    # options

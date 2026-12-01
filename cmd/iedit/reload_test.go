@@ -1,0 +1,87 @@
+package main
+
+import (
+    "fmt"
+    "os"
+    "testing"
+    "time"
+)
+
+// RELOAD: the file read from disk again -- one change UNDO takes back;
+// refused with changes unless FORCE; read anew (no UNDO past it) when
+// the file's character set changed; SAVE afterward is not refused as
+// "changed on disk".
+func TestReload(t *testing.T) {
+    ut(t)
+    d := t.TempDir()
+    t.Chdir(d)
+    f := d + "/f.txt"
+    writeFile(t, f, "one\ntwo\nthree\n")
+    v := loadFile(f, false)
+    ring = []*View{v}
+    t.Cleanup(func() { ring, ringSwitch = nil, nil })
+    run := func(c string) (bool, string) {
+        v.msgs = nil
+        var ok bool
+        step(v, func() { _, ok = command(v, c, false, "") })
+        return ok, msgOf(v)
+    }
+    later := func(text string) {
+        // (a different time, as another program's write would have)
+        writeFile(t, f, text)
+        tm := time.Now().Add(time.Duration(len(text)) * time.Second)
+        os.Chtimes(f, tm, tm)
+    }
+    v.cur = 3
+    later("one\nTWO\nthree\nfour\n")
+    ok, m := run("reload")
+    check(t, "RELOAD", fmt.Sprint(ok, " ", joined(v), " ", v.fd.alt, " ", v.cur), "true one|TWO|three|four 0 3")
+    check(t, "its message", m, "'"+f+"' read again: 4 line(s)")
+    run("undo")
+    check(t, "UNDO takes it back, a change", fmt.Sprint(joined(v), " ", v.fd.alt > 0), "one|two|three true")
+    run("redo")
+    check(t, "REDO: as on disk again, no changes", fmt.Sprint(joined(v), " ", v.fd.alt), "one|TWO|three|four 0")
+
+    run(":1")
+    run("c/one/ONE/")
+    later("1\n2\n")
+    ok, m = run("reload")
+    check(t, "RELOAD with changes: refused", fmt.Sprint(ok, " ", m, " ", joined(v)),
+        "false File has been changed; type RELOAD FORCE to read it again anyway ONE|TWO|three|four")
+    ok, _ = run("reload force")
+    check(t, "RELOAD FORCE", fmt.Sprint(ok, " ", joined(v), " ", v.fd.alt, " ", v.cur), "true 1|2 0 1")
+    run(":1")
+    run("c/1/x/")
+    ok, m = run("save")
+    check(t, "SAVE after it: not refused as changed on disk", fmt.Sprint(ok, " ", readFileT(t, f)), "true x\n2\n")
+
+    // (the file now Latin-1: read anew, UNDO not past it)
+    later("caf\xe9\n")
+    ok, _ = run("reload")
+    check(t, "RELOAD: now Latin-1", fmt.Sprint(ok, " ", v.codec.kind, " ", toUTF8(v, v.lt(1)), " ", v.fd.alt), "true LATIN1 café 0")
+    check(t, "it says UNDO cannot take it back", fmt.Sprint(v.msgs), "['"+f+"' read again: 1 line(s) Its characters are not as they were: UNDO cannot take this back Not UTF-8: shown as Latin-1]")
+    ok, m = run("undo")
+    check(t, "UNDO: nothing", fmt.Sprint(ok, " ", m, " ", toUTF8(v, v.lt(1))), "false Nothing to undo café")
+    run(":1")
+    run("c/a/A/")
+    run("save")
+    check(t, "saved in Latin-1 again", readFileT(t, f), "cAf\xe9\n")
+
+    ok, m = run("reload x")
+    check(t, "RELOAD x", fmt.Sprint(ok, " ", m), "false Invalid operand: x")
+    os.Remove(f)
+    ok, m = run("reload")
+    check(t, "RELOAD of a file that is gone: refused, the lines kept", fmt.Sprint(ok, " ", toUTF8(v, v.lt(1))), "false cAfé")
+    mv := loadFile("mem", true)
+    _, ok = command(mv, "reload", false, "")
+    check(t, "RELOAD of a file only in memory", fmt.Sprint(ok, " ", msgOf(mv)), "false This file is only in memory: there is nothing to read again")
+}
+
+func readFileT(t *testing.T, f string) string {
+    t.Helper()
+    b, err := os.ReadFile(f)
+    if err != nil {
+        t.Fatal(err)
+    }
+    return string(b)
+}

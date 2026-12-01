@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+# CMD, EXTRACT, MSG and return codes
+import iedit
+iedit.cmd(":3")
+v = iedit.extract("/curline/line/")
+iedit.msg("line %s: %s" % (v["line"][0], v["curline"][2]))
+print("this goes to stderr")
+rcs = [iedit.cmd(c)["rc"] for c in ["frobnicate", "locate /no such text/",
+                                    "set zone x", "top", "up"]]
+iedit.msg("rcs " + " ".join(map(str, rcs)))
+iedit.msg("cmd extract: " + iedit.cmd("extract/line/")["vars"]["line"][0])
+iedit.msg("bad extract: " + repr(iedit.extract("/nosuchitem/")) + " rc " + str(iedit.rc))
+iedit.cmd("c/line/LINE/ * *")
+iedit.msg("change msgs: " + "; ".join(iedit.msgs))

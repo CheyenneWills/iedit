@@ -1,0 +1,13 @@
+# vt: -a -r 14 -c 64
+# files: checks.c
+# edit: checks.c
+# setup: mkdir chk && printf 'extend C\ncolor BADSTYLE DEFAULT ON RGB:800080\ncheck\n   ("if" | "while") ~(any(idc)) &("(") => BADSTYLE not COMMENT STRING "a blank between if and ("\n' > chk/cstyle.syn && printf 'extend *\ncolor BADSPACE DEFAULT ON RED\ncheck\n   span(blank) rpos(0) => BADSPACE\n' > chk/space.syn
+# env: IEDIT_SYNTAX=chk:$root/syntax
+# covers: cmd/iedit/syntax.go cmd/iedit/iedit.go
+# Check rules, from extend files (one for C, one for every
+# file): "if(" is marked (not in the comment), and the trailing blanks;
+# with the line current, the check's message shows.
+screen
+text :3
+keys enter
+screen

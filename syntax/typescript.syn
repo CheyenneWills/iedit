@@ -1,0 +1,48 @@
+# TypeScript (and TSX)
+syntax TYPESCRIPT
+extensions ts tsx mts cts
+interpreters ts-node deno
+keywords KEYWORD async await break case catch class const continue
+keywords KEYWORD debugger default delete do else export extends finally
+keywords KEYWORD for from function if import in instanceof let new of
+keywords KEYWORD return static super switch this throw try typeof var
+keywords KEYWORD void while with yield get set as interface type enum
+keywords KEYWORD implements namespace declare abstract readonly private
+keywords KEYWORD public protected keyof infer is asserts module satisfies
+keywords TYPE string number boolean any unknown never object bigint symbol
+keywords BUILTIN true false null undefined NaN Infinity globalThis
+keywords BUILTIN console window document Math JSON Object Array String
+keywords BUILTIN Number Boolean Promise Symbol Map Set Error RegExp Date
+
+set idc = letters digits "_$"
+
+ident     ::= any(letters "_$") [span(idc)]
+ws        ::= span(blank)
+funcdef   ::= ("function" : KEYWORD) [ws] ["*" [ws]] (ident : FUNCTION)
+typeword  ::= "class" | "interface" | "enum" | "type"
+typedef   ::= (typeword : KEYWORD) ws (ident : TYPE) &([ws] any("{<=") | ws)
+call      ::= (ident : keywords/CALL) &([ws] any("(<"))
+tplbody   ::= arbno(span(~'`\\') | "\\" len(1))
+
+state INIT
+   "//" rem                       => COMMENT
+   "/*" arb "*/"                  => COMMENT
+   "/*" rem                       => COMMENT -> COMMENT
+   quoted('"')                    => STRING
+   quoted("'")                    => STRING
+   "`" tplbody "`"                => STRING
+   "`" rem                        => STRING -> TEMPLATE
+   "@" ident                      => PREPROC     # decorators
+   any(digits) [span(idc ".")]    => NUMBER
+   funcdef                        => none
+   typedef                        => none
+   call                           => none
+   ident                          => keywords
+
+state COMMENT
+   arb "*/"                       => COMMENT -> INIT
+   rem                            => COMMENT
+
+state TEMPLATE
+   tplbody "`"                    => STRING -> INIT
+   rem                            => STRING

@@ -1,0 +1,335 @@
++------------------------------------------------------------+
+| *pgrep*  Size=11 Line=1 Col=1 Alt=0 R/O                    |
+|PGREP -C 1 old: 3 line(s) in 2 file(s), .                   |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== PGREP -C 1 old: 3 line(s) in 2 file(s), .             |
+|      |...+....1.<..+....2....+....3....+....4....+....5....|
+|===== a.txt-1-   a                                          |
+|===== a.txt:2:1: old one                                    |
+|===== a.txt-3-   b                                          |
+|===== --                                                    |
+|Alt-X go to the line                                        |
+|====>                                                       |
+|2,12                                     I E D I T  2 Files |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+bbbbbebbbbbbbbbbbgggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddedddddddddddhhhdddddddddddddddddddddddddddddddddddddddd
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+aaaaacdddddddddddddddddddddddddddddddddddddddddddddddddddddd
+aaaaaaaaaaaaaaaaaacccccccccccccccccccccccaaaaaaaaaaaaaaaaaac
+  a = B,b0,f7
+  b = B,b0,f1
+  c = b0
+  d = b0,f2
+  e = b235,f4
+  f = b0,f4
+  g = B,R,b0,f1
+  h = R,b0,f2
++------------------------------------------------------------+
+| *pgrep*  Size=4 Line=1 Col=1 Alt=0 R/O                     |
+|PCHANGE /old/new/: 3 line(s) in 2 file(s), .                |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== PCHANGE /old/new/: 3 line(s) in 2 file(s), .          |
+|      |...+....1.<..+....2....+....3....+....4....+....5....|
+|===== a.txt:2:1: old one                                    |
+|===== a.txt:6:6: keep old                                   |
+|===== b.txt:2:1: old two                                    |
+|===== * * * End of File * * *                               |
+|Alt-X go to the line   Alt-C change it (and on)   PCHANGE AL|
+|====>                                                       |
+|2,12                                     I E D I T  2 Files |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+bbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+dddddedddddddddddgggdddddddddddddddddddddddddddddddddddddddd
+dddddeddddddddddddddddgggddddddddddddddddddddddddddddddddddd
+dddddedddddddddddgggdddddddddddddddddddddddddddddddddddddddd
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+aaaaacdddddddddddddddddddddddddddddddddddddddddddddddddddddd
+aaaaaaaaaaaaaaaaaacccccccccccccccccccccccaaaaaaaaaaaaaaaaaac
+  a = B,b0,f7
+  b = B,b0,f1
+  c = b0
+  d = b0,f2
+  e = b235,f4
+  f = b0,f4
+  g = R,b0,f2
++------------------------------------------------------------+
+| *pgrep*  Size=4 Line=2 Col=1 Alt=0 R/O                     |
+|PCHANGE: a.txt line 2 changed (not saved yet)               |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== PCHANGE /old/new/: 3 line(s) in 2 file(s), .          |
+|===== a.txt:2:1: new one                                    |
+|      |...+....1.<..+....2....+....3....+....4....+....5....|
+|===== a.txt:6:6: keep old                                   |
+|===== b.txt:2:1: old two                                    |
+|===== * * * End of File * * *                               |
+|                                                            |
+|Alt-X go to the line   Alt-C change it (and on)   PCHANGE AL|
+|====>                                                       |
+|3,12                                     I E D I T  2 Files |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+bbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+dddddeddddddddddddddddgggddddddddddddddddddddddddddddddddddd
+dddddedddddddddddgggdddddddddddddddddddddddddddddddddddddddd
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+aaaaacdddddddddddddddddddddddddddddddddddddddddddddddddddddd
+aaaaaaaaaaaaaaaaaacccccccccccccccccccccccaaaaaaaaaaaaaaaaaac
+  a = B,b0,f7
+  b = B,b0,f1
+  c = b0
+  d = b0,f2
+  e = b235,f4
+  f = b0,f4
+  g = R,b0,f2
++------------------------------------------------------------+
+| *pgrep*  Size=4 Line=4 Col=1 Alt=0 R/O                     |
+|PCHANGE: b.txt line 2 changed (not saved yet)               |
+|PCHANGE: no more lines found to change                      |
+|===== * * * Top of File * * *                               |
+|===== PCHANGE /old/new/: 3 line(s) in 2 file(s), .          |
+|===== a.txt:2:1: new one                                    |
+|===== a.txt:6:6: keep old                                   |
+|===== b.txt:2:1: new two                                    |
+|      |...+....1.<..+....2....+....3....+....4....+....5....|
+|===== * * * End of File * * *                               |
+|                                                            |
+|                                                            |
+|                                                            |
+|Alt-X go to the line   Alt-C change it (and on)   PCHANGE AL|
+|====>                                                       |
+|                                         I E D I T  3 Files |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccdccccccccccccccccfffccccccccccccccccccccccccccccccccccc
+bbbbbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+aaaaagcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaagggggggggggggggggggggggaaaaaaaaaaaaaaaaaag
+  a = B,b0,f7
+  b = B,b0,f1
+  c = b0,f2
+  d = b235,f4
+  e = b0,f4
+  f = R,b0,f2
+  g = b0
++------------------------------------------------------------+
+| *pgrep*  Size=4 Line=4 Col=1 Alt=0 R/O                     |
+|PCHANGE changes text as it is: PRCHANGE `old`new` for a regu|
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== PCHANGE /old/new/: 3 line(s) in 2 file(s), .          |
+|===== a.txt:2:1: new one                                    |
+|===== a.txt:6:6: keep old                                   |
+|===== b.txt:2:1: new two                                    |
+|      |...+....1.<..+....2....+....3....+....4....+....5....|
+|===== * * * End of File * * *                               |
+|                                                            |
+|                                                            |
+|                                                            |
+|Alt-X go to the line   Alt-C change it (and on)   PCHANGE AL|
+|====> pchange -E /o/x/                                      |
+|                                         I E D I T  3 Files |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddeddddddddddddddddgggddddddddddddddddddddddddddddddddddd
+bbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+aaaaacdddddddddddddddddddddddddddddddddddddddddddddddddddddd
+aaaaaaaaaaaaaaaaaacccccccccccccccccccccccaaaaaaaaaaaaaaaaaac
+  a = B,b0,f7
+  b = B,b0,f1
+  c = b0
+  d = b0,f2
+  e = b235,f4
+  f = b0,f4
+  g = R,b0,f2
++------------------------------------------------------------+
+| *pgrep*  Size=2 Line=2 Col=1 Alt=0 R/O                     |
+|PRCHANGE: 1 line(s) changed (not saved yet)                 |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== PRCHANGE /(\w+) (o)ld/\2-\1/: 1 line(s) in 1 file(s), |
+|===== a.txt:6:1: o-keep                                     |
+|      |...+....1.<..+....2....+....3....+....4....+....5....|
+|===== * * * End of File * * *                               |
+|                                                            |
+|                                                            |
+|                                                            |
+|Alt-X go to the line   Alt-C change it (and on)   PRCHANGE A|
+|====>                                                       |
+|                                         I E D I T  3 Files |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+bbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+aaaaacdddddddddddddddddddddddddddddddddddddddddddddddddddddd
+aaaaaaaaaaaaaaaaaacccccccccccccccccccccccaaaaaaaaaaaaaaaaaac
+  a = B,b0,f7
+  b = B,b0,f1
+  c = b0
+  d = b0,f2
+  e = b235,f4
+  f = b0,f4
++------------------------------------------------------------+
+| b.txt  Size=2 Line=2 Col=1 Alt=1                           |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== x                                                     |
+|===== new two                                               |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== * * * End of File * * *                               |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|====>                                                       |
+|2,1                                      I E D I T  3 Files |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+fffffdffffffffffffffffffffffffffffffffffffffffffffffffffffff
+bbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b0,f2
+  d = b235,f4
+  e = b0,f4
+  f = B,b0,f1
++------------------------------------------------------------+
+| b.txt  Size=2 Line=2 Col=1 Alt=1                           |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== x                                                     |
+|===== new two                                               |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== * * * End of File * * *                               |
+|                                                            |
+|                                                            |
+|                                                            |
+|                                                            |
+|====>                                                       |
+|2,1                                      I E D I T  3 Files |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+fffffdffffffffffffffffffffffffffffffffffffffffffffffffffffff
+bbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b0,f2
+  d = b235,f4
+  e = b0,f4
+  f = B,b0,f1
+cursor 8,7
+---- a.txt after the run:
+a
+old one
+b
+c
+d
+keep old
+e

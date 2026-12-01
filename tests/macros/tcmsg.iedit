@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+# CMSG: put a corrected command on the command line; MSG and EMSG
+import iedit
+iedit.cmd("MSG plain message")
+iedit.cmd("EMSG IED001I information")
+iedit.cmd("CMSG locate /fixed/")

@@ -1,0 +1,31 @@
+# vt: -r 10 -c 60
+# covers: cmd/iedit/core.go cmd/iedit/cmds.go cmd/iedit/set.go cmd/iedit/query.go
+# The default keys and short forms: PF10 (RGTLEFT) moves the view right and
+# back; H is HELP; FUP and NFUP are FINDUP and NFINDUP (a line that
+# starts with the text, or does not); SET PAn gives a
+# PA key a command (PA3 is ? to begin with), and QUERY PA shows them;
+# SOS PFn does what a PF key is set to, and SOS TABF takes a count.
+keys f10
+screen
+keys f10
+screen
+text :5
+keys enter
+text fup line t
+keys enter
+screen
+text nfup line
+keys enter
+screen
+text :1
+keys enter
+text set pa2 bottom
+keys enter
+keys a-2
+screen
+text q pa
+keys enter
+screen
+text sos pf8
+keys enter
+screen

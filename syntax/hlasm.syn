@@ -1,0 +1,88 @@
+# IBM High Level Assembler (HLASM), for z/OS, z/VM and z/VSE
+#
+# Statements are in columns: a name in column 1 (or none), the
+# operation and the operands after blanks, then remarks after a blank;
+# the statement ends at column 71.  A mark in column 72 continues it on
+# the next line, whose operands start in column 16; columns 73-80 are a
+# sequence number.  * in column 1 is a comment line, .* one that is not
+# generated (in a macro).  An operand may run right up to column 71,
+# with the mark in 72; so may a quoted constant, which then goes on in
+# the continuation from column 16.
+#
+# The operation is KEYWORD (a machine instruction), TYPE (an assembler
+# instruction: DC, DS, CSECT, USING ...) or PREPROC (the macro language:
+# MACRO, AIF, SETA ...).  &variables and the registers R0-R15 are
+# BUILTIN, quoted constants (C'...', X'...', ='...') STRING, remarks
+# COMMENT.  L'name and the other attribute references are not strings.
+syntax HLASM
+extensions hlasm mlc bal mac assemble macro
+fold
+keywords TYPE acontrol adata ainsert alias amode cattr ccw ccw0 ccw1 ceject
+keywords TYPE cnop com copy csect cxd dc drop ds dsect dxd eject end entry
+keywords TYPE equ exitctl extrn ictl iseq loctr ltorg opsyn org pop print
+keywords TYPE punch push repro rmode rsect space start title using wxtrn xattr
+keywords PREPROC macro mend mexit mnote aif ago anop aread actr aspace aeject
+keywords PREPROC gbla gblb gblc lcla lclb lclc seta setb setc setaf setcf
+keywords PREPROC aifb agob
+keywords BUILTIN r0 r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 r11 r12 r13 r14 r15
+
+set sym = letters digits "@#$_"
+set symstart = letters "@#$_"
+
+# Everything in a statement stops at column 71 (it is before pos(72)),
+# so that a mark in column 72 is seen even with no blank before it.
+let in = ~(pos(72))
+ws        ::= span(blank)
+symbol    ::= any(symstart) arbno(in any(sym)) ~(in any(sym))
+number    ::= any(digits) arbno(in any(digits)) ~(in any(sym))
+# remarks: to column 71, or the end of a shorter line
+remarks   ::= arb (pos(72) | rpos(0))
+name      ::= ["&" | "."] symbol
+var       ::= "&" symbol
+attr      ::= any("LTKNDISOlktndiso") "'" ["&"] symbol ~("'")
+let char = in (notany("'") | "''")
+# a quoted constant closed on the line; one still open at column 71
+string    ::= "'" arbno(char) "'" ~("'")
+openstr   ::= "'" arbno(char) &(pos(72) notany(" "))
+# (anything else is a character at a time: a comma, an operator, or a
+# parenthesis not closed on the line -- but never a letter or digit, so
+# that a symbol is matched one way only, nor a quote, which is always a
+# string's)
+# (in parentheses, blanks too: AIF ('&A' EQ 'B').X)
+paren     ::= "(" arbno(in any(blank) | operand) ")"
+operand   ::= paren | (var : BUILTIN) | attr | (string : STRING) | (number : NUMBER) | (symbol : keywords) | in notany(blank sym "&'")
+# (as many as there are: to a blank, the end, or column 72)
+operands  ::= operand arbno(operand) &(any(blank) | rpos(0) | pos(72))
+head      ::= pos(1) [(name : LABEL)] ws (symbol : keywords/KEYWORD)
+# a statement: name, operation, operands, remarks
+stmt      ::= head [ws operands] [(ws remarks) : COMMENT]
+# one whose last operand is a quoted constant that goes on, and its mark
+stmtopen  ::= head ws arbno(operand) (openstr : STRING) notany(" ")
+# a continuation: from column 16
+cont      ::= pos(1) ws &(pos(16))
+# the rest of a constant that went on: to its end, or still on at 72
+strend    ::= arbno(char) "'" ~("'")
+strmid    ::= arbno(char) &(pos(72) notany(" "))
+
+state INIT
+   pos(1) "*" remarks                     => COMMENT
+   pos(1) ".*" remarks                    => COMMENT
+   stmtopen                               => none -> CSTR
+   stmt                                   => none
+   pos(1) name                            => LABEL
+   pos(72) notany(" ")                    => none -> CONT
+   pos(73) rem                            => COMMENT     # the sequence number
+
+# a continued statement: its operands from column 16
+state CONT oneline
+   cont arbno(operand) (openstr : STRING) notany(" ") => none -> CSTR
+   cont [operands] [(ws remarks) : COMMENT] => none
+   pos(72) notany(" ")                    => none -> CONT
+   pos(73) rem                            => COMMENT
+
+# a quoted constant that goes on: the rest of it from column 16
+state CSTR oneline
+   cont (strmid : STRING) notany(" ")    => none -> CSTR
+   cont (strend : STRING) [operands] [(ws remarks) : COMMENT] => none
+   pos(72) notany(" ")                    => none -> CONT
+   pos(73) rem                            => COMMENT

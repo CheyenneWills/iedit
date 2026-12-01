@@ -1,0 +1,40 @@
+# vt: -r 14 -c 60
+# READ from a macro: the queued message shows while the screen waits; the
+# command line typed goes back to the macro with the key that ended it;
+# typing in the file area during the READ is kept; PA1 stops a macro
+# waiting in a READ.  (A PF key ends a READ too, as in XEDIT, so PF12
+# cannot be used to get back to the command line in it: Tab can.)
+# (the keys as they were when this test was written: Tab and Shift-Tab
+# jump between the areas, Enter is Enter everywhere)
+text set key tab areanext
+keys enter
+text set key btab areaprev
+keys enter
+text set key enter
+keys enter
+text tread
+keys enter
+screen
+text world
+keys enter
+screen
+text tread
+keys enter
+text Mars
+keys f5
+screen
+text tread
+keys enter
+keys tab
+text XX
+keys tab tab
+text again
+keys enter
+screen
+text tread
+keys enter
+keys a-1
+wait 0.5
+screen
+text qquit
+keys enter

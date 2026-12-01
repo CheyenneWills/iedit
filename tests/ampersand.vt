@@ -1,0 +1,14 @@
+# vt: -r 12 -c 60
+# &command: the command runs and stays on the command line, so
+# Enter runs it again ("&2 shift left 3": two lines down, then SHIFT on
+# that line, each time); without the & the command line is cleared.
+text :1
+keys enter
+text &2 shift right 3
+keys enter
+screen
+keys enter
+screen
+text up 1
+keys c-e enter
+screen

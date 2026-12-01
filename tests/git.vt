@@ -1,0 +1,80 @@
+# vt: -r 16 -c 60 -a
+# files: numbers.txt
+# edit: numbers.txt
+# covers: cmd/iedit/git.go
+# SET IGIT ON: markers in the column between the prefix area and the text
+# for lines changed (yellow), added (green) and with lines deleted above
+# them (red, End of File for the last lines); IGIT STATUS, NEXT, PREV,
+# DIFF and REVERT; a commit is noticed; IGIT BLAME on the first message
+# line (the author's date is in their time zone), a message taking its
+# place until the next Enter; with SET MSGLINE OVERLAY, over the file as a
+# message is; IGIT OFF.
+text igit
+keys enter
+shell git init -q -b main . && git add numbers.txt && GIT_AUTHOR_DATE='2026-11-01T12:00:00+0000' GIT_COMMITTER_DATE='2026-11-01T12:00:00+0000' git -c user.name=Tester -c user.email=t@t commit -qm 'First version'
+text set igit on
+keys enter
+text :3
+keys enter
+text c/line/LINE/
+keys enter
+text :5
+keys enter
+text input new line
+keys enter
+text :9
+keys enter
+text del 2
+keys enter
+text bot
+keys enter
+text del
+keys enter
+text :1
+keys enter
+text igit
+keys enter
+screen
+text igit next
+keys enter
+text igit next
+keys enter
+text igit diff
+keys enter
+screen
+text igit prev
+keys enter
+text igit revert
+keys enter
+screen
+text undo
+keys enter
+text save
+keys enter
+shell GIT_AUTHOR_DATE='2026-11-02T23:30:00-0700' GIT_COMMITTER_DATE='2026-11-02T23:30:00-0700' git -c user.name=Tester -c user.email=t@t commit -qam 'Second version'
+text igit
+keys enter
+text igit blame on
+keys enter
+text :3
+keys enter
+screen
+text :2
+keys enter
+screen
+text q size
+keys enter
+screen
+keys enter
+screen
+text set msgline on 2 3 overlay
+keys enter
+screen
+text igit off
+keys enter
+text q igit
+keys enter
+screen
+keys c-e
+text qquit
+keys enter

@@ -1,0 +1,12 @@
+# vt: -r 14 -c 50
+# setup: echo a > a.txt && echo b > b.txt
+# edit: a.txt b.txt
+# covers: cmd/iedit/iedit.go
+# QUIT in the upper of two screens (a.txt over b.txt): the screens
+# stay, the upper one showing b.txt too, the next file in the ring.
+text scr 2
+keys enter
+screen
+text quit
+keys enter
+screen

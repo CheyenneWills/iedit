@@ -1,0 +1,30 @@
+# vt: -r 10 -c 50
+# covers: cmd/iedit/layout.go cmd/iedit/set.go
+# SET CMDLINE: TOP puts the command line on the second row (the cursor
+# there), the file area running on to the last row; a message (MSGLINE
+# ON 2: on the command line's row) is written over the command line
+# until the next key, as XEDIT does; BOTTOM puts it on the last row, OFF nowhere (the cursor in the
+# file); with them there is no status area.  ON (from a PF key, with no
+# command line) puts it back.
+text set cmdline top
+keys enter
+cursor
+screen
+text q cmdline
+keys enter
+screen
+text set cmdline bottom
+keys enter
+screen
+# (with no command line, a PF key is the way back)
+text set pf9 only set cmdline on
+keys enter
+text set cmdline off
+keys enter
+cursor
+screen
+keys f9
+cursor
+screen
+text qquit
+keys enter

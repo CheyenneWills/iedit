@@ -1,0 +1,25 @@
+# vt: -r 14 -c 60
+# Regular expression targets (`...`): implicit LOCATE, LOCATE
+# with & and a string, CLOCATE, a bad expression; then UNDO and REDO
+text `^line [tf]
+keys enter
+screen
+text locate `\btab$` & /indented/
+keys enter
+text clocate `w[a-z]+h`
+keys enter
+screen
+text `a(b
+keys enter
+screen
+keys c-k
+text c/line/LINE/ * *
+keys enter
+text undo
+keys enter
+screen
+text redo
+keys enter
+screen
+text qquit
+keys enter

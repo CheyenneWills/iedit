@@ -1,0 +1,14 @@
+# vt: -r 14 -c 60
+# MSG, EMSG and CMSG: from the command line, and from a macro, whose
+# CMSG text is left on the command line when it ends
+text msg  hello there
+keys enter
+screen
+text cmsg top
+keys enter
+screen
+keys enter
+screen
+text tcmsg
+keys enter
+screen
