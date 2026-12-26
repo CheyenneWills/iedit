@@ -126,8 +126,10 @@ The editor reads its help files, so their layout matters (the
 - Credit AI help in the commit message with trailers, e.g.
   `Co-Authored-By: Claude <noreply@anthropic.com>` or
   `Co-Authored-By: Gemini <noreply@google.com>`.
-- Releases are an annotated tag (`iedit-2.0`, `iedit-2.1` ...) and
-  tarballs from `make dist` (the `iedit-release` skill).  `QUERY VERSION` comes from
+- Releases are an annotated tag (`iedit-2.0`, `iedit-2.1` ...); pushing
+  it makes GitHub build the tarballs and publish the release
+  (`.github/workflows/release.yml`; DEVELOPERS.md, "Releases", and the
+  `iedit-release` skill).  `QUERY VERSION` comes from
   `git describe`; an alpha, beta or rc version also shows the commit's
   short hash.
 - When several assistants work in turn, they leave notes for each other

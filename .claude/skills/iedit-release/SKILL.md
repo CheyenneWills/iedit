@@ -33,6 +33,11 @@ Never rewrite history that has been pushed.
 
 ## Build ("build")
 
+Pushing a release tag makes GitHub build and publish the tarballs
+(`.github/workflows/release.yml`, described in DEVELOPERS.md under
+"Releases").  Build them here only to check a release before tagging,
+or when the maintainer asks:
+
     rm -f dist/*.tar.gz
     for t in linux/amd64 linux/arm64 linux/s390x darwin/arm64 \
              darwin/amd64 freebsd/amd64 freebsd/arm64; do

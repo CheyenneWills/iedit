@@ -12,6 +12,12 @@ though, it might be possible to add IDE-like features.
 What IEDIT adds to XEDIT, and where it differs on purpose, is in one
 place: `HELP COMPATIBILITY` in the editor (`docs/compatibility.help`).
 
+Ready-to-run tarballs of each release, for Linux (amd64, arm64,
+s390x), macOS (arm64, amd64) and FreeBSD (amd64, arm64), are on the
+[Releases page](https://github.com/CheyenneWills/iedit/releases): take
+the one for your system and follow the `INSTALL` file inside it.  No
+Go or C compiler is needed.
+
 ## What it has
 
 - XEDIT's commands with their minimum abbreviations, prefix commands
@@ -132,8 +138,11 @@ searches it after your `~/.config/iedit` and before its own directory
 
 ### A release tarball
 
-INSTALL (at the top of the tarball) explains how to install one.
-`make dist` builds `dist/iedit-VERSION-DATE-OS-ARCH.tar.gz` (DATE is
+Each release's tarballs are on the
+[Releases page](https://github.com/CheyenneWills/iedit/releases), built
+by GitHub when the release is tagged (DEVELOPERS.md, "Releases"), with
+a `SHA256SUMS` file to check them.  INSTALL (at the top of the tarball)
+explains how to install one.  `make dist` builds `dist/iedit-VERSION-DATE-OS-ARCH.tar.gz` (DATE is
 the commit date, YYYYMMDD) for copying to another machine or one
 without a build environment.  The archive holds `iedit-VERSION/` --
 `bin` (static binaries needing no C library), `share`, and the REXX

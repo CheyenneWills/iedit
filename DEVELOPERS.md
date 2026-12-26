@@ -107,6 +107,28 @@ such positions and do not fail out of range.  Commands are
   commands that touch no files, screen or programs, and runs them in a
   directory and HOME of the test's own all the same.
 
+## Releases
+
+A release is an annotated tag, `iedit-2.1` and so on, whose message
+says what the release adds and fixes.  Pushing the tag
+(`git push origin iedit-2.1`) starts `.github/workflows/release.yml`,
+which on GitHub:
+
+1. checks out the tag with its whole history (the version comes from
+   `git describe`, and the tarballs' names carry the commit's date);
+2. runs `go vet` and the unit tests;
+3. builds the tarballs with `make dist` for linux amd64, arm64 and
+   s390x, darwin arm64 and amd64, and freebsd amd64 and arm64, and
+   writes their `SHA256SUMS`;
+4. publishes them as a GitHub Release named for the tag, with the
+   tag's message as its notes (an alpha, beta or rc tag as a
+   pre-release).
+
+The workflow can also be run by hand from the Actions tab for a tag
+that already exists: it builds that tag and replaces the release's
+files.  The same tarballs can be built locally with `make dist` (as
+above, `GOOS=... GOARCH=...`) to check them before tagging.
+
 ## Notes
 
 - Keys, window-size changes (SIGWINCH) and news -- the language

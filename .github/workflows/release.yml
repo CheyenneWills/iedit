@@ -1,0 +1,65 @@
+# Build the release tarballs for a tag and publish them as a GitHub
+# Release, with the tag's message as its notes.
+#
+# Runs when a tag iedit-* is pushed (git push origin iedit-2.1), or by
+# hand from the Actions tab for a tag that already exists (to build an
+# older tag, or to build again: the files of an existing release are
+# replaced).  An alpha, beta or rc tag is published as a pre-release.
+
+name: release
+
+on:
+  push:
+    tags:
+      - 'iedit-*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'The tag to build (iedit-2.1 ...)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      # (the whole history: the version comes from git describe, and the
+      # tarballs' names carry the commit's date)
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Check
+        run: |
+          go vet ./...
+          go test -count=1 ./...
+
+      - name: Build
+        run: |
+          for t in linux/amd64 linux/arm64 linux/s390x darwin/arm64 \
+                   darwin/amd64 freebsd/amd64 freebsd/arm64; do
+              make dist GOOS=${t%/*} GOARCH=${t#*/} VERSION="$TAG"
+          done
+          cd dist && sha256sum *.tar.gz > SHA256SUMS && cat SHA256SUMS
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pre=
+          case "$TAG" in *alpha*|*beta*|*rc*) pre=--prerelease ;; esac
+          if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release upload "$TAG" dist/*.tar.gz dist/SHA256SUMS --clobber
+          else
+              gh release create "$TAG" dist/*.tar.gz dist/SHA256SUMS \
+                  --title "IEDIT ${TAG#iedit-}" --notes-from-tag --verify-tag $pre
+          fi
