@@ -2,6 +2,7 @@ package main
 
 import (
     "fmt"
+    "math"
     "os"
     "os/exec"
     "strings"
@@ -185,6 +186,8 @@ func TestIntegerStrict(t *testing.T) {
         {"1_0", "no"}, {"0x1p3", "no"}, {"1e", "no"}, {".", "no"}, {"1.2.3", "no"},
         {"5", "5"}, {"-5", "-5"}, {"1.5", "1"}, {"-2.9", "-2"}, {".5", "0"}, {"2e3", "2000"},
         {"16r1F", "31"}, {" 7 ", "7"},
+        // (too big for 64 bits: as large as can be, not wrapped)
+        {"99999999999999999999", fmt.Sprint(min(1<<62, math.MaxInt))},
     } {
         n, ok := integer(c.s)
         got := "no"

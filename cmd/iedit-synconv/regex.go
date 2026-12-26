@@ -11,6 +11,7 @@ import (
     "fmt"
     "strconv"
     "strings"
+    "unicode"
 )
 
 // A node of a parsed regular expression.
@@ -491,7 +492,8 @@ func (p *rparser) escChar() (*cset, []byte, error) {
                 return nil, nil, unsupported("unclosed \\x{")
             }
             n, err := strconv.ParseUint(p.s[p.i+1:p.i+j], 16, 32)
-            if err != nil {
+            // (not past the last character there is: a rune is signed)
+            if err != nil || n > unicode.MaxRune {
                 return nil, nil, unsupported("\\x{%s}", p.s[p.i+1:p.i+j])
             }
             p.i += j + 1
@@ -511,7 +513,7 @@ func (p *rparser) escChar() (*cset, []byte, error) {
         if p.i+4 > len(p.s) {
             return nil, nil, unsupported("short \\u")
         }
-        n, err := strconv.ParseUint(p.s[p.i:p.i+4], 16, 32)
+        n, err := strconv.ParseUint(p.s[p.i:p.i+4], 16, 16)
         if err != nil {
             return nil, nil, unsupported("\\u%s", p.s[p.i:p.i+4])
         }

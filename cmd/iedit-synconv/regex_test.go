@@ -43,7 +43,8 @@ func TestRulePattern(t *testing.T) {
             t.Errorf("%s:\n got %s | %s\nwant %s | %s", c.re, pre, pat, c.pre, c.pat)
         }
     }
-    for _, re := range []string{`(?(1)a|b)`, `a\Kb`, `x(?<=y)`} {
+    // (and escapes past the last Unicode character: refused, not wrapped)
+    for _, re := range []string{`(?(1)a|b)`, `a\Kb`, `x(?<=y)`, `\x{110000}`, `\x{FFFFFFFF}`} {
         if _, _, _, err := rulePattern(re, nil, nil); err == nil {
             t.Errorf("%s: no error", re)
         }

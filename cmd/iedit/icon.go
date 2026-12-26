@@ -6,6 +6,7 @@
 package main
 
 import (
+    "math"
     "strconv"
     "strings"
 )
@@ -413,7 +414,7 @@ func integer(s string) (int, bool) {
             if f > 9e18 || f < -9e18 {
                 return 0, false
             }
-            return int(f), true
+            return int(max(math.MinInt, min(math.MaxInt, f))), true
         }
         n, err = strconv.ParseInt(t, 10, 64)
         if err != nil {
@@ -428,6 +429,8 @@ func integer(s string) (int, bool) {
     if neg {
         n = -n
     }
+    // (as large as an int can be, where an int is 32 bits)
+    n = max(math.MinInt, min(math.MaxInt, n))
     return int(n), true
 }
 
