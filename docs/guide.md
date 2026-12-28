@@ -109,7 +109,7 @@ Reference: `HELP KEYS`, `HELP SET MSGLINE`, `HELP SET CURLINE`.
 | Esc                       | clear the command line; in the file, RESET ALL |
 | Delete, Backspace         | delete a character, or the one before         |
 | Ctrl-E, Ctrl-K            | erase to the end of the line                  |
-| Ctrl-Z, Ctrl-Y            | undo typing not yet entered, then UNDO / REDO |
+| Ctrl-Z, Ctrl-Y            | undo file typing, then UNDO / REDO            |
 | Ctrl-C, Ctrl-X, Ctrl-V    | copy, cut, paste                              |
 | Ctrl-]                    | to the matching bracket                       |
 | Ctrl-Space, Alt-S         | complete the word; the call's parameters      |
@@ -253,7 +253,9 @@ INDENT`, `HELP SET LINEJOIN`.
 `UNDO` takes back the last attention's changes, typing and commands
 alike; `UNDO n` or `UNDO *` more.  `REDO` puts back what
 UNDO took, until you change the file some other way.  Ctrl-Z first
-takes back typing not yet entered, then runs UNDO; Ctrl-Y is REDO.
+takes back typing in the file area not yet entered, then runs UNDO;
+Ctrl-Y is REDO.  They act on the file only: earlier commands come back
+on the command line with `?`.
 
 `RECOVER` puts back the last lines deleted -- by DELETE, the D prefix
 command, JOIN and others -- before the current line, in any file.

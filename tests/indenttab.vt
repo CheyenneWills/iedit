@@ -1,4 +1,6 @@
 # vt: -r 12 -c 60
+# (an Enter on the command line puts insert mode back to overtype:
+# Ins again after each command typed there)
 # setup: printf '\tfoo\nbar\n\tbaz\n' > t.txt
 # edit: t.txt
 # covers: cmd/iedit/edit.go cmd/iedit/cmds.go cmd/iedit/screen.go
@@ -17,11 +19,13 @@ cursor
 keys f12
 text cursor file 2 1
 keys enter
+keys ins
 keys tab
 cursor
 keys f12
 text cursor file 3 9
 keys enter
+keys ins
 keys btab
 keys btab
 cursor

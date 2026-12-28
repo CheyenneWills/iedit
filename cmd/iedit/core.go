@@ -12,6 +12,7 @@ import (
     "errors"
     "io/fs"
     "os"
+    "strconv"
     "strings"
 )
 
@@ -386,6 +387,12 @@ func handleAid(v *View, a *Aid) (string, bool) {
         lsp.diagmsgs = nil
     }
     aidPlace(v, a)
+    // (an attention key -- Enter, a function key, a PA key, Clear or a key
+    // SET KEY gives commands -- pressed on the command line puts insert
+    // mode back to overtype)
+    if a.fld != nil && a.fld.id.kind == fkCmd && aidIsKey(a.key) {
+        scr.insert = false
+    }
     switch a.key {
     case "CLEAR":
         v.cmdtext = ""
@@ -504,6 +511,20 @@ var aidKeyProps = map[string]aidProps{
     "MARKDRAG":    {noPrefix: true},
     "PASTE":       {noPrefix: true},
     "RESETALL":    {noPrefix: true},
+}
+
+// aidIsKey: is attention key a key the user pressed to send the screen
+// (ENTER, PFn, PAn, CLEAR, a key SET KEY gives commands), not one the
+// editor makes (a resize, news, scrolling, a paste ...) or Ctrl-Z?
+func aidIsKey(key string) bool {
+    switch {
+    case key == "ENTER" || key == "CLEAR" || strings.HasPrefix(key, "KEY:"):
+        return true
+    case strings.HasPrefix(key, "PF") || strings.HasPrefix(key, "PA"):
+        _, err := strconv.Atoi(key[2:])
+        return err == nil
+    }
+    return false
 }
 
 // aidPropsOf is key's aidProps: a chord's (CHORD:k, CHORDX:k) are both.

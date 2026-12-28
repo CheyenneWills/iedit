@@ -66,7 +66,7 @@ THE KEYS TO KNOW
                                               back
         F2       add a line after the current one
         Esc      clear the command line; in the text, RESET ALL
-        Ctrl-Z   take back typing, then UNDO
+        Ctrl-Z   take back typing in the file, then UNDO
   These are the default bindings.  Any function key can be rebound in
   your profile (see NEXT STEPS and HELP KEYS): SET F3 changes F3, and
   F13 to F24 are Shift-F1 to Shift-F12.  (XEDIT calls them PF keys, and

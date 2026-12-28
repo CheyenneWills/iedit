@@ -340,7 +340,9 @@ COMMANDS
   UNDO [n|*]
       Take back the last n changes, one attention at a time; ALT goes
       back with them, and the line changed back becomes current.
-      Ctrl-Z first takes back typing not yet entered.
+      Ctrl-Z first takes back typing in the file area not yet entered.
+      UNDO and REDO act on the file only; ? brings back earlier
+      commands.
   Up [n|*]
       Move the current line n (1) toward the top.
   UPPercas [target|BLOCK]
@@ -1073,16 +1075,18 @@ KEYS
       to it if it is not shown).  Elsewhere: the start / end of the
       field.
   Ins, Esc
-      Toggle insert mode / turn it off (RESET).  Inserting and deleting
-      move the rest of the line too, past the screen's edge or the
-      VERIFY columns; TRUNC still stops them.
+      Toggle insert mode / turn it off (RESET).  Enter, a function key,
+      a PA key or Clear pressed on the command line turns it off too.
+      Inserting and deleting move the rest of the line too, past the
+      screen's edge or the VERIFY columns; TRUNC still stops them.
   Del, Backspace, Ctrl-E (Ctrl-K)
       Delete a character / the one before / to the end of the line,
       the part off the screen too (on the command line, of it).  With
       SET LINEJOIN ON, Del at the end of a line joins the next line and
       Backspace at its start joins it to the line above.
   Ctrl-Z, Ctrl-Y
-      Take back typing not yet entered, then UNDO / REDO.
+      Take back typing in the file area not yet entered, then UNDO /
+      REDO -- on the command line too, which keeps what is typed there.
   Ctrl-Space
       LSP COMPLETE.
   Ctrl-]

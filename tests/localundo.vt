@@ -5,7 +5,10 @@
 # Ctrl-Z (key function UNDO) takes back what was typed and not yet sent,
 # a change at a time -- characters typed one after another are one --
 # putting the cursor back; with nothing typed left it is the editor's
-# UNDO.  Typing on the command line is taken back the same way.
+# UNDO.  Only the file area's typing is taken back: on the command line
+# Ctrl-Z is still the file area's undo, and leaves what is typed there.
+# An attention key pressed on the command line puts insert mode back to
+# overtype.
 # (Tab and Shift-Tab in the text moving field by field, as when this
 # test was written)
 text set key filearea tab
@@ -35,11 +38,20 @@ screen
 # nothing typed is left: the editor's UNDO of the CHANGE
 keys c-z
 screen
-# the command line too
+# on the command line: the file area's undo (the CHANGE again taken
+# back), the command line keeping "frob"
 keys f12
+text c/line 03/LINE 03/
+keys enter
 text frob
 keys c-z
 cursor
+screen
+# insert mode on, then Enter on the command line: overtype again (no ^)
+keys esc ins
+text locate /line 05/
+screen
+keys enter
 screen
 text qquit
 keys enter

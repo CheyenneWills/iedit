@@ -2523,7 +2523,7 @@ func scrSnap(f *Field) []snapEnt {
 // the cursor.
 func scrUndoBegin(kind string) *UndoStep {
     fo, _, ok := scrInputField()
-    if !ok {
+    if !ok || !scrInFileArea(fo) {
         return nil
     }
     var t *UndoStep
@@ -2569,6 +2569,18 @@ func scrUndoEnd(t *UndoStep) {
         }
     }
     t.end = []int{scr.crow, scr.ccol}
+}
+
+// scrInFileArea: is f in the file area -- a line's text (or hex, or the
+// input zone's and power typing's rows) or its prefix area?  Only typing
+// there is taken back by Ctrl-Z (UNDO, REDO and Ctrl-Z act on the file);
+// the command line's earlier commands come back with ?.
+func scrInFileArea(f *Field) bool {
+    switch f.id.kind {
+    case fkData, fkHex, fkInput, fkPower, fkPowerline, fkPrefix:
+        return true
+    }
+    return false
 }
 
 // scrUndoStep takes back the last step; fails if there is none.

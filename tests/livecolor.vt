@@ -1,4 +1,6 @@
 # vt: -a -r 18 -c 64
+# (an Enter on the command line puts insert mode back to overtype:
+# Ins again after each command typed there)
 # files: brk.c
 # edit: brk.c
 # covers: cmd/iedit/live.go cmd/iedit/brackets.go
@@ -19,6 +21,7 @@ screen
 keys f12
 text cursor file 4 1
 keys enter
+keys ins
 text /*
 screen
 keys f12

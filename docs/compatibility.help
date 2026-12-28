@@ -105,11 +105,10 @@ WHAT IS DIFFERENT, ON PURPOSE
     the Top of File and End of File lines, for SOS LINEADD and the
     like, though nothing can be typed there.  In the text of the file
     they stay within the text; Alt-Enter or F12 leaves it.
-  - Ctrl-Z first takes back what you typed and have not yet entered,
-    then runs UNDO.
-  - Esc on the command line clears it (Ctrl-Z brings it back); in the
-    file area it runs RESET ALL, clearing pending prefix commands and
-    any marked block.
+  - Ctrl-Z first takes back what you typed in the file area and have
+    not yet entered, then runs UNDO.
+  - Esc on the command line clears it; in the file area it runs RESET
+    ALL, clearing pending prefix commands and any marked block.
   - XEDIT calls the function keys PF keys (a 3270's Program Function
     keys); IEDIT calls them F1 to F12, as a PC keyboard does, and
     Shift-F1 to Shift-F12 are F13 to F24 (XEDIT's PF13 to PF24).  The

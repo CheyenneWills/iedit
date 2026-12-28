@@ -1,11 +1,12 @@
 # vt: -r 12 -c 50
 # setup: printf 'one\ntwo\nthree\nfour\n' > f.txt
 # edit: f.txt
-# Esc on the command line clears it; Ctrl-Z brings the text
-# back.  In the file area Esc is RESET ALL: a pending prefix command
-# (the first of a CC pair) and the block are forgotten.  Insert mode
-# is left as it is (only Ins switches it), the status row's ^ showing
-# it.
+# Esc on the command line clears it, and Ctrl-Z does not bring the
+# text back (Ctrl-Z, UNDO and REDO act on the file area only; ? recalls
+# commands entered).  In the file area Esc is RESET ALL: a pending
+# prefix command (the first of a CC pair) and the block are forgotten.
+# Insert mode is left as it is (only Ins switches it), the status row's
+# ^ showing it.
 # (Tab and Shift-Tab in the text moving field by field, as when this
 # test was written)
 text set key filearea tab
