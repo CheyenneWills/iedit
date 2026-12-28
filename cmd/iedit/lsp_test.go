@@ -79,6 +79,17 @@ func TestLsp(t *testing.T) {
     check(t, "lsp mark", pt+" "+pa, "W DIAGWARNING")
     _, _, ok = lspMark(v, 2)
     check(t, "lsp no mark", ok, false)
+    // QUERY and EXTRACT /DIAGNOSTICS/: what the marks say
+    v.cur = 1
+    check(t, "QUERY DIAGNOSTICS (current line)", q(v, "diag"), "DIAGNOSTICS 1 7 W t: tick")
+    check(t, "QUERY DIAGNOSTICS 2", q(v, "diagnostics 2"), "DIAGNOSTICS (none)")
+    check(t, "QUERY DIAGNOSTICS *", q(v, "diag *"), "DIAGNOSTICS 1 7 W t: tick")
+    v.msgs = nil
+    command(v, "extract /diagnostics 1/", false, "")
+    check(t, "EXTRACT /DIAGNOSTICS/", strings.Join(v.msgs, " "), "diagnostics.0=1 diagnostics.1=1 7 W t: tick")
+    v.msgs = nil
+    command(v, "extract /diagnostics 2/", false, "")
+    check(t, "EXTRACT /DIAGNOSTICS/: none", strings.Join(v.msgs, " "), "diagnostics.0=0")
     r := lspRuns(v, 1, 1, 20)
     check(t, "lsp runs", fmt.Sprintf("%d,%d", r[0].off, r[0].n), "7,1")
     v.cur = 1

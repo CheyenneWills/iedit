@@ -28,7 +28,9 @@ WHAT IT DOES
   line.
 
   LSP Next, LSP Prev     to the next or previous line with one
-  LSP Diagnostics        all of the file's, as messages
+  LSP Diagnostics        all of the file's, as messages; QUERY
+                         DIAGNOSTICS [line|*] says what a line's mark
+                         is (EXTRACT /DIAGNOSTICS/, for a macro)
   LSP Hover              what the server says about the name at the
                          cursor
   LSP DEFinition         to where it is defined (reading in another

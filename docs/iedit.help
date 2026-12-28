@@ -964,6 +964,11 @@ QUERY AND EXTRACT
       Where the cursor is, on the screen and in the file (or a shape);
       EXTRACT also gives where it was at the attention (.5-.8) and its
       priority (.9, 0).
+  DIAGnostics [line|*]
+      A language server's diagnostics on the current line, that line,
+      or (*) every line: one value each, line col S text, S being E, W,
+      I or H as the mark beside the line.  EXTRACT /DIAGNOSTICS/ gives
+      diagnostics.0, how many, then each (HELP LSP).
   EOF  TOF
       Is the current line End / Top of File?
   EOL  TOL

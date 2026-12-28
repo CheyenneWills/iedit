@@ -64,7 +64,7 @@ func queryInit() {
         {"LINE", 2, qLine}, {"LINEND", 5, qLinend},
         {"REGEX", 3, qRegex}, {"REXX", 4, qRexx},
         {"BLOCK", 5, qBlock}, {"HIGHLIGHT", 4, qHighlight},
-        {"MOUSE", 5, qMouse}, {"LSP", 3, qLsp},
+        {"MOUSE", 5, qMouse}, {"LSP", 3, qLsp}, {"DIAGNOSTICS", 4, qDiagnostics},
         {"IGIT", 4, qGit}, {"JOURNAL", 4, qJournal},
         {"SPELL", 5, qSpell}, {"SPELLCLASS", 6, qSpellclass},
         {"LSCREEN", 2, qLscreen}, {"MACRO", 5, qMisc}, {"MACROPATH", 6, qMacropath},
@@ -115,7 +115,7 @@ func queryInit() {
 // queryOperands is the QUERY items that take operands.
 var queryOperands = map[string]bool{
     "COLOR": true, "COLOUR": true, "CTLCHAR": true, "CURSOR": true, "KEY": true,
-    "MOUSE": true, "PA": true, "PENDING": true, "PF": true, "F": true, "POINT": true,
+    "MOUSE": true, "DIAGNOSTICS": true, "PA": true, "PENDING": true, "PF": true, "F": true, "POINT": true,
     "PREFIX": true, "RESERVED": true, "SEARCH": true, "SPELLCLASS": true,
     "SYNCOLOR": true, "SYNCOLOUR": true, "SYNONYM": true, "SYNRULE": true,
     "SYNTAX": true,

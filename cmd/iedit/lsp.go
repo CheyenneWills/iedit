@@ -1592,6 +1592,35 @@ func lspMark(v *View, l int) (string, string, bool) {
     return "EWIH"[d.sev-1 : d.sev], lspArea(d.sev), true
 }
 
+// qDiagnostics: QUERY DIAGnostics [line|*] -- a language server's
+// diagnostics on the current line, line n, or (*) every line: for each,
+// "line col S text", S being E, W, I or H as the mark beside the line.
+// EXTRACT /DIAGNOSTICS/ gives diagnostics.0 (how many), then each.
+func qDiagnostics(v *View, a string) (*QRes, bool) {
+    a = trimBoth(a)
+    lo, hi := v.cur, v.cur
+    switch {
+    case a == "*":
+        lo, hi = 1, v.nl()
+    case a != "":
+        n, ok := number(a)
+        if !ok || n < 1 || n > v.nl() {
+            emsg(v, "Invalid operand: "+a)
+            return nil, false
+        }
+        lo, hi = n, n
+    }
+    var l []string
+    for _, d := range v.fd.diags {
+        if d.eline < lo || d.line > hi || d.sev < 1 || d.sev > 4 {
+            continue
+        }
+        text := strings.Join(strings.Fields(d.text), " ")
+        l = append(l, itoa(d.line)+" "+itoa(d.col)+" "+"EWIH"[d.sev-1:d.sev]+" "+text)
+    }
+    return qrLines("DIAGNOSTICS", l)
+}
+
 func lspArea(sev int) string {
     switch sev {
     case 1:
