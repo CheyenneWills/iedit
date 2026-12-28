@@ -178,9 +178,11 @@ stand where the slashes are: `LOCATE sxyzzys` finds `xyzzy`.
 columns searched; `SET WRAP ON` lets a search wrap around past the
 end.
 
-**Regular expressions** go in backticks: `` `^int\s+main` ``,
-alone or with others (`` `^int ` & /main/ ``).  The syntax is egrep's,
-with `\w \s \d \b`; there are no back references.
+**Regular expressions** go in backticks, after LOCATE (not typed
+alone, as other targets may be): `` LOCATE `^int\s+main` ``, alone or
+with others (`` LOCATE `^int ` & /main/ ``).  Other commands take one
+as their target too (`` DELETE `^$` ``).  The syntax is egrep's, with
+`\w \s \d \b`; there are no back references.
 
 To **find a line by a few of its letters**, `FUZZY` lists
 the lines with the letters you type, in the same order, best first:

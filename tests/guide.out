@@ -13,7 +13,7 @@
 |=│   *, -*      the end, or the top, of the file          │ |
 |=│   .name      the line named by POINT                   │a|
 |=│   /abc/      the next line containing abc              │ |
-|=└ 1-12 of 40 -- Esc close  / search  : help ─────────────┘ |
+|=└ 1-12 of 42 -- Esc close  / search  : help ─────────────┘ |
 |                                          I E D I T  1 File |
 +------------------------------------------------------------+
 +------------------------------------------------------------+

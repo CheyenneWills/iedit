@@ -1016,7 +1016,7 @@ func TestRegexNonAsciiEscapeAndClass(t *testing.T) {
     _, ok = command(v, "locate `[é-ë]`", false, "")
     check(t, "character class [é-ë] compiles and matches", ok && v.cur == 1, true)
     v.cur = 2
-    _, ok = command(v, "-`[é-ë]`", false, "")
+    _, ok = command(v, "locate -`[é-ë]`", false, "")
     check(t, "reverse search [é-ë] matches", ok && v.cur == 1, true)
     r, ok := queryGet(v, "search `[é-ë]`")
     check(t, "QUERY SEARCH with non-ASCII regex class", ok && len(r.vals) == 2, true)

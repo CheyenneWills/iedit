@@ -1154,9 +1154,8 @@ func commandRun(v *View, cmd string, fromCmdline bool, nosyn string) (string, bo
             return recall(v, "")
         }
         sc.Pos = p
-        // !command: SHELL -TERMINAL command (its output as it comes) --
-        // unless SET REGEX made ! the lead-in of a regular expression
-        if tgtRxchar != "!" && sc.Match("!") {
+        // !command: SHELL -TERMINAL command (its output as it comes)
+        if sc.Match("!") {
             sc.Blanks()
             return cmdShellTerminal(v, sc.TabEnd())
         }
@@ -1171,6 +1170,10 @@ func commandRun(v *View, cmd string, fromCmdline bool, nosyn string) (string, bo
         sc.Pos = p
     }
     if tgtStarts(sc.Rest()) {
+        // (a regular expression is searched for only with LOCATE)
+        if tgtHasRegex(sc.Rest()) {
+            return emsgUTF8(v, "A regular expression needs LOCATE: LOCATE "+toUTF8(v, trimBoth(sc.Rest())))
+        }
         if fromCmdline {
             v.lastlorc = cmd
         }

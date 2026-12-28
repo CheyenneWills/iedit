@@ -75,7 +75,11 @@ func TestSetRegex(t *testing.T) {
     setRegex(v, "on !")
     check(t, "SET REGEX ON !", q(v, "regex"), "REGEX ON !")
     check(t, "! lead-in", at("locate !^b.*c$!"), "2") // (the Icon test had !^b!.*c$!, which ends at the second !)
-    check(t, "! implicit LOCATE", at("!^x$"), "3")
+    check(t, "! regex with LOCATE", at("locate !^x$"), "3")
+    // (a regular expression typed alone is not an implied LOCATE)
+    v.cur = 0
+    _, ok0 := command(v, "-!^x$", false, "")
+    check(t, "regex without LOCATE refused", fmt.Sprint(ok0, " ", v.cur), "false 0")
     check(t, "` is an ordinary delimiter again", at("locate `b!`"), "2")
     check(t, "\\! in a ! regex", at("locate !b\\! !"), "2")
     setRegex(v, "off")
@@ -95,7 +99,7 @@ func TestSetRegex(t *testing.T) {
     setLinend(v, "on `")
     setRegex(v, "on !")
     v.cur = 0
-    runLines(v, "!^x$!`-1")
+    runLines(v, "locate !^x$!`-1")
     check(t, "LINEND ` and REGEX !", v.cur, 2)
     setLinend(v, "on #")
     setRegex(v, "on `")

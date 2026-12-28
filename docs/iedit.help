@@ -357,8 +357,7 @@ COMMANDS
   !command
       SHELL -TERMINAL command: run it, its output shown as it comes in
       the file !command; run from such an output file, after what is
-      there (HELP SHELL).  Not when SET REGEX makes ! the lead-in of a
-      regular expression.
+      there (HELP SHELL).
   ?
       Bring the last command back to the command line (again: older).
   &command
@@ -385,7 +384,9 @@ TARGETS
       matches both, /a/ | /b/ matches either.
   `regex`
       A regular expression (SET REGEX chooses the lead-in, ` here); it
-      can be a term of a string expression.
+      can be a term of a string expression.  Typed alone on the command
+      line it is not taken as a LOCATE: give the command, LOCATE `^int`
+      (other commands take one as their target: DELETE `^$`).
   BLOCK
       The marked block, for the commands that say so.
 
@@ -802,6 +803,8 @@ SET OPTIONS
       editing again.  IEDIT fileid (READONLY and iedit -readonly set it.
   REGex ON|OFF [c]
       (view) Regular-expression targets and their lead-in character.
+      A regular expression is searched for with LOCATE (LOCATE `x`), not
+      typed alone as other targets may be.
   RESERved pos [color] text | pos OFF
       (file) A line of text kept on a row.
   REXX OOREXX|REGINA|AUTO|OFF|path

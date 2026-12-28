@@ -382,6 +382,30 @@ func tgtStarts(s string) bool {
     return false
 }
 
+// tgtHasRegex: does target s (as it would be parsed) have a regular
+// expression term?  (Such a target is searched for only with LOCATE, not
+// typed alone as an implied LOCATE.)
+func tgtHasRegex(s string) bool {
+    if tgtRxchar == "" {
+        return false
+    }
+    t, ok := tgtScan(scan(s))
+    if !ok || t.kind != tkString {
+        // (one that does not parse: it starts with the lead-in, or LOCATE
+        // says what is wrong)
+        sc := scan(s)
+        sc.Blanks()
+        sc.Many(cs("+-~^"))
+        return sc.Match(tgtRxchar)
+    }
+    for _, x := range t.terms {
+        if x.rx != nil {
+            return true
+        }
+    }
+    return false
+}
+
 // tgtOptional: an optional target (default 1, the next line) and nothing
 // after it.
 func tgtOptional(v *View, sc *Scanner) (*Target, bool) {
