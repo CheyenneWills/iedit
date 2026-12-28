@@ -73,10 +73,14 @@ var (
     outPokeTimer *time.Timer
 )
 
-// cmdShellTerminal: SHELL -TERMINAL command.
+// cmdShellTerminal: SHELL -TERMINAL command (or !command).
 func cmdShellTerminal(v *View, command string) (string, bool) {
     if command == "" {
         return emsg(v, "SHELL -TERMINAL needs a command")
+    }
+    // (run in a command's output: this one's output goes on after it)
+    if outFile(v) {
+        return outAppend(v, command)
     }
     // (the file !command, kept in memory: IEDIT switches to it, a new
     // one or the one there)
@@ -106,6 +110,35 @@ func cmdShellTerminal(v *View, command string) (string, bool) {
         j.lines = append(j.lines, outText("cannot run it: "+err.Error()))
     }
     outJobs[w.fd] = j
+    outStatus(j)
+    return succeed()
+}
+
+// outFile: is v's file a command's output (SHELL -TERMINAL's file)?
+func outFile(v *View) bool {
+    if outJobs[v.fd] != nil {
+        return true
+    }
+    return v.fd.memory && strings.HasPrefix(v.fname, "!")
+}
+
+// outAppend runs command with its output put after what output file v
+// already holds (a command still running there is stopped first), under
+// a line naming it: !command.
+func outAppend(v *View, command string) (string, bool) {
+    fd := v.fd
+    if j := outJobs[fd]; j != nil {
+        j.stop()
+        delete(outJobs, fd)
+    }
+    fd.readonly = true
+    j := &outJob{fd: fd, command: toUTF8(v, command)}
+    j.lines = append(j.lines, outText("!"+j.command))
+    if err := j.start(); err != nil {
+        j.ended, j.rc = true, 127
+        j.lines = append(j.lines, outText("cannot run it: "+err.Error()))
+    }
+    outJobs[fd] = j
     outStatus(j)
     return succeed()
 }

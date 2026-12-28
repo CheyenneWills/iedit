@@ -3,7 +3,8 @@
 # RUN (macros/run.iedit) runs a shell command with SHELL -TERMINAL: what
 # it writes, standard error too, comes in a read-only file kept in
 # memory called !command, the return code on the row at its bottom; run
-# again, the same file is used.  QUERY RING lists it, FILE without a
+# again from that file, its output goes on after what is there, under a
+# line naming the command.  QUERY RING lists it, FILE without a
 # fileid is refused.  SHELL command (without -TERMINAL) runs it with
 # the terminal and comes back after Enter, its return code a message.
 # In the output, Alt-X edits the place a line names (sample.txt:2:3, as

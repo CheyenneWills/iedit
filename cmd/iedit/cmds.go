@@ -2593,7 +2593,7 @@ func helpEntry(lines []string, name, sect string) ([]string, bool) {
 // helpNamesMatch: does name match one of the names on help entry line l?
 func helpNamesMatch(l, name string) bool {
     name = upper(name)
-    nameCs := csUcase.Union(csDigits).Union(cs("=?\"<>/.&"))
+    nameCs := csUcase.Union(csDigits).Union(cs("=?!\"<>/.&"))
     for _, alt := range helpAlternatives(l) {
         sc := scan(alt)
         sc.Many(cs(" []"))

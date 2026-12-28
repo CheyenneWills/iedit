@@ -1154,6 +1154,13 @@ func commandRun(v *View, cmd string, fromCmdline bool, nosyn string) (string, bo
             return recall(v, "")
         }
         sc.Pos = p
+        // !command: SHELL -TERMINAL command (its output as it comes) --
+        // unless SET REGEX made ! the lead-in of a regular expression
+        if tgtRxchar != "!" && sc.Match("!") {
+            sc.Blanks()
+            return cmdShellTerminal(v, sc.TabEnd())
+        }
+        sc.Pos = p
         if sc.Match("=") && sc.AtEnd() {
             if len(v.fd.history) == 0 {
                 msg(v, "No previous command")

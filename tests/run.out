@@ -70,10 +70,10 @@
 +----------------------------------------------------------------+
 cursor 6,9
 +----------------------------------------------------------------+
-| ...here\n'; echo err >&2; exit 2  Size=3 Line=2 Col=1 Alt=0 R/O|
+| ...here\n'; echo err >&2; exit 2  Size=7 Line=6 Col=1 Alt=0 R/O|
 |                                                                |
-|                                                                |
-|===== * * * Top of File * * *                                   |
+|===== err                                                       |
+|===== !printf 'one\ttab\nsample.txt:2:3: error here\n'; echo err|
 |===== one     tab                                               |
 |===== sample.txt:2:3: error here                                |
 |      |...+....1....+....2....+....3....+....4....+....5....+...|
@@ -81,7 +81,7 @@ cursor 6,9
 |Alt-X edits the file:line on the cursor's line                  |
 |ended, RC=2: printf 'one\ttab\nsample.txt:2:3: error here\n'; ec|
 |====>                                                           |
-|1,1                                           I E D I T  1 File |
+|5,1                                           I E D I T  1 File |
 +----------------------------------------------------------------+
 cursor 5,7
 ---- sample.txt after the run:

@@ -168,10 +168,11 @@ THE MACROS THAT COME WITH THE EDITOR
   CENTER         center the current line in the zone
   RUN command    run a shell command, what it writes (standard error
                  too) shown as it comes in a file kept in memory,
-                 !command (SHELL -TERMINAL); in it, RUN alone (or
-                 Alt-X) edits the place the cursor's line names --
-                 file:line[:col], as compilers and grep say it, or
-                 Python's File "file", line n
+                 !command (SHELL -TERMINAL); in it, RUN command adds
+                 that command's output after what is there, and RUN
+                 alone (or Alt-X) edits the place the cursor's line
+                 names -- file:line[:col], as compilers and grep say
+                 it, or Python's File "file", line n
   PROJECT [pattern ...]
                  the project's files (its git repository's, else those
                  below a .iedit) in a list like FILELIST's, *project*:

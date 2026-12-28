@@ -1,0 +1,22 @@
+# vt: -r 12 -c 60
+# setup: printf 'one\ntwo\n' > f.txt && printf '#!/bin/sh\nwhile [ ! -f "$1" ]; do sleep 0.05; done\necho "$2"\n' > job.sh && chmod +x job.sh
+# edit: f.txt
+# covers: cmd/iedit/output.go cmd/iedit/core.go
+# !command is SHELL -TERMINAL command: its output as it comes, in the
+# file !command.  Run again from that output file, a command's output
+# goes on after what is there, under a line naming it (!command).  (Each
+# job waits for a file the script makes, so the screen does not race it.)
+text !./job.sh g1 first
+keys enter
+shell touch g1
+wait 0.5
+screen
+keys f12
+text !./job.sh g2 second
+keys enter
+shell touch g2
+wait 0.5
+screen
+keys f12
+text qquit
+keys enter

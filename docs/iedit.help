@@ -291,8 +291,11 @@ COMMANDS
       command has no input; it uses a pseudo-terminal on Linux, or a
       pipe elsewhere (where some programs buffer output or disable
       color).  -STOP stops the running command for the displayed output;
-      QUIT on the output stops it too.  The same command again restarts
-      in the same file.  RUN (a macro) is this, and more.
+      QUIT on the output stops it too.  Run from such an output file, a
+      command's output goes on after what is there, under a line
+      naming it (!command); a command still running there is stopped
+      first.  !command is SHELL -TERMINAL command.  RUN (a macro) is
+      this, and more.
   SHOWKEY
       Report what each key pressed does, until Space is pressed --
       including per-context bindings (SET KEY).
@@ -351,6 +354,11 @@ COMMANDS
       Another name for IEDIT (HELP IEDIT).
   =
       Run the last command again.
+  !command
+      SHELL -TERMINAL command: run it, its output shown as it comes in
+      the file !command; run from such an output file, after what is
+      there (HELP SHELL).  Not when SET REGEX makes ! the lead-in of a
+      regular expression.
   ?
       Bring the last command back to the command line (again: older).
   &command

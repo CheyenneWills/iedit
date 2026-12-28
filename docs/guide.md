@@ -551,8 +551,10 @@ answers.  In Python, with the module the editor comes with:
 A macro's changes are one step for UNDO, and PA1 (Alt-1) stops it.  The
 editor comes with WHERE, CENTER and RUN.  `RUN make` streams a command's
 output in color into an in-memory file while you keep editing; pressing
-Alt-X on an error's `file:line` opens that location.  These macros help
-with a project:
+Alt-X on an error's `file:line` opens that location.  (`!make` does the
+same without Alt-X: it is `SHELL -TERMINAL make`.)  Run again from that
+output file, a command's output goes on after what is there.  These
+macros help with a project:
 
 - `PROJECT` lists the project's files (its git repository's), with
   their git status, date and size; in the list, `PROJECT` again (or

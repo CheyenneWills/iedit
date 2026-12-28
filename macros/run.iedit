@@ -4,7 +4,8 @@ file kept in memory called !command (SHELL -TERMINAL command: the
 output's colors kept, a row at the bottom saying whether it runs or how
 it ended; QUIT stops it).  The editor goes on meanwhile.
 
-In that file, RUN with no command -- or Alt-X -- edits the place named on
+In that file, RUN command puts that command's output after what is
+there.  RUN with no command -- or Alt-X -- edits the place named on
 the cursor's line (or the current line): file:line[:col], as compilers
 and grep say it, or Python's File "file", line n -- the first such
 place whose file is there, relative to where the command ran.
