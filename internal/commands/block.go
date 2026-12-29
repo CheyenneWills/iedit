@@ -81,14 +81,15 @@ func BlockEndsIn(fd *editor.FData) ([4]int, bool) {
     return [4]int{l1, c1, l2, c2}, true
 }
 
-// CmdMark: MARK Line|Stream|Box [ends].
+// CmdMark: MARK Line|Stream|Box [operands] -- an end of the block at the
+// cursor, or with operands the whole block (markLines, markStream,
+// markBox).
 func CmdMark(v *editor.View, s string) (string, bool) {
-    w := editor.WordList(s)
-    a := ""
-    if len(w) > 0 {
-        a = utils.Upper(w[0])
-        w = w[1:]
-    }
+    sc := utils.Scan(s)
+    sc.Blanks()
+    a, _ := sc.Many(utils.CsLetters)
+    a = utils.Upper(a)
+    sc.Blanks()
     var kind string
     switch {
     case a == "" || utils.Abbrev(a, "LINE", 1):
@@ -100,8 +101,14 @@ func CmdMark(v *editor.View, s string) (string, bool) {
     default:
         return editor.BadOperand(v, s)
     }
-    if len(w) > 0 {
-        return markAt(v, kind, w)
+    if !sc.AtEnd() {
+        switch kind {
+        case "LINE":
+            return markLines(v, sc)
+        case "STREAM":
+            return markStream(v, sc.Rest())
+        }
+        return markBox(v, sc)
     }
     l := v.Cur
     if v.Aidpos != nil {
@@ -124,46 +131,128 @@ func CmdMark(v *editor.View, s string) (string, bool) {
             return editor.Succeed()
         }
     }
-    setBlock(v, kind, l, c, l, c)
+    SetBlock(v, kind, l, c, l, c)
     return editor.Succeed()
 }
 
-// markAt: MARK kind with its ends given.
-func markAt(v *editor.View, kind string, w []string) (string, bool) {
-    var n []int
-    for _, x := range w {
-        k, ok := editor.Number(x)
-        if !ok || k <= 0 {
-            return editor.BadOperand(v, x)
+// markRange is the lines of target t from the current line, as DELETE
+// takes them, or fails with a message if there are none.
+func markRange(v *editor.View, t *editor.Target) (int, int, bool) {
+    rg, ok := editor.RangeOf(v, t)
+    if !ok {
+        return 0, 0, false
+    }
+    if rg.First > rg.Last {
+        editor.Emsg(v, "No line to mark")
+        return 0, 0, false
+    }
+    return rg.First, rg.Last, true
+}
+
+// markLines: MARK Line target -- the lines from the current line up to
+// the target (not including it), as DELETE target takes them.
+func markLines(v *editor.View, sc *utils.Scanner) (string, bool) {
+    t, ok := editor.TgtOptional(v, sc)
+    if !ok {
+        return editor.Failed()
+    }
+    l1, l2, ok := markRange(v, t)
+    if !ok {
+        return editor.Failed()
+    }
+    SetBlock(v, "LINE", l1, 0, l2, 0)
+    return editor.Succeed()
+}
+
+// markCols is the columns from the column pointer up to column target
+// s (not including it), in order, and the line the target is on.  As in
+// SPLIT and JOIN, CURSOR is where the cursor is.
+func markCols(v *editor.View, s string) (int, int, int, bool) {
+    var l, e int
+    if w := utils.Upper(utils.Trim(s)); len(w) >= 3 && utils.Abbrev(w, "CURSOR", 3) {
+        p, ok := cursorPos(v)
+        if !ok {
+            return 0, 0, 0, false
         }
-        n = append(n, k)
-    }
-    want := 4
-    if kind == "LINE" {
-        want = 2
-    }
-    if len(n) != want {
-        return editor.BadOperand(v, strings.Join(w, " "))
-    }
-    if kind == "LINE" {
-        n = []int{n[0], 0, n[1], 0}
-    }
-    for _, x := range []int{n[0], n[2]} {
-        if !(editor.Firstl(v) <= x && x <= editor.Lastl(v)) {
-            return editor.Emsg(v, "There is no line "+utils.Itoa(x))
+        l, e = p[0], p[1]
+    } else {
+        var ok bool
+        if l, e, ok = colTargetLine(v, s, false); !ok {
+            return 0, 0, 0, false
         }
     }
-    for _, x := range []int{n[1], n[3]} {
-        if editor.TooFar(v, x) {
+    // (a target before the column pointer -- on an earlier line, or
+    // left of it on this one -- is the start)
+    c1, c2 := v.Colptr, e-1
+    if l < v.Cur || l == v.Cur && e < v.Colptr {
+        c1, c2 = e, v.Colptr-1
+    }
+    return l, utils.Imax(c1, 1), c2, true
+}
+
+// markStream: MARK Stream coltarget -- the characters from the column
+// pointer up to the column target (not including it), which with
+// STREAM ON may be on another line, as CDELETE takes them.
+func markStream(v *editor.View, s string) (string, bool) {
+    if _, ok := curText(v); !ok {
+        return editor.Failed()
+    }
+    l, c1, c2, ok := markCols(v, s)
+    if !ok {
+        return editor.Failed()
+    }
+    switch {
+    case l > v.Cur:
+        if c2 < 1 { // (the target at the start of its line)
+            l, c2 = l-1, utils.Imax(len(v.Lt(l-1)), 1)
+        }
+        SetBlock(v, "STREAM", v.Cur, v.Colptr, l, c2)
+    case l < v.Cur:
+        if v.Colptr-1 < 1 {
+            return editor.Emsg(v, "Nothing to mark")
+        }
+        SetBlock(v, "STREAM", l, c1, v.Cur, v.Colptr-1)
+    default:
+        if c2 < c1 {
+            return editor.Emsg(v, "Nothing to mark")
+        }
+        SetBlock(v, "STREAM", v.Cur, c1, v.Cur, c2)
+    }
+    return editor.Succeed()
+}
+
+// markBox: MARK Box target [coltarget] -- the lines of the target, as
+// MARK Line takes them, and the columns from the column pointer up to
+// the column target (not including it; the column pointer's alone if
+// there is none).
+func markBox(v *editor.View, sc *utils.Scanner) (string, bool) {
+    t, ok := editor.TgtScan(sc)
+    if !ok {
+        return editor.Emsg(v, editor.TgtError)
+    }
+    sc.Blanks()
+    c1, c2 := v.Colptr, v.Colptr
+    if !sc.AtEnd() {
+        if _, c1, c2, ok = markCols(v, sc.Rest()); !ok {
             return editor.Failed()
         }
+        if c2 < c1 {
+            return editor.Emsg(v, "Nothing to mark")
+        }
     }
-    setBlock(v, kind, n[0], n[1], n[2], n[3])
+    if editor.TooFar(v, c2) {
+        return editor.Failed()
+    }
+    l1, l2, ok := markRange(v, t)
+    if !ok {
+        return editor.Failed()
+    }
+    SetBlock(v, "BOX", l1, utils.Imax(c1, 1), l2, c2)
     return editor.Succeed()
 }
 
-// setBlock marks a block of kind from line l1 column c1 to l2 c2.
-func setBlock(v *editor.View, kind string, l1, c1, l2, c2 int) {
+// SetBlock marks a block of kind from line l1 column c1 to l2 c2.
+func SetBlock(v *editor.View, kind string, l1, c1, l2, c2 int) {
     ResetBlock()
     Blk = &MBlock{v.Fd, v, kind, c1, c2}
     v.Marks["BLOCK1"] = l1
@@ -518,14 +607,14 @@ func markDrag(v *editor.View, r1, c1, r2, c2 int, box bool) {
         return
     }
     if x1 == 0 || x2 == 0 {
-        setBlock(v, "LINE", l1, 0, l2, 0)
+        SetBlock(v, "LINE", l1, 0, l2, 0)
         return
     }
     k := "STREAM"
     if box {
         k = "BOX"
     }
-    setBlock(v, k, l1, x1, l2, x2)
+    SetBlock(v, k, l1, x1, l2, x2)
 }
 
 // dragPos is the file line and column (0 in the prefix area) at screen
@@ -640,7 +729,7 @@ func BlockCopy(v *editor.View, s, which string) (string, bool) {
     v.Bykey = bykey
     ResetBlock()
     if !reset && LastPasted != nil {
-        setBlock(v, LastPasted.kind, LastPasted.l1, LastPasted.C1, LastPasted.l2, LastPasted.C2)
+        SetBlock(v, LastPasted.kind, LastPasted.l1, LastPasted.C1, LastPasted.l2, LastPasted.C2)
     }
     w := "copied"
     if which == "MOVE" {

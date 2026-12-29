@@ -266,7 +266,7 @@ func TestMoveWithinItsFile(t *testing.T) {
     old := editor.Ring
     editor.Ring = []*editor.View{src, dst}
     t.Cleanup(func() { editor.Ring = old })
-    testkit.Bc(src, "mark line 1 1")
+    testkit.MarkEnds(src, "LINE", 1, 0, 1, 0)
     _, ok := commands.BlockCopy(dst, "", "MOVE")
     testkit.Check(t, "MOVE BLOCK to another file: refused", testkit.LastMsg(dst, ok),
         "MOVE BLOCK moves within the block's file; COPY BLOCK copies it to another")
@@ -583,7 +583,7 @@ func TestSaveLinksAndRename(t *testing.T) {
 
     // cmdIedit profile QUIT calls journalEnd and blockForget
     testkit.WriteFile(t, d+"/xq.txt", "one\n")
-    testkit.WriteFile(t, d+"/xq.rc", "c/one/TWO/\nmark line 1 1\nqquit\n")
+    testkit.WriteFile(t, d+"/xq.rc", "c/one/TWO/\n:1 mark line 1\nqquit\n")
     orig := editor.LoadFile(d+"/other.txt", true)
     editor.Ring = []*editor.View{orig}
     t.Cleanup(func() { editor.Ring = nil; commands.ResetBlock() })
@@ -891,12 +891,12 @@ func TestCommandAndEdgeFixes(t *testing.T) {
 
     // R2-4: Partially overlapping vertical BOX moves are rejected without altering the file
     v = testkit.Aview(t, []string{"12345678", "abcdefgh", "ijklmnop"})
-    testkit.Bc(v, "mark box 2 2 3 3")
+    testkit.MarkEnds(v, "BOX", 2, 2, 3, 3)
     testkit.Check(t, "MOVE BLOCK BOX partial top overlap rejected", testkit.Bc(v, "move block", 1, 7), "ERROR The cursor is in the block")
     testkit.Check(t, "file intact after rejected partial BOX move", testkit.Joined(v), "12345678|abcdefgh|ijklmnop")
 
     v = testkit.Aview(t, []string{"12345678", "abcdefgh", "ijklmnop", "qrstuvwx"})
-    testkit.Bc(v, "mark box 2 2 3 3")
+    testkit.MarkEnds(v, "BOX", 2, 2, 3, 3)
     testkit.Check(t, "MOVE BLOCK BOX partial bottom overlap rejected", testkit.Bc(v, "move block", 3, 7), "ERROR The cursor is in the block")
     testkit.Check(t, "file intact after rejected partial bottom BOX move", testkit.Joined(v), "12345678|abcdefgh|ijklmnop|qrstuvwx")
 
@@ -919,7 +919,7 @@ func TestCommandAndEdgeFixes(t *testing.T) {
 
     // R2-25: SHIFT 0 BLOCK, quitRC --5, SET SYNONYM 2foo/123, SCHANGE unchanged, subn n<0
     v = testkit.Aview(t, []string{"abcd", "efgh"})
-    testkit.Bc(v, "mark box 1 1 2 2")
+    testkit.MarkEnds(v, "BOX", 1, 1, 2, 2)
     alt := v.Fd.Alt
     _, ok = editor.Command(v, "shift left 0 block", false, "")
     testkit.Check(t, "SHIFT 0 BLOCK succeeds without incrementing alt", ok && v.Fd.Alt == alt, true)

@@ -177,8 +177,8 @@ func TestShiftSpill(t *testing.T) {
         run("SHIFT RIGHT", func(v *editor.View) { testkit.Bc(v, "shift right 3 1") })
         run("prefix >", func(v *editor.View) { testkit.Pfx(v, testkit.Pin{L: 1, Text: ">3", Shadow: false}) })
         run("SHIFT BLOCK", func(v *editor.View) {
-            testkit.Bc(v, "mark line 1 1")
-            testkit.Bc(v, "mark line 1 1")
+            testkit.MarkEnds(v, "LINE", 1, 0, 1, 0)
+            testkit.MarkEnds(v, "LINE", 1, 0, 1, 0)
             testkit.Bc(v, "shift right 3 block")
         })
     }
@@ -426,7 +426,7 @@ func TestCommandOdds(t *testing.T) {
     old := editor.Ring
     editor.Ring = []*editor.View{a, b}
     t.Cleanup(func() { editor.Ring = old })
-    testkit.Bc(a, "mark line 1 1")
+    testkit.MarkEnds(a, "LINE", 1, 0, 1, 0)
     commands.RingRemove(a)
     testkit.Check(t, "the block goes with its file", commands.Blk == nil, true)
 }

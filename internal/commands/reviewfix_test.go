@@ -57,7 +57,7 @@ func TestTooFarColumns(t *testing.T) {
     testkit.Ut(t)
     v := testkit.Aview(t, []string{"abc", "def"})
     testkit.Check(t, "CLOCATE", testkit.Bc(v, "clocate :2147483647"), "ERROR Too far: column 2147483647 (at most 1000000)")
-    testkit.Check(t, "MARK BOX", testkit.Bc(v, "mark box 1 1 2 2147483647"), "ERROR Too far: column 2147483647 (at most 1000000)")
+    testkit.Check(t, "MARK BOX", testkit.Bc(v, ":1 mark box 1 :2147483647"), "ERROR Too far: column 2147483647 (at most 1000000)")
     testkit.Check(t, "SET ZONE", testkit.Bc(v, "set zone 1 2147483647"), "ERROR Too far: column 2147483647 (at most 1000000)")
     testkit.Check(t, "ZONE as it was", fmt.Sprint(v.ZoneL, v.ZoneR), "1 0")
 }
@@ -104,7 +104,7 @@ func TestBoxShiftTab(t *testing.T) {
     v := testkit.Aview(t, []string{"ab\tcdef"})
     v.Fd.Tabsin = 4
     v.Fd.Lines[0].Text = editor.TabExpand(v, "ab\tcdef")
-    testkit.Bc(v, "mark box 1 2 1 6")
+    testkit.MarkEnds(v, "BOX", 1, 2, 1, 6)
     testkit.Bc(v, "shift left 2 block")
     testkit.Check(t, "shifted, the line's length kept", fmt.Sprintf("%q", v.Lt(1)), fmt.Sprintf("%q", "a cd  ef"))
 }

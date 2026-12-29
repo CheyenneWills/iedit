@@ -201,8 +201,19 @@ COMMANDS
   MACRO name [args]
       Run a macro (NAME.iedit or NAME.xedit in the macro path, in any
       language; REXX macros use the interpreter chosen by SET REXX).
-  MARK Line|Stream|Box [l1 [c1] l2 [c2]]
-      Mark an end of the block at the cursor (or the whole block).
+  MARK Line [target] | MARK Stream [coltarget|CURsor] |
+      MARK Box [target [coltarget|CURsor]]
+      Without an operand: mark an end of the block at the cursor (then
+      again at the other end).  With one: mark the whole block from the
+      current line and the column pointer.  A line target takes the
+      lines DELETE would: MARK LINE 5 marks five lines, MARK LINE *
+      those to the end of the file, :1 MARK LINE * the whole file.  A
+      column target takes the characters CDELETE would: MARK STREAM
+      /;/ marks up to the next semicolon, even on a later line (with
+      SET STREAM ON); CURSOR, as in SPLIT and JOIN, is where the cursor
+      is.  MARK BOX takes the target's lines and the columns from the
+      column pointer up to the column target (default: the column
+      pointer's alone).
   MErge target1 target2 [col]
       Overlay the lines up to target1 onto those from target2 (at col;
       blanks preserve existing text), then delete them.

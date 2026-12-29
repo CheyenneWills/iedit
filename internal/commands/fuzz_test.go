@@ -120,7 +120,7 @@ func FuzzCommand(f *testing.F) {
         "c/fox/cat/ * *", "/the/ & ~/dog/", "-/quick/", ":3", "all /o/", "delete 2", "add 3", "join",
         "split 4", "copy 2 :4", "move 1 *", "dup 2 3", "upper *", "shift r 3 2", "sort * 1 5",
         "cinsert x", "cdelete :3", "clocate /o/", "overlay a b", "alter $ - 1 *", "merge 2 :3 2",
-        "count /o/ *", "find the", "nfind x", "tag /o/", "mark box 1 2 3 4", "fillbox *",
+        "count /o/ *", "find the", "nfind x", "tag /o/", "mark box 2 3", "fillbox *",
         "undo", "redo", "recover", "input hello", "replace new text", "type * 1 5", "`[a-z]+`",
         "c/x'66'/y/", "expand *", "compress 2", "spltjoin", "top", "bottom", "forward 2",
         "backward", "left 3", "right 0", "up 2", "next", "cursor file 2 3", "x/(o)/",

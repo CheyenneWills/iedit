@@ -332,7 +332,7 @@ func TestFreshReviewFixes(t *testing.T) {
     testkit.Check(t, "no-op SHIFT does not bump alt", v.Fd.Alt, 0)
     testkit.Pfx(v, testkit.Pin{L: 1, Text: ">2", Shadow: false})
     testkit.Check(t, "no-op prefix > does not bump alt", v.Fd.Alt, 0)
-    testkit.Bc(v, "mark line 1 1")
+    testkit.MarkEnds(v, "LINE", 1, 0, 1, 0)
     testkit.Bc(v, "shift right 2 block")
     testkit.Check(t, "no-op SHIFT BLOCK does not bump alt", v.Fd.Alt, 0)
 
@@ -342,13 +342,13 @@ func TestFreshReviewFixes(t *testing.T) {
     v.Fd.Tabsin = 8
     v.Ln(1).Text = editor.TabNormalize(v, "\tabc")
     v.Ln(2).Text = editor.TabNormalize(v, "\txyz")
-    testkit.Bc(v, "mark stream 1 3 2 5")
+    testkit.MarkEnds(v, "STREAM", 1, 3, 2, 5)
     blines, okB := commands.BlockLines()
     testkit.Check(t, "STREAM blockLines untabs ends", okB && blines[0] == "      abc" && blines[1] == "     ", true)
     v = testkit.Aview(t, []string{"\ta", "1234567890"})
     v.Fd.Tabsin = 4
     v.Ln(1).Text = editor.TabNormalize(v, "\ta")
-    testkit.Bc(v, "mark line 1 1")
+    testkit.MarkEnds(v, "LINE", 1, 0, 1, 0)
     v.Cur, v.Colptr, v.Aidpos = 2, 1, nil
     testkit.Bc(v, "overlaybox")
     testkit.Check(t, "OVERLAYBOX LINE with tab computes expanded width", editor.EncodeLine(v.Codec, editor.TabCompress(v.Lt(2))), "\ta67890")

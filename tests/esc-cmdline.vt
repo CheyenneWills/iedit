@@ -23,7 +23,7 @@ keys c-z
 screen
 keys esc
 keys ins
-text mark line 3 4
+text mark line *
 keys enter
 text query block
 keys enter

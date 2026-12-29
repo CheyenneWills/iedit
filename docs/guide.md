@@ -299,6 +299,9 @@ stream of text from one place to another, or a box of columns.
 
 - `MARK LINE`, `MARK STREAM` or `MARK BOX` at one end, then again at
   the other -- or drag with the mouse (hold Ctrl or Alt for a box).
+- Or give a target: `MARK LINE 5` marks five lines from the current
+  one, `:1 MARK LINE *` the whole file, `MARK STREAM /;/` up to the
+  next semicolon (`HELP MARK`).
 - `COPY BLOCK :20` and `MOVE BLOCK :20` copy or move it after line 20
   (any target); `DELETE BLOCK`, `UPPERCAS BLOCK`, `SHIFT LEFT n BLOCK`,
   `FILLBOX c` and `OVERLAYBOX` work on it; `RESET BLOCK` unmarks it.

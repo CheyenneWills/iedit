@@ -17,20 +17,65 @@ import (
     "iedit/internal/utils"
 )
 
-// The commands on the block: MARK with its ends given, FILLBOX, case,
+// MARK with operands: the lines of a target (as DELETE takes them), the
+// columns up to a column target (as CDELETE takes them).
+func TestMarkTargets(t *testing.T) {
+    testkit.Ut(t)
+    v := testkit.Aview(t, []string{"one two", "three four", "five six", "seven"})
+    mk := func(desc, c, want string) {
+        t.Helper()
+        r := testkit.Bc(v, c)
+        if strings.HasPrefix(r, "ERROR") {
+            testkit.Check(t, desc, r, want)
+            return
+        }
+        testkit.Check(t, desc, strings.TrimSuffix(testkit.Q(v, "block"), " /nonexistent/target_test"), want)
+    }
+    testkit.Bc(v, "top")
+    mk("MARK Line * from Top of File: the whole file", "mark line *", "BLOCK LINE 1 * 4 *")
+    testkit.Bc(v, ":2")
+    mk("MARK Line n: n lines from the current one", "mark line 2", "BLOCK LINE 2 * 3 *")
+    mk("MARK Line -1: the current line", "mark line -1", "BLOCK LINE 2 * 2 *")
+    mk("MARK Line /string/: up to the line found", "mark line /seven/", "BLOCK LINE 2 * 3 *")
+    mk("MARK Line :n: up to line n", "mark line :4", "BLOCK LINE 2 * 3 *")
+    mk("MARK Line 0: no lines", "mark line 0", "ERROR No line to mark")
+    mk("MARK Line with a bad target", "mark line 1 2", "ERROR Invalid operand: 2")
+    mk("MARK Line with no target found", "mark line /xyz/", "ERROR Target not found")
+    testkit.Bc(v, "clocate :3")
+    mk("MARK Stream n", "mark stream 4", "BLOCK STREAM 2 3 2 6")
+    mk("MARK Stream /string/ on a later line", "mark stream /six/", "BLOCK STREAM 2 3 3 5")
+    mk("MARK Stream -n: back from the column pointer", "mark stream -2", "BLOCK STREAM 2 1 2 2")
+    mk("MARK Stream at the column pointer", "mark stream :3", "ERROR Nothing to mark")
+    mk("MARK Box target coltarget", "mark box 2 3", "BLOCK BOX 2 3 3 5")
+    mk("MARK Box target: the column pointer's column", "mark box 2", "BLOCK BOX 2 3 3 3")
+    mk("MARK Box with the columns backward", "mark box 3 -1", "BLOCK BOX 2 2 4 2")
+    mk("target MARK: the whole file", ":1 mark line *", "BLOCK LINE 1 * 4 *")
+    // CURSOR: up to where the cursor is (from the column pointer, 3)
+    testkit.Bc(v, ":2")
+    cur := func(desc, c, want string, at ...int) {
+        t.Helper()
+        r := testkit.Bc(v, c, at...)
+        if strings.HasPrefix(r, "ERROR") {
+            testkit.Check(t, desc, r, want)
+            return
+        }
+        testkit.Check(t, desc, strings.TrimSuffix(testkit.Q(v, "block"), " /nonexistent/target_test"), want)
+    }
+    cur("MARK Stream CURSOR on this line", "mark stream cursor", "BLOCK STREAM 2 3 2 6", 2, 7)
+    cur("MARK Stream CURSOR on a later line", "mark stream cur", "BLOCK STREAM 2 3 4 2", 4, 3)
+    cur("MARK Stream CURSOR before the column pointer", "mark stream cursor", "BLOCK STREAM 1 2 2 2", 1, 2)
+    cur("MARK Box target CURSOR", "mark box 2 cursor", "BLOCK BOX 2 3 3 4", 3, 5)
+    cur("MARK Stream CURSOR off the file", "mark stream cursor", "ERROR The cursor is not on a line of the file")
+}
+
+// The commands on the block: FILLBOX, case,
 // SHIFT, DELETE, COPY, MOVE and OVERLAYBOX.
 func TestBlockCommands(t *testing.T) {
     testkit.Ut(t)
     testkit.InternalClip(t)
     const fid = " /nonexistent/target_test"
     v := testkit.Aview(t, []string{"abcdef", "ghijkl", "mnopqr", "stuvwx"})
-    testkit.Bc(v, "mark box 2 2 3 4")
-    testkit.Check(t, "MARK Box with the corners", testkit.Q(v, "block"), "BLOCK BOX 2 2 3 4"+fid)
-    testkit.Bc(v, "mark line 3 1")
-    testkit.Check(t, "MARK Line with the ends", testkit.Q(v, "block"), "BLOCK LINE 1 * 3 *"+fid)
-    testkit.Check(t, "MARK Line with a bad end", testkit.Bc(v, "mark line 1 9"), "ERROR There is no line 9")
-    testkit.Check(t, "MARK Box needs four", testkit.Bc(v, "mark box 1 2 3"), "ERROR Invalid operand: 1 2 3")
-    testkit.Bc(v, "mark box 2 2 3 4")
+    testkit.MarkEnds(v, "BOX", 2, 2, 3, 4)
     testkit.Check(t, "FILLBOX", testkit.Bc(v, "fillbox *"), "abcdef|g***kl|m***qr|stuvwx")
     testkit.Check(t, "FILLBOX two characters", testkit.Bc(v, "fillbox ab"), "ERROR Invalid operand: ab")
     commands.CmdUndo(v, "")
@@ -38,19 +83,19 @@ func TestBlockCommands(t *testing.T) {
     testkit.Check(t, "SHIFT RIGHT 1 BLOCK (BOX: in its columns)", testkit.Bc(v, "shift right 1 block"), "abcdef|g HIkl|m NOqr|stuvwx")
     testkit.Check(t, "SHIFT LEFT 2 BLOCK", testkit.Bc(v, "shift left 2 block"), "abcdef|gI  kl|mO  qr|stuvwx")
     commands.CmdUndo(v, "3")
-    testkit.Bc(v, "mark stream 1 5 2 2")
+    testkit.MarkEnds(v, "STREAM", 1, 5, 2, 2)
     testkit.Bc(v, "upper block")
     testkit.Check(t, "LOWERCASE BLOCK bad operand", testkit.Bc(v, "lowercas block x"), "ERROR Invalid operand: x")
     testkit.Check(t, "UPPERCASE BLOCK (STREAM)", testkit.Joined(v), "abcdEF|GHijkl|mnopqr|stuvwx")
     commands.CmdUndo(v, "")
-    testkit.Bc(v, "mark line 2 3")
+    testkit.MarkEnds(v, "LINE", 2, 0, 3, 0)
     testkit.Check(t, "SHIFT RIGHT 2 BLOCK (LINE)", testkit.Bc(v, "shift r 2 block"), "abcdef|  ghijkl|  mnopqr|stuvwx")
     commands.CmdUndo(v, "")
     testkit.Check(t, "DELETE BLOCK (LINE)", testkit.Bc(v, "delete block")+" "+testkit.Q(v, "block"), "abcdef|stuvwx BLOCK NONE")
     testkit.Check(t, "DELETE BLOCK with none", testkit.Bc(v, "del block"), "ERROR No marked block in this file")
     commands.CmdUndo(v, "")
     // COPY BLOCK: at the cursor; the copy becomes the block
-    testkit.Bc(v, "mark line 1 2")
+    testkit.MarkEnds(v, "LINE", 1, 0, 2, 0)
     testkit.Check(t, "COPY BLOCK (LINE) after the cursor's line", testkit.Bc(v, "copy block", 4, 3)+" "+testkit.Q(v, "block"),
         "abcdef|ghijkl|mnopqr|stuvwx|abcdef|ghijkl BLOCK LINE 5 * 6 *"+fid)
     testkit.Check(t, "COPY BLOCK RESET", testkit.Bc(v, "copy block reset", 0, 0)+" "+testkit.Q(v, "block"),
@@ -58,28 +103,28 @@ func TestBlockCommands(t *testing.T) {
     testkit.Check(t, "COPY BLOCK RES is not RESET", testkit.Bc(v, "copy block res"), "ERROR Invalid operand: res")
     // MOVE BLOCK
     v = testkit.Aview(t, []string{"one", "two", "three", "four", "five"})
-    testkit.Bc(v, "mark line 1 2")
+    testkit.MarkEnds(v, "LINE", 1, 0, 2, 0)
     testkit.Check(t, "MOVE BLOCK into itself", testkit.Bc(v, "move block", 1, 1), "ERROR The cursor is in the block")
     testkit.Check(t, "MOVE BLOCK (LINE) down", testkit.Bc(v, "move block", 4, 1)+" "+testkit.Q(v, "block"),
         "three|four|one|two|five BLOCK LINE 3 * 4 *"+fid)
     testkit.Check(t, "MOVE BLOCK (LINE) to the top", testkit.Bc(v, "move block", 0, 0), "one|two|three|four|five")
     v = testkit.Aview(t, []string{"abcdefgh", "ijklmnop", "qrstuvwx"})
-    testkit.Bc(v, "mark box 1 2 2 3")
+    testkit.MarkEnds(v, "BOX", 1, 2, 2, 3)
     testkit.Check(t, "MOVE BLOCK (BOX) right on its own lines", testkit.Bc(v, "move block", 1, 7)+" "+testkit.Q(v, "block"),
         "adefbcgh|ilmnjkop|qrstuvwx BLOCK BOX 1 5 2 6"+fid)
     testkit.Check(t, "MOVE BLOCK (BOX) inside", testkit.Bc(v, "move block", 2, 6), "ERROR The cursor is in the block")
     v = testkit.Aview(t, []string{"abcdef", "ghijkl"})
-    testkit.Bc(v, "mark stream 1 3 1 4")
+    testkit.MarkEnds(v, "STREAM", 1, 3, 1, 4)
     testkit.Check(t, "MOVE BLOCK (STREAM) along its line", testkit.Bc(v, "move block", 1, 6), "abecdf|ghijkl")
     // OVERLAYBOX
     v = testkit.Aview(t, []string{"abcdef", "ghijkl", "mnopqr"})
-    testkit.Bc(v, "mark box 1 1 2 2")
+    testkit.MarkEnds(v, "BOX", 1, 1, 2, 2)
     testkit.Check(t, "OVERLAYBOX (BOX) at the cursor", testkit.Bc(v, "overlaybox", 2, 4)+" "+testkit.Q(v, "block"),
         "abcdef|ghiabl|mnoghr BLOCK BOX 1 1 2 2"+fid)
     testkit.Check(t, "OVERLAYBOX past the end", testkit.Bc(v, "overlayb", 3, 8), "abcdef|ghiabl|mnoghr ab|       gh")
-    testkit.Bc(v, "mark line 1 1")
+    testkit.MarkEnds(v, "LINE", 1, 0, 1, 0)
     testkit.Check(t, "OVERLAYBOX (LINE)", testkit.Bc(v, "overlaybox", 2, 4), "abcdef|abcdef|mnoghr ab|       gh")
-    testkit.Bc(v, "mark stream 1 1 1 2")
+    testkit.MarkEnds(v, "STREAM", 1, 1, 1, 2)
     testkit.Check(t, "OVERLAYBOX (STREAM)", testkit.Bc(v, "overlaybox", 2, 4), "ERROR OVERLAYBOX needs a BOX or LINE block")
 }
 

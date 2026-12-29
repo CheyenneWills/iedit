@@ -17,7 +17,11 @@ keys enter
 text clipboard paste
 keys enter
 screen
-text mark box 6 2 7 3
+text :6 clocate :2
+keys enter
+text mark box 2 :4
+keys enter
+text clocate :1
 keys enter
 text clipboard copy
 keys enter

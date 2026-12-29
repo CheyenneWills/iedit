@@ -47,6 +47,11 @@ func InternalClip(t *testing.T) {
     t.Cleanup(func() { commands.ClipMode, commands.Clipboard = mode, nil; commands.ResetBlock() })
 }
 
+// MarkEnds marks a block of kind from line l1 column c1 to l2 c2.
+func MarkEnds(v *editor.View, kind string, l1, c1, l2, c2 int) {
+    commands.SetBlock(v, kind, l1, c1, l2, c2)
+}
+
 // CursorCol is the column of the file the cursor is in, or -1.
 func CursorCol(v *editor.View) int {
     if v.Cursor == nil || v.Cursor.Kind != "FIELD" {
