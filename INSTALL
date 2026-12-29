@@ -92,11 +92,12 @@ Build and install it into the tree (as the owner of the unpacked
 directory: root for /opt, yourself for ~/.local/opt; on FreeBSD, use
 gmake -- GNU make -- instead of make):
 
-    make -C /opt/iedit/src/rexx install                # for ooRexx
-    make -C /opt/iedit/src/rexx REXX=regina install    # for Regina
+    make -C /opt/iedit/src/rexx install
 
-It is built in src/rexx and installed in the tree's libexec/iedit,
-where bin/iedit looks for it.  If your interpreter is installed in a
+It is built for the interpreter installed: ooRexx if its rexx.h is
+found, else Regina (REXX=oorexx or REXX=regina chooses).  It is built
+in src/rexx and installed in the tree's libexec/iedit, where bin/iedit
+looks for it.  If your interpreter is installed in a
 non-standard location, pass its compiler and linker flags:
 
     R=/opt/ooRexx

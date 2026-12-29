@@ -1,19 +1,23 @@
 #  The REXX host for IEDIT macros: iedit-rexx-oorexx or iedit-rexx-regina.
 #
-#     make                 # for ooRexx (the default)
+#     make                 # for the interpreter installed
+#     make REXX=oorexx     # for ooRexx
 #     make REXX=regina     # for Regina
-#     make both
 #     make install         # into LIBEXECDIR (in an unpacked tarball,
 #                          # src/rexx: its libexec/iedit, by default)
 #
 #  The editor runs the one SET REXX (or the configuration file rexx)
 #  names, from this directory.
 
-REXX ?= oorexx
 CC ?= cc
+# (the one whose header the compiler finds: ooRexx's rexx.h, else
+# Regina's rexxsaa.h; the two cannot be installed together)
 CFLAGS ?= -O2 -Wall
 
 OOREXX_CFLAGS ?=
+REXX ?= $(shell printf '\043include <rexx.h>\n' | \
+	   $(CC) $(OOREXX_CFLAGS) -E -x c - >/dev/null 2>&1 \
+	   && echo oorexx || echo regina)
 OOREXX_LIBS ?= -lrexx -lrexxapi
 REGINA_CFLAGS ?= $(shell regina-config --cflags 2>/dev/null)
 REGINA_LIBS ?= $(shell regina-config --libs 2>/dev/null || echo -lregina)
@@ -23,8 +27,6 @@ INSTALL ?= install
 LIBEXECDIR ?= $(if $(wildcard ../../bin/iedit),$(abspath ../../libexec/iedit))
 
 all: iedit-rexx-$(REXX)
-
-both: iedit-rexx-oorexx iedit-rexx-regina
 
 iedit-rexx-oorexx: iedit-rexx.c
 	$(CC) $(CFLAGS) $(OOREXX_CFLAGS) -o $@ iedit-rexx.c $(OOREXX_LIBS)
@@ -42,4 +44,4 @@ install: all
 clean:
 	rm -f iedit-rexx-oorexx iedit-rexx-regina
 
-.PHONY: all both install clean
+.PHONY: all install clean

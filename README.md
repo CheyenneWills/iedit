@@ -98,8 +98,7 @@ programs are detected immediately (inotify on Linux, kqueue on macOS
 and the BSDs), or within two seconds for remote filesystems (NFS, AFS).
 
     make                      # builds ./iedit and ./iedit-synconv
-    make -C rexx              # the REXX host for ooRexx (optional)
-    make -C rexx REXX=regina  # ... or for Regina
+    make -C rexx              # the REXX host (optional)
     make test                 # go vet, unit and screen tests
 
 When run from its build directory, the editor finds its grammars,
