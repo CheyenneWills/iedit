@@ -50,7 +50,7 @@ KEYS = {
     'c-]': b'\x1d', 'a-s': b'\x1bs',
     # (modified keys, as xterm sends them: CSI 1;m X and CSI n;m ~)
     's-up': b'\x1b[1;2A', 'a-up': b'\x1b[1;3A', 'c-up': b'\x1b[1;5A', 'c-down': b'\x1b[1;5B',
-    'c-home': b'\x1b[1;5H', 'c-end': b'\x1b[1;5F', 'a-s-left': b'\x1b[1;4D',
+    'c-home': b'\x1b[1;5H', 'a-home': b'\x1b[1;3H', 'c-end': b'\x1b[1;5F', 'a-s-left': b'\x1b[1;4D',
     'c-s-del': b'\x1b[3;6~', 'c-pgdn': b'\x1b[6;5~', 'c-f5': b'\x1b[15;5~',
 }
 # Ctrl-A .. Ctrl-Z (those not named above: c-i is Tab, c-m Enter), and

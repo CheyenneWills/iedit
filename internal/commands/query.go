@@ -1198,10 +1198,14 @@ func keyBindings(v *editor.View) map[string]string {
         t[k] = f
     }
     for k, c := range screen.KeymapOf(v).Cmd {
+        m := ""
+        if x := screen.KeymapOf(v).Mode[k]; x != "" {
+            m = x + " "
+        }
         if sep, ok := screen.KeymapOf(v).Sep[k]; ok {
-            t[k] = "KEYDEF " + editor.ToUTF8(v, sep) + " " + editor.ToUTF8(v, c)
+            t[k] = "KEYDEF " + m + editor.ToUTF8(v, sep) + " " + editor.ToUTF8(v, c)
         } else {
-            t[k] = "COMMAND " + editor.ToUTF8(v, c)
+            t[k] = "COMMAND " + m + editor.ToUTF8(v, c)
         }
     }
     return t

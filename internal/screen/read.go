@@ -123,7 +123,10 @@ func scrKey(k string) string {
     if k == "PASTE" {
         return scrPasteKey()
     }
-    if _, ok := editor.Scr.Keycmd[k]; ok {
+    if c, ok := editor.Scr.Keycmd[k]; ok {
+        if r, local := scrLocalKey(c, "KEY:"+k); local {
+            return r
+        }
         return "KEY:" + k
     }
     if fn := KeyFunction(k); fn != "" {
@@ -297,19 +300,28 @@ func scrEditKey(fn string) string {
 // cursor is: TABKEY, NULLKEY or COPYKEY there (the file's setting) are
 // done here ("" to read on); else r ends the read.
 func scrAidKey(r string) string {
-    switch editor.LocalPf(viewAtCursor(), r) {
-    case "TABKEY":
-        if scrTabkey() {
-            return "TABPUSH"
-        }
-        return ""
-    case "NULLKEY":
-        return ""
-    case "COPYKEY":
-        Beep()
-        return ""
+    if x, local := scrLocalKey(editor.LocalPf(viewAtCursor(), r), r); local {
+        return x
     }
     return r
+}
+
+// scrLocalKey does key definition d here if it is TABKEY, NULLKEY or
+// COPYKEY (and whether it was): what ends the read, "" to read on.
+func scrLocalKey(d, r string) (string, bool) {
+    switch d {
+    case "TABKEY":
+        if scrTabkey() {
+            return "TABPUSH", true
+        }
+        return "", true
+    case "NULLKEY":
+        return "", true
+    case "COPYKEY":
+        Beep()
+        return "", true
+    }
+    return r, false
 }
 
 // scrOtherKey handles any other key: Esc (on the command line, clear it;

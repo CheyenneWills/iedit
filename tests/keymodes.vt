@@ -1,0 +1,65 @@
+# vt: -r 10 -c 50
+# setup: printf 'one\ntwo\nthree\nfour\nfive\n' > f.txt
+# edit: f.txt
+# covers: internal/commands/set.go internal/commands/aid.go internal/commands/cmds.go
+# SET KEY ... COMMAND takes SET Fn's modes.  A-HOME given CURSOR HOME
+# goes from the file area to the command line and back to where the
+# cursor was.  Then C-T given TOP with "next" typed on the command line:
+# BEFORE (TOP, then NEXT: line 1), AFTER (NEXT, then TOP: line 0), ONLY
+# (TOP; "next" kept on the command line), IGNORE (only NEXT, the
+# command line not being empty).  QUERY KEY shows the mode.  Last,
+# TABKEY given to a key.
+text set key a-home command cursor home
+keys enter
+text :3
+keys enter
+keys up up right right
+cursor
+keys a-home
+cursor
+keys a-home
+cursor
+keys f12
+text set key c-t command before top
+keys enter
+text :3
+keys enter
+text next
+keys c-t
+text query line
+keys enter
+screen
+text set key c-t command after top
+keys enter
+text next
+keys c-t
+text query line
+keys enter
+screen
+text set key c-t command only top
+keys enter
+text :3
+keys enter
+text next
+keys c-t
+screen
+keys esc
+text set key c-t command ignore top
+keys enter
+text :3
+keys enter
+text next
+keys c-t
+text query line
+keys enter
+text query key c-t
+keys enter
+screen
+# TABKEY on a key SET KEY gives it: to the next TABS column (1 5 10 ...)
+# at once, as on F4
+text set key c-t command tabkey
+keys enter
+keys up up
+cursor
+keys c-t
+cursor

@@ -29,7 +29,7 @@ func KeymapOf(v *editor.View) *editor.KeyMap {
 // UseKeys makes the screen read keys with km: the file's the cursor is
 // in.
 func UseKeys(km *editor.KeyMap) {
-    editor.Scr.Aidkeys, editor.Scr.Keyfunc, editor.Scr.Keycmd, editor.Scr.Keysep = km.Aid, km.Fn, km.Cmd, km.Sep
+    editor.Scr.Aidkeys, editor.Scr.Keyfunc, editor.Scr.Keycmd, editor.Scr.Keysep, editor.Scr.Keymode = km.Aid, km.Fn, km.Cmd, km.Sep, km.Mode
 }
 
 // scrKeyGiven: has key k been given something here -- an attention, a
@@ -43,7 +43,7 @@ func scrKeyGiven(k string) bool {
 
 // scrKeys is the keys the screen reads with now.
 func scrKeys() *editor.KeyMap {
-    return &editor.KeyMap{Aid: editor.Scr.Aidkeys, Fn: editor.Scr.Keyfunc, Cmd: editor.Scr.Keycmd, Sep: editor.Scr.Keysep}
+    return &editor.KeyMap{Aid: editor.Scr.Aidkeys, Fn: editor.Scr.Keyfunc, Cmd: editor.Scr.Keycmd, Sep: editor.Scr.Keysep, Mode: editor.Scr.Keymode}
 }
 
 // ScrKeysInit: the keys as they are to begin with.
@@ -73,6 +73,7 @@ func ScrKeysInit() {
 
     editor.Scr.Keycmd = map[string]string{}
     editor.Scr.Keysep = map[string]string{}
+    editor.Scr.Keymode = map[string]string{}
     editor.Scr.Keycmd["C-C"] = "CLIPBOARD COPY"
     editor.Scr.Keycmd["C-X"] = "CLIPBOARD CUT"
     editor.Scr.Keycmd["C-V"] = "CLIPBOARD PASTE"

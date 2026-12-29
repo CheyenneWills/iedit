@@ -212,6 +212,7 @@ type scrState struct {
     Keyfunc map[string]string
     Keycmd  map[string]string
     Keysep  map[string]string
+    Keymode map[string]string
     Chord   string
 
     // the mouse: a drag's start (row, col, mods) and where it has got to,

@@ -437,7 +437,11 @@ Reference: `HELP SET OPTIONS`, `HELP SET COLOR`, `HELP SET MSGLINE`.
   `ONLY`, or `IGNORE`; `SET PF5` is the same).
 - `SET KEY C-P COMMAND FUZZY` makes any key run a command -- the
   cursor keys and F keys with Ctrl, Alt or Shift too (`SET KEY C-HOME
-  COMMAND TOP`); one given nothing acts as the key without them.
+  COMMAND TOP`); one given nothing acts as the key without them.  It
+  takes the same `BEFORE`, `AFTER`, `ONLY` and `IGNORE`, but without
+  one it is `ONLY`: what you have typed on the command line stays.
+  `SET KEY A-HOME COMMAND CURSOR HOME` puts F12's jump between the
+  command line and the text on Alt-Home.
 - Keys -- function and PA keys, ENTER, and those SET KEY and KEYDEF
   give -- are the file's: set in one file, they change only it.  The
   profile runs for each file, so set them there for every file.

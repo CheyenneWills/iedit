@@ -619,7 +619,8 @@ SET OPTIONS
       only if the command line is empty (IGNORE).  TABKEY: to the next
       TABS column; NULLKEY and COPYKEY do nothing here.  SET F2 SOS
       LINEADD; SET Fn alone: the key does nothing.  The same keys with
-      Ctrl or Alt: SET KEY (C-F5, A-S-F1).  A key's commands (SET Fn,
+      Ctrl or Alt, and any other key: SET KEY ... COMMAND, which takes
+      the same modes (C-F5, A-S-F1, A-HOME).  A key's commands (SET Fn,
       SET KEY, SET KEYDEF) leave the current line unchanged regardless
       of STAY, unless moving it is what they are for (a target, NEXT,
       FORWARD, FIND ..., or a macro) or it is deleted.  QUERY Fn shows
@@ -653,7 +654,8 @@ SET OPTIONS
       SET INDENT 4.
   JOURnal ON|OFF
       (file) Keep a journal of unsaved changes.
-  KEY [context] name [function] | KEY [context] name COMMAND text
+  KEY [context] name [function] |
+      KEY [context] name COMMAND [BEFORE|AFTER|ONLY|IGNORE] text
       (file) What a key does -- with a context, applies only where the
       cursor is (for a mouse button, the pointer):
         FILEAREA (FILEA)  the text, Top and End of File, hex columns,
@@ -699,14 +701,20 @@ SET OPTIONS
       ESC (on the command line clearing it, in the file area RESET ALL)
       and the keys of lists and overlays are fixed.
 
-      COMMAND text: run an editor command, as SET KEY C-A COMMAND SOS
-      LINEADD -- or several, split at the LINEND character as it is
-      when the key is pressed (give the key with LINEND OFF, use it with
-      LINEND ON).  The command runs where the cursor is, which stays
-      there; ? alone brings back the commands one by one, as F6 does.
-      A macro's name runs the macro.  KEY name alone restores the key's
-      default (Enter is Enter; UP moves the cursor; a function key runs
-      its initial command).
+      COMMAND text: what SET Fn gives a function key, for any key: an
+      editor command or a macro's name, as SET KEY A-HOME COMMAND
+      CURSOR HOME.  It runs where the cursor is, which stays there
+      unless the command moves it.  BEFORE, AFTER and IGNORE run it
+      with what is typed on the command line, as for SET Fn; ONLY, the
+      default here, leaves the command line as it is.  (SET Fn's
+      default is BEFORE; a key such as Ctrl-C should not run what is
+      typed.)  ? brings back the commands one by one, as F6 does;
+      TABKEY, NULLKEY, COPYKEY and SCHANGE n work as on a function key.
+      Several commands: the text is split at the LINEND character as
+      it is when the key is pressed (give the key with LINEND OFF, use
+      it with LINEND ON); or use SET KEYDEF.  KEY name alone restores
+      the key's default (Enter is Enter; UP moves the cursor; a
+      function key runs its initial command).
 
       Names: C-A..C-Z A-x ENTER A-ENTER TAB BTAB C-TAB A-TAB F1..F12
       S-F1..S-F12 (or XEDIT's PF1..PF24, or F13..F24) UP DOWN ...
@@ -722,11 +730,16 @@ SET OPTIONS
       A chord is two names with a comma: SET KEY A-S,A-1 COMMAND TOP.
       Its first key then waits for the second (it shows A-S-; Esc
       forgets it), and alone does nothing.
-  KEYDef [context] name c text | KEYDef [context] name
-      (file) Key name runs the commands in text, separated by character
-      c whatever LINEND is: SET KEYDEF C-A ; TOP; LOCATE /x/.  QUERY KEY
-      shows it.  KEYDEF name alone: the default again.  A context as for
-      SET KEY.
+  KEYDef [context] name [BEFORE|AFTER|ONLY|IGNORE] c text |
+      KEYDef [context] name
+      (file) SET KEY name COMMAND for several commands, separated by a
+      character of the key's own: c, given first.  SET KEYDEF C-A ;
+      TOP; LOCATE /x/ runs TOP, then LOCATE, whatever LINEND is when the
+      key is pressed; SET KEY COMMAND splits its text at the LINEND
+      character as it is then (and not at all with LINEND OFF), so
+      SET KEYDEF is the one for a profile.  Otherwise the two are the
+      same: the modes (ONLY by default), contexts and names as for SET
+      KEY.  QUERY KEY shows it.  KEYDEF name alone: the default again.
   LASTLorc [text]
       (view) What SCHANGE takes as the last LOCATE, CLOCATE or CHANGE.
   LINEJoin ON|OFF

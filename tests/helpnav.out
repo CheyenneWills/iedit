@@ -17,32 +17,32 @@
 +----------------------------------------------------------------------------+
 | sample.txt  Size=5 Line=0 Col=1 Alt=0                                      |
 | ┌ Messages ──────────────────────────────────────────────────────────────┐ |
-| │   KEY [context] name [function] | KEY [context] name COMMAND text      │ |
+| │   KEY [context] name [function] |                                      │ |
+| │       KEY [context] name COMMAND [BEFORE|AFTER|ONLY|IGNORE] text       │ |
 | │       (file) What a key does -- with a context, applies only where the │ |
 | │       cursor is (for a mouse button, the pointer):                     │ |
-| │         FILEAREA (FILEA)  the text, Top and End of File, hex columns,  │ |
-|=│                           input mode                                   │ |
-| │         PREFIX (PRE)      the prefix area                              │7|
+|=│         FILEAREA (FILEA)  the text, Top and End of File, hex columns,  │ |
+| │                           input mode                                   │7|
+|=│         PREFIX (PRE)      the prefix area                              │ |
 |=│         CMDLINE (CMDL)    the command line                             │ |
 |=│         RESERVED (RES)    reserved lines (SET RESERVED)                │ |
-|=│         SHADOW (SHAD)     shadow lines                                 │ |
-|=│         GUTTER (GUT)      git's markers and the folding marks          │a|
-|=└ 1-10 of 69 -- Esc close  / search  : help ─────────────────────────────┘ |
+|=│         SHADOW (SHAD)     shadow lines                                 │a|
+|=└ 1-10 of 76 -- Esc close  / search  : help ─────────────────────────────┘ |
 |                                                          I E D I T  1 File |
 +----------------------------------------------------------------------------+
 +----------------------------------------------------------------------------+
 | sample.txt  Size=5 Line=0 Col=1 Alt=0                                      |
 | ┌ Messages ──────────────────────────────────────────────────────────────┐ |
-| │   KEY [context] name [function] | KEY [context] name COMMAND text      │ |
+| │   KEY [context] name [function] |                                      │ |
+| │       KEY [context] name COMMAND [BEFORE|AFTER|ONLY|IGNORE] text       │ |
 | │       (file) What a key does -- with a context, applies only where the │ |
 | │       cursor is (for a mouse button, the pointer):                     │ |
-| │         FILEAREA (FILEA)  the text, Top and End of File, hex columns,  │ |
-|=│                           input mode                                   │ |
-| │         PREFIX (PRE)      the prefix area                              │7|
+|=│         FILEAREA (FILEA)  the text, Top and End of File, hex columns,  │ |
+| │                           input mode                                   │7|
+|=│         PREFIX (PRE)      the prefix area                              │ |
 |=│         CMDLINE (CMDL)    the command line                             │ |
 |=│         RESERVED (RES)    reserved lines (SET RESERVED)                │ |
-|=│         SHADOW (SHAD)     shadow lines                                 │ |
-|=│         GUTTER (GUT)      git's markers and the folding marks          │a|
+|=│         SHADOW (SHAD)     shadow lines                                 │a|
 |=└ No help for nosuchtopic ───────────────────────────────────────────────┘ |
 |                                                          I E D I T  1 File |
 +----------------------------------------------------------------------------+

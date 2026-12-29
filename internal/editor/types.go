@@ -433,9 +433,26 @@ func Succeed() (string, bool) { return "", true }
 func Failed() (string, bool)  { return "", false }
 
 // KeyMap is what the keyboard's keys do: an attention (AID), a function,
-// or commands (with the character that separates them, KEYDEF).
+// or commands (with the character that separates them, KEYDEF, and when
+// they run with what is on the command line: BEFORE, AFTER, ONLY --
+// the default -- or IGNORE, as for a PF key).
 type KeyMap struct {
-    Aid, Fn, Cmd, Sep map[string]string
+    Aid, Fn, Cmd, Sep, Mode map[string]string
+}
+
+// ForgetCmd: key k is given no commands.
+func (km *KeyMap) ForgetCmd(k string) {
+    delete(km.Cmd, k)
+    delete(km.Sep, k)
+    delete(km.Mode, k)
+}
+
+// CmdMode is when key k's commands run with the command line's.
+func (km *KeyMap) CmdMode(k string) string {
+    if m := km.Mode[k]; m != "" {
+        return m
+    }
+    return "ONLY"
 }
 
 func (km *KeyMap) Copy() *KeyMap {
@@ -446,5 +463,5 @@ func (km *KeyMap) Copy() *KeyMap {
         }
         return n
     }
-    return &KeyMap{c(km.Aid), c(km.Fn), c(km.Cmd), c(km.Sep)}
+    return &KeyMap{c(km.Aid), c(km.Fn), c(km.Cmd), c(km.Sep), c(km.Mode)}
 }

@@ -34,10 +34,13 @@ func CmdCursor(v *editor.View, s string) (string, bool) {
         if tooMany(0) {
             return editor.BadOperand(v, strings.Join(w, " "))
         }
+        // (to the command line said outright, not left to where the
+        // cursor goes by default: a key SET KEY gives commands leaves
+        // it where it was)
         if v.Aidfld != nil && v.Aidfld.Id.Kind == editor.FkCmd {
             v.Cursor = v.Filepos
         } else {
-            v.Cursor = nil
+            v.Cursor = editor.FieldCursor(editor.Fid(editor.FkCmd), 1)
         }
         return editor.Succeed()
     }

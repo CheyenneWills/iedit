@@ -1,6 +1,7 @@
 package screen_test
 
 import (
+    "fmt"
     "os"
     "strings"
     "testing"
@@ -59,6 +60,39 @@ func TestFKeyCanon(t *testing.T) {
     testkit.Check(t, "SET F7", testkit.Pfshow(v, "PF7"), "BEFORE next 3")
     r, _ := commands.QueryGet(v, "F7")
     testkit.Check(t, "QUERY F7", r.Title+" "+strings.Join(r.Vals, " "), "F7 BEFORE next 3")
+}
+
+// SET KEY ... COMMAND and SET KEYDEF take SET Fn's modes (BEFORE, AFTER,
+// ONLY, IGNORE; ONLY when none is given), QUERY KEY shows them and takes
+// them back, and a key can be TABKEY, NULLKEY or COPYKEY.
+func TestKeyModes(t *testing.T) {
+    testkit.Ut(t)
+    v := testkit.Aview(t, testkit.RepeatLines(3, "a"))
+    for _, c := range []struct{ set, want string }{
+        {"KEY C-T COMMAND BEFORE top", "C-T COMMAND BEFORE top"},
+        {"KEY C-T COMMAND after top", "C-T COMMAND AFTER top"},
+        {"KEY C-T COMMAND top", "C-T COMMAND top"},
+        {"KEY C-T COMMAND ONLYX", "C-T COMMAND ONLYX"},
+        {"KEYDEF C-T IGNORE ; top; next", "C-T KEYDEF IGNORE ; top; next"},
+        {"KEYDEF C-T ; top", "C-T KEYDEF ; top"},
+        {"KEY C-T COMMAND tabkey", "C-T COMMAND TABKEY"},
+    } {
+        _, ok := commands.SetCommand(v, c.set)
+        testkit.Check(t, "SET "+c.set, fmt.Sprint(ok, " ", qKeyText(v, "C-T")), "true "+c.want)
+    }
+    commands.SetCommand(v, "KEY CMDLINE C-T COMMAND ONLY ?")
+    testkit.Check(t, "a mode in a context", testkit.Q(v, "key cmdline c-t"), "KEY CMDLINE C-T COMMAND ONLY ?")
+    // (what QUERY KEY shows, given back, is the same setting)
+    commands.SetCommand(v, "KEY C-T")
+    commands.SetCommand(v, "KEY C-T COMMAND AFTER top")
+    commands.SetCommand(v, "KEY "+qKeyText(v, "C-T"))
+    testkit.Check(t, "QUERY KEY given back", qKeyText(v, "C-T"), "C-T COMMAND AFTER top")
+    km := screen.KeymapOf(v)
+    testkit.Check(t, "the mode kept", km.CmdMode("C-T"), "AFTER")
+    commands.SetCommand(v, "KEY C-T COMMAND top")
+    testkit.Check(t, "no mode: ONLY", km.CmdMode("C-T"), "ONLY")
+    _, ok := commands.SetCommand(v, "KEY C-T COMMAND BEFORE")
+    testkit.Check(t, "a mode and no command", fmt.Sprint(ok, " ", testkit.MsgOf(v)), "false Missing operand(s)")
 }
 
 func qKeyText(v *editor.View, k string) string {

@@ -395,19 +395,16 @@ func aidKey(v *editor.View, a *editor.Aid) (string, bool, bool) {
             v.Bykey = true
             var r string
             // (split at LINEND's character as it is now, or at SET
-            // KEYDEF's own)
-            if c, ok := screen.KeymapOf(v).Cmd[a.Key[4:]]; ok {
-                // (the current line stays, unless moving it is the
-                // command's purpose: keyline.go)
-                if sep, ok := screen.KeymapOf(v).Sep[a.Key[4:]]; ok {
-                    l := editor.SplitCommands(c, sep)
-                    r, _ = KeyKeepLine(v, l, func() (string, bool) { return editor.RunCommands(v, l) })
-                } else if utils.TrimBoth(c) == "?" {
-                    // (each press one command further back, as PF6)
-                    r, _ = editor.Recall(v, v.Cmdtext)
-                } else {
-                    r, _ = KeyKeepLine(v, editor.LinendSplit(v, c), func() (string, bool) { return editor.RunLines(v, c) })
-                }
+            // KEYDEF's own; with the command line as the mode says, ONLY
+            // by default: the current line stays, unless moving it is
+            // the command's purpose, keyline.go; ? alone, each press one
+            // command further back, as F6)
+            k := a.Key[4:]
+            km := screen.KeymapOf(v)
+            if c, ok := km.Cmd[k]; ok {
+                cmd := v.Cmdtext
+                v.Cmdtext = ""
+                r, _ = keyRun(v, km.CmdMode(k), c, km.Sep[k], cmd)
             }
             v.Bykey = false
             if v.Cursor == nil {
@@ -424,9 +421,16 @@ func aidKey(v *editor.View, a *editor.Aid) (string, bool, bool) {
 // the key's (the command line kept), or the key's only if the command
 // line is empty (IGNORE) -- for a key pressed, and for SOS PFn.
 func pfRun(v *editor.View, pfcmd *editor.PfDef, cmd string) (string, bool) {
+    return keyRun(v, pfcmd.Mode, pfcmd.Str, "", cmd)
+}
+
+// keyRun runs a key's commands, text, with cmd on the command line, as
+// mode says (pfRun) -- for a PF or PA key, and for a key SET KEY or
+// KEYDEF gives commands (split at character sep, if not "").
+func keyRun(v *editor.View, mode, text, sep, cmd string) (string, bool) {
     // SCHANGE takes a CHANGE command from the command line
-    {
-        sc := utils.Scan(pfcmd.Str)
+    if sep == "" {
+        sc := utils.Scan(text)
         sc.Blanks()
         w, _ := sc.Many(utils.CsLetters)
         if utils.Abbrev(w, "SCHANGE", 7) {
@@ -434,22 +438,29 @@ func pfRun(v *editor.View, pfcmd *editor.PfDef, cmd string) (string, bool) {
         }
     }
     v.Sch = nil
-    switch pfcmd.Mode {
+    run := func() (string, bool) { return runPfkey(v, text, cmd) }
+    if sep != "" {
+        run = func() (string, bool) {
+            l := editor.SplitCommands(text, sep)
+            return KeyKeepLine(v, l, func() (string, bool) { return editor.RunCommands(v, l) })
+        }
+    }
+    switch mode {
     case "ONLY":
         v.Cmdtext = cmd
-        return runPfkey(v, pfcmd.Str, cmd)
+        return run()
     case "IGNORE":
         if utils.Trim(cmd) != "" {
             return editor.RunCmdline(v, cmd)
         }
-        return runPfkey(v, pfcmd.Str, cmd)
+        return run()
     case "AFTER":
         if r, ok := editor.RunCmdline(v, cmd); ok && editor.EndsEditing(r) {
             return r, ok
         }
-        return runPfkey(v, pfcmd.Str, cmd)
+        return run()
     default:
-        if r, ok := runPfkey(v, pfcmd.Str, cmd); ok && editor.EndsEditing(r) {
+        if r, ok := run(); ok && editor.EndsEditing(r) {
             return r, ok
         }
         return editor.RunCmdline(v, cmd)

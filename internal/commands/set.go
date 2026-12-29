@@ -233,8 +233,7 @@ func setAidkey(v *editor.View, s, kind string, most int) (string, bool) {
         for k, a := range km.Aid {
             if a == kind+n {
                 delete(km.Fn, k)
-                delete(km.Cmd, k)
-                delete(km.Sep, k)
+                km.ForgetCmd(k)
             }
         }
     }
@@ -309,7 +308,7 @@ func SetScope(v *editor.View, s string) (string, bool) {
     return editor.BadOperand(v, s)
 }
 
-// setKey: KEY name [function] | KEY name COMMAND text.
+// setKey: KEY name [function] | KEY name COMMAND [mode] text.
 // keyChordNote says what giving key (or chord) k something does to a
 // key that starts chords: alone, it does nothing.
 func keyChordNote(v *editor.View, k string) {
@@ -322,9 +321,9 @@ func keyChordNote(v *editor.View, k string) {
     }
 }
 
-// SetKeydef: KEYDEF name c commands -- key name runs the commands,
-// separated by character c whatever LINEND is (as THE's DEFINE does
-// with its LINEND character); KEYDEF name alone: the default again.
+// SetKeydef: KEYDEF name [BEFORE|AFTER|ONLY|IGNORE] c commands -- key
+// name runs the commands, separated by character c whatever LINEND is;
+// KEYDEF name alone: the default again.
 func SetKeydef(v *editor.View, s string) (string, bool) {
     ctx, s := screen.KeyContextSplit(s)
     sc := utils.Scan(s)
@@ -340,6 +339,7 @@ func SetKeydef(v *editor.View, s string) (string, bool) {
     if e := screen.KeyName(k); e != "" {
         return editor.Emsg(v, e)
     }
+    mode := keyModeWord(sc)
     c, _ := sc.Move(1)
     if !sc.AtEnd() && !sc.Match(" ") {
         return editor.BadOperand(v, s)
@@ -352,9 +352,37 @@ func SetKeydef(v *editor.View, s string) (string, bool) {
     k = keyGiven(v, ctx, k)
     keyChordNote(v, k)
     delete(km.Fn, k)
+    km.ForgetCmd(k)
     km.Cmd[k] = cmd
     km.Sep[k] = c
+    if mode != "" {
+        km.Mode[k] = mode
+    }
     return editor.Succeed()
+}
+
+// keyModeWord is the word BEFORE, AFTER, ONLY or IGNORE at sc, if it is
+// there, and the blanks after it (as SET Fn takes it), else "".
+func keyModeWord(sc *utils.Scanner) string {
+    p := sc.Pos
+    w, _ := sc.Many(utils.CsLetters)
+    w = utils.Upper(w)
+    if (w == "BEFORE" || w == "AFTER" || w == "ONLY" || w == "IGNORE") && (sc.AtEnd() || sc.Peek() == ' ') {
+        sc.Blanks()
+        return w
+    }
+    sc.Pos = p
+    return ""
+}
+
+// keySpecial is command text cmd, TABKEY, NULLKEY or COPYKEY in
+// capitals (what a key does without an attention, as for SET Fn).
+func keySpecial(cmd string) string {
+    switch u := utils.Upper(utils.TrimBoth(cmd)); u {
+    case "TABKEY", "NULLKEY", "COPYKEY":
+        return u
+    }
+    return cmd
 }
 
 // keyGiven: key k is being given something for context ctx ("" for
@@ -380,9 +408,8 @@ func keyDropDefaults(v *editor.View, k string) {
         if f, ok := km.Fn[q]; ok && base.Fn[q] == f {
             delete(km.Fn, q)
         }
-        if x, ok := km.Cmd[q]; ok && base.Cmd[q] == x && km.Sep[q] == base.Sep[q] {
-            delete(km.Cmd, q)
-            delete(km.Sep, q)
+        if x, ok := km.Cmd[q]; ok && base.Cmd[q] == x && km.Sep[q] == base.Sep[q] && km.Mode[q] == base.Mode[q] {
+            km.ForgetCmd(q)
         }
     }
 }
@@ -419,6 +446,7 @@ func SetKey(v *editor.View, s string) (string, bool) {
         f, _ := sc.Many(utils.CsLetters)
         if utils.Upper(f) == "COMMAND" {
             sc.Blanks()
+            mode := keyModeWord(sc)
             cmd := sc.TabEnd()
             if utils.Trim(cmd) == "" {
                 return editor.MissingOperand(v)
@@ -429,8 +457,11 @@ func SetKey(v *editor.View, s string) (string, bool) {
             k = keyGiven(v, ctx, k)
             keyChordNote(v, k)
             delete(km.Fn, k)
-            delete(km.Sep, k)
-            km.Cmd[k] = cmd
+            km.ForgetCmd(k)
+            km.Cmd[k] = keySpecial(cmd)
+            if mode != "" {
+                km.Mode[k] = mode
+            }
             return editor.Succeed()
         }
     }
@@ -448,15 +479,13 @@ func SetKey(v *editor.View, s string) (string, bool) {
         if ctx != "" {
             q := ctx + ":" + k
             delete(km.Fn, q)
-            delete(km.Cmd, q)
-            delete(km.Sep, q)
+            km.ForgetCmd(q)
             return editor.Succeed()
         }
         // (no function or command: the key's own -- Enter is Enter, UP
         // moves the cursor up)
         delete(km.Fn, k)
-        delete(km.Cmd, k)
-        delete(km.Sep, k)
+        km.ForgetCmd(k)
         keyDropDefaults(v, k)
         // (a PF key: its initial setting again)
         if a := keyAid(v, k); a != "" {
@@ -477,8 +506,7 @@ func SetKey(v *editor.View, s string) (string, bool) {
         return editor.BadOperand(v, w[1])
     }
     k = keyGiven(v, ctx, k)
-    delete(km.Cmd, k)
-    delete(km.Sep, k)
+    km.ForgetCmd(k)
     keyChordNote(v, k)
     km.Fn[k] = f
     return editor.Succeed()

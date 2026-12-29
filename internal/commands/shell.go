@@ -209,10 +209,14 @@ func KeyMeaning(v *editor.View, k string) string {
         return "function " + f + keyFuncNote(f)
     }
     if c, ok := screen.KeymapOf(v).Cmd[k]; ok {
-        if sep, ok := screen.KeymapOf(v).Sep[k]; ok {
-            return "commands, separated by " + sep + ": " + c
+        m := ""
+        if x := screen.KeymapOf(v).Mode[k]; x != "" {
+            m = x + " "
         }
-        return "command " + c
+        if sep, ok := screen.KeymapOf(v).Sep[k]; ok {
+            return "commands, separated by " + sep + ": " + m + c
+        }
+        return "command " + m + c
     }
     if a, ok := screen.KeymapOf(v).Aid[k]; ok {
         if d := editor.KeysOf(v)[a]; d != nil {
