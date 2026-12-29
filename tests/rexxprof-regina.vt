@@ -1,0 +1,8 @@
+# vt: -r 12 -c 60
+# needs: rexx/iedit-rexx-regina
+# iedit: -p rxprof
+# covers: cmd/iedit/profile.go cmd/iedit/macro.go rexx/iedit-rexx.c
+# A profile in REXX (it begins with /*, as a PROFILE XEDIT does): its
+# commands set up the file, and it gets the file name as its argument.
+# (rexxprof.vt with Regina.)
+screen

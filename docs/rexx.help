@@ -21,7 +21,9 @@ WHAT A REXX MACRO CAN DO
   - Commands go to the editor: the macro starts in ADDRESS XEDIT (IEDIT
     is another name for it), so a quoted command runs as it would on
     CMS.  RC is the editor's return code (HELP MACROS); values above 0
-    raise ERROR and values below 0 raise FAILURE.
+    raise ERROR and values below 0 raise FAILURE.  (Not under Regina
+    3.9.6, which would set RC to 1 or 2 for every command that fails:
+    there RC is right, but a command raises neither condition.)
   - 'EXTRACT /item/...' sets stems as XEDIT does: CURLINE.0 is how many
     values there are, CURLINE.1, CURLINE.2 ... the values.
   - 'READ' shows the screen and puts what is typed on the command line
@@ -53,12 +55,12 @@ CHOOSING THE INTERPRETER
 
 BUILDING IT
 
-  REXX runs inside a small host program, built for each interpreter from
-  the editor's rexx directory:
+  REXX runs inside a small host program, built from the editor's rexx
+  directory:
 
-    make -C rexx                 # for ooRexx
-    make -C rexx REXX=regina     # for Regina
+    make -C rexx
 
-  It needs the interpreter's development files (rexx.h for ooRexx,
-  rexxsaa.h for Regina).  make install installs the ones built, in
-  $PREFIX/libexec/iedit.
+  It is built for the interpreter installed (ooRexx and Regina cannot
+  be installed together): ooRexx if the compiler finds its rexx.h, else
+  Regina, which needs rexxsaa.h.  REXX=oorexx or REXX=regina chooses.
+  make install installs the host built, in $PREFIX/libexec/iedit.

@@ -22,10 +22,13 @@ error as standard output, so nothing can disturb the requests.
 
 ## Building
 
-    make                  # iedit-rexx-oorexx: ooRexx (rexx.h, -lrexx -lrexxapi)
+    make                  # for the interpreter installed
+    make REXX=oorexx      # iedit-rexx-oorexx: ooRexx (rexx.h, -lrexx -lrexxapi)
     make REXX=regina      # iedit-rexx-regina: Regina (rexxsaa.h, -lregina)
-    make both
 
+ooRexx and Regina cannot be installed together, so a plain `make`
+builds for the one there: ooRexx if the compiler finds its `rexx.h`,
+else Regina.
 The Regina build takes its flags from `regina-config` when there is one.
 Override `OOREXX_CFLAGS`, `OOREXX_LIBS`, `REGINA_CFLAGS` or `REGINA_LIBS`
 for an interpreter installed somewhere unusual.  The editor looks for
@@ -34,7 +37,7 @@ where the top-level `make install` puts the hosts that have been built.
 
 In an unpacked release tarball this source is in `src/rexx`, and
 
-    make -C /opt/iedit/src/rexx install      # (REXX=regina for Regina)
+    make -C /opt/iedit/src/rexx install
 
 puts the host in that tree's `libexec/iedit`, where its `bin/iedit`
 looks.  Elsewhere, `make install LIBEXECDIR=dir`.
@@ -48,5 +51,10 @@ path names some other host program that speaks the same protocol.
 
 ## Status
 
-Tested with ooRexx 5.3.  The Regina build follows Regina's `rexxsaa.h`
-but has not been compiled yet.
+Tested with ooRexx 5.3 and Regina 3.9.6.
+
+Regina 3.9.6 sets RC to 1 or 2 for any command that fails, instead of
+the return code the host gives.  The Regina host tests for this when it
+starts.  Under such a Regina, every command reports success, so RC is
+the editor's own return code; but a failing command then raises no
+ERROR or FAILURE condition (SIGNAL ON ERROR does not trap it).

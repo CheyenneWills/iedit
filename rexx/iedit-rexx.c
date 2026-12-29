@@ -55,7 +55,10 @@
 #define SUBCOM_HANDLER(f) \
    APIRET APIENTRY f(PRXSTRING cmd, PUSHORT flags, PRXSTRING ret)
 #define EXIT_HANDLER(f)   LONG APIENTRY f(LONG fn, LONG sub, PEXIT parm)
-#define HANDLER_PFN       PFN
+/* (the header's own handler types: a cast to PFN, a function of no
+   arguments in C23, is refused by newer compilers) */
+#define SUBCOM_PFN        RexxSubcomHandler *
+#define EXIT_PFN          RexxExitHandler *
 typedef RXSTRING arg_rxstring;
 typedef PRXSTRING queue_rxstring;
 #define INTERP_NAME       "Regina"
@@ -67,7 +70,8 @@ typedef PRXSTRING queue_rxstring;
    RexxReturnCode REXXENTRY f(PCONSTRXSTRING cmd, unsigned short *flags, \
                               PRXSTRING ret)
 #define EXIT_HANDLER(f)   int REXXENTRY f(int fn, int sub, PEXIT parm)
-#define HANDLER_PFN       REXXPFN
+#define SUBCOM_PFN        REXXPFN
+#define EXIT_PFN          REXXPFN
 typedef CONSTANT_RXSTRING arg_rxstring;
 typedef PCONSTRXSTRING queue_rxstring;
 #define INTERP_NAME       "ooRexx"
@@ -526,6 +530,11 @@ static char *ed_read(void)
    return line;
 }
 
+#ifdef REXX_REGINA
+/* does Regina keep a failed command's return code? (regina_probe) */
+static int regina_keeps_rc = 1;
+#endif
+
 /*
  *  The XEDIT (and IEDIT) environment: a command for the editor, which
  *  does EXTRACT and READ in it too (the reply's variables and queue).
@@ -540,8 +549,54 @@ static SUBCOM_HANDLER(xedit_env)
    snprintf(buf, sizeof buf, "%d", rc);
    give_string(ret, buf, strlen(buf));
    *flags = rc < 0 ? RXSUBCOM_FAILURE : rc > 0 ? RXSUBCOM_ERROR : RXSUBCOM_OK;
+#ifdef REXX_REGINA
+   if (!regina_keeps_rc)
+      *flags = RXSUBCOM_OK;
+#endif
    return 0;
 }
+
+#ifdef REXX_REGINA
+/*
+ *  Regina 3.9.6 sets RC to the flag of a command that fails (1 or 2),
+ *  not to the return code the environment gives.  Under such a Regina
+ *  a command always reports success, so that RC is the editor's return
+ *  code -- but then it never raises ERROR or FAILURE.  The probe: a
+ *  program whose command fails with return code 7.
+ */
+static SUBCOM_HANDLER(probe_env)
+{
+   (void) cmd;
+   give_string(ret, "7", 1);
+   *flags = RXSUBCOM_ERROR;
+   return 0;
+}
+
+/* Does this Regina keep a failed command's return code as RC? */
+static int regina_probe(void)
+{
+   static char prog[] = "'probe'; return rc";
+   RXSTRING in[2], result;
+   short mrc;
+   char buf[16];
+   int ok;
+
+   if (RexxRegisterSubcomExe("IEDITPROBE", (SUBCOM_PFN) probe_env, NULL) != RXSUBCOM_OK)
+      return 1;
+   MAKERXSTRING(in[0], prog, strlen(prog));
+   MAKERXSTRING(in[1], NULL, 0);
+   MAKERXSTRING(result, buf, sizeof buf);
+   ok = RexxStart(0, NULL, "probe", in, "IEDITPROBE", RXCOMMAND, NULL,
+                  &mrc, &result) == 0
+        && result.strlength == 1 && result.strptr[0] == '7';
+   if (result.strptr != NULL && result.strptr != buf)
+      RexxFreeMemory(result.strptr);
+   if (in[1].strptr != NULL)
+      RexxFreeMemory(in[1].strptr);
+   RexxDeregisterSubcom("IEDITPROBE", NULL);
+   return ok;
+}
+#endif
 
 /*
  *  Session I/O: SAY and trace output become messages, and reading the
@@ -653,15 +708,18 @@ int main(int argc, char **argv)
       return 3;
    }
 
-   r = RexxRegisterSubcomExe("XEDIT", (HANDLER_PFN) xedit_env, NULL);
+#ifdef REXX_REGINA
+   regina_keeps_rc = regina_probe();
+#endif
+   r = RexxRegisterSubcomExe("XEDIT", (SUBCOM_PFN) xedit_env, NULL);
    if (r != RXSUBCOM_OK && r != RXSUBCOM_DUP)
       r = -1;
    else {
-      r = RexxRegisterSubcomExe("IEDIT", (HANDLER_PFN) xedit_env, NULL);
+      r = RexxRegisterSubcomExe("IEDIT", (SUBCOM_PFN) xedit_env, NULL);
       if (r != RXSUBCOM_OK && r != RXSUBCOM_DUP)
          r = -1;
    }
-   if (r == -1 || ((r = RexxRegisterExitExe(EXIT_NAME, (HANDLER_PFN) sio_exit, NULL)) != RXEXIT_OK
+   if (r == -1 || ((r = RexxRegisterExitExe(EXIT_NAME, (EXIT_PFN) sio_exit, NULL)) != RXEXIT_OK
                    && r != RXEXIT_DUP)) {
       fprintf(stderr, "%s: the REXX interpreter would not take the XEDIT environment\n", argv[0]);
       return 3;

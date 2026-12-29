@@ -1,0 +1,34 @@
+# vt: -r 14 -c 64
+# needs: rexx/iedit-rexx-regina
+# covers: cmd/iedit/macro.go cmd/iedit/profile.go rexx/iedit-rexx.c
+# A REXX macro (tests/macros/rxtest.xedit: found as NAME.xedit, and not
+# executable) run through the Regina host: EXTRACT sets stems (written
+# 'extract/curline/', or after COMMAND, too), a command's
+# RC comes back (2 for not found), SAY is a message.  A REXX syntax error
+# gives the interpreter's messages (the last is checked: the others name
+# the file).  QUERY REXX names the host.
+# (rexx.vt does the same with ooRexx; the syntax error message is
+# Regina's own.)
+text set rexx regina
+keys enter
+text rxtest 3
+keys enter
+screen
+keys esc
+text rxbad
+keys enter
+keys esc
+text query lastmsg
+keys enter
+screen
+text query rexx
+keys enter
+screen
+text set rexx off
+keys enter
+text rxtest
+keys enter
+screen
+text set rexx bogus
+keys enter
+screen
