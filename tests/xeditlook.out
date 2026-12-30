@@ -110,7 +110,7 @@
 |        │ COLOR GITBLAME TURQUOISE NONE NOHIGH PS0           │        |
 |        │ COLOR GITCHANG YELLOW NONE NOHIGH PS0              │        |
 |        │ COLOR GITDELET RED NONE NOHIGH PS0                 │        |
-|===== * │ COLOR GUTTER   TURQUOISE ON 235 NONE NOHIGH PS0    │        |
+|===== * │ COLOR GUTTER   TURQUOISE ON 232 NONE NOHIGH PS0    │        |
 |===== on│ COLOR HELPEMPH WHITE NONE HIGH PS0                 │        |
 |===== > │ COLOR HELPENTR TURQUOISE NONE HIGH PS0             │        |
 |      |.│ COLOR HELPTITL YELLOW NONE HIGH PS0                │...6....|

@@ -251,7 +251,7 @@ aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
   a = B,b0,f7
   b = b0
   c = B,b0,f1
-  d = b235,f4
+  d = b232,f4
   e = b0,f2
 cursor 13,7
 ---- sample.txt after the run:

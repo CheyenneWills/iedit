@@ -31,11 +31,11 @@ aaaaaaaaaaaaaaaaaaccccccccccccccccccccccccaaaaaaaaaaaaaaaaac
   a = B,b0,f7
   b = B,b0,f1
   c = b0
-  d = b235,f4
+  d = b232,f4
   e = b0,f2
-  f = B,U,b235,f1
+  f = B,U,b232,f1
   g = B,U,b0,f1
-  h = B,U,b235,f3
+  h = B,U,b232,f3
   i = B,U,b0,f3
 cursor 13,7
 +------------------------------------------------------------+
@@ -71,11 +71,11 @@ aaaaaaaaaaaaaaaaaajjjjjjjjjjjjjjjjjjjjjjjjaaaaaaaaaaaaaaaaaj
   a = B,b0,f7
   b = B,b0,f1
   c = b0,f2
-  d = b235,f4
+  d = b232,f4
   e = b0,f4
-  f = B,U,b235,f1
+  f = B,U,b232,f1
   g = B,U,b0,f1
-  h = B,U,b235,f3
+  h = B,U,b232,f3
   i = B,U,b0,f3
   j = b0
 +------------------------------------------------------------+
@@ -112,11 +112,11 @@ aaaaaaaaaaaaaaaaaaccccccccccccccccccccccccaaaaaaaaaaaaaaaaac
   b = B,b0,f1
   c = b0
   d = b0,f2
-  e = b235,f4
+  e = b232,f4
   f = b0,f4
-  g = B,U,b235,f1
+  g = B,U,b232,f1
   h = B,U,b0,f1
-  i = B,U,b235,f3
+  i = B,U,b232,f3
   j = B,U,b0,f3
 +------------------------------------------------------------+
 | lsp.fake  Size=4 Line=3 Col=6 Alt=0                        |
@@ -152,11 +152,11 @@ aaaaaaaaaaaaaaaaaaccccccccccccccccccccccccaaaaaaaaaaaaaaaaac
   b = B,b0,f1
   c = b0
   d = b0,f2
-  e = b235,f4
+  e = b232,f4
   f = b0,f4
-  g = B,U,b235,f1
+  g = B,U,b232,f1
   h = B,U,b0,f1
-  i = B,U,b235,f3
+  i = B,U,b232,f3
   j = B,U,b0,f3
 +------------------------------------------------------------+
 | lsp.fake  Size=4 Line=3 Col=6 Alt=0                        |
@@ -192,11 +192,11 @@ aaaaaaaaaaaaaaaaaaccccccccccccccccccccccccaaaaaaaaaaaaaaaaac
   b = B,b0,f1
   c = b0
   d = b0,f2
-  e = b235,f4
+  e = b232,f4
   f = b0,f4
-  g = B,U,b235,f1
+  g = B,U,b232,f1
   h = B,U,b0,f1
-  i = B,U,b235,f3
+  i = B,U,b232,f3
   j = B,U,b0,f3
 cursor 7,7
 +------------------------------------------------------------+
@@ -232,10 +232,10 @@ aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
   a = B,b0,f7
   b = b0
   c = b0,f2
-  d = b235,f4
+  d = b232,f4
   e = b0,f4
   f = B,b0,f1
-  g = B,U,b235,f3
+  g = B,U,b232,f3
   h = B,U,b0,f3
 +------------------------------------------------------------+
 | lsp.fake  Size=4 Line=2 Col=1 Alt=1                        |
@@ -270,10 +270,10 @@ aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
   a = B,b0,f7
   b = b0
   c = b0,f2
-  d = b235,f6
+  d = b232,f6
   e = b0,f4
   f = B,b0,f1
-  g = B,U,b235,f3
+  g = B,U,b232,f3
   h = B,U,b0,f3
 +------------------------------------------------------------+
 |                                                            |

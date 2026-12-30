@@ -51,7 +51,7 @@ aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
   a = B,b0,f7
   b = b0
   c = B,b0,f1
-  d = b235,f4
+  d = b232,f4
   e = b0,f2
   f = b0,f4
 +--------------------------------------------------------------------------------+
@@ -107,7 +107,7 @@ aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
   a = B,b0,f7
   b = b0
   c = B,b0,f1
-  d = b235,f4
+  d = b232,f4
   e = b0,f2
   f = b0,f4
 cursor 23,7

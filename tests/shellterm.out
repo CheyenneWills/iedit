@@ -31,7 +31,7 @@ aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaab
   a = B,b0,f7
   b = b0
   c = b0,f2
-  d = b235,f4
+  d = b232,f4
   e = b0,f4
   f = b0,f1
   g = B,b0,f2
@@ -71,7 +71,7 @@ aaaaaaaaaaaaaaaaaacccccccccccccccccccccccaaaaaaaaaaaaaaaaaac
   b = B,b0,f1
   c = b0
   d = b0,f2
-  e = b235,f4
+  e = b232,f4
   f = b0,f4
 +------------------------------------------------------------+
 | !./job.sh  Size=4 Line=4 Col=1 Alt=0 R/O                   |
@@ -106,7 +106,7 @@ aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaab
   a = B,b0,f7
   b = b0
   c = b0,f2
-  d = b235,f4
+  d = b232,f4
   e = b0,f4
   f = b0,f1
   g = B,b0,f2
@@ -145,7 +145,7 @@ aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaab
   a = B,b0,f7
   b = b0
   c = b0,f2
-  d = b235,f4
+  d = b232,f4
   e = b0,f4
   f = b0,f1
   g = B,b0,f2

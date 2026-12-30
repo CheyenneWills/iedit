@@ -23,7 +23,7 @@ aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
   a = B,b0,f7
   b = b0
   c = B,b0,f1
-  d = b235,f4
+  d = b232,f4
   e = b0,f2
   f = R,b0,f2
 +--------------------------------------------------+
@@ -51,7 +51,7 @@ aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
   a = B,b0,f7
   b = b0
   c = B,b0,f1
-  d = b235,f4
+  d = b232,f4
   e = b0,f2
   f = R,b0,f2
 +--------------------------------------------------+
@@ -79,7 +79,7 @@ aaaaaaaaaaaaaaaaaaccccccccccccccaaaaaaaaaaaaaaaaac
   a = B,b0,f7
   b = B,b0,f1
   c = b0
-  d = b235,f4
+  d = b232,f4
   e = b0,f2
   f = R,b0,f2
 +--------------------------------------------------+
@@ -107,7 +107,7 @@ aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
   a = B,b0,f7
   b = b0
   c = B,b0,f1
-  d = b235,f4
+  d = b232,f4
   e = b0,f2
 +--------------------------------------------------+
 | f.txt  Size=3 Line=0 Col=1 Alt=0                 |
@@ -134,7 +134,7 @@ aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
   a = B,b0,f7
   b = b0
   c = B,b0,f1
-  d = b235,f4
+  d = b232,f4
   e = b0,f2
 cursor 9,7
 ---- f.txt after the run:

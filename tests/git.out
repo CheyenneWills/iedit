@@ -36,10 +36,10 @@ aaaaaaaaaaaaaaaaaaccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaac
   b = B,b0,f1
   c = b0
   d = b0,f2
-  e = b235,f4
+  e = b232,f4
   f = b0,f4
-  g = b235,f3
-  h = b235,f2
+  g = b232,f3
+  h = b232,f2
 +------------------------------------------------------------+
 | numbers.txt  Size=38 Line=6 Col=1 Alt=4                    |
 |@@ -6,0 +6,1 @@                                             |
@@ -77,11 +77,11 @@ aaaaaaaaaaaaaaaaaaggggggggggggggggggaaaaaaaaaaaaaaaaaaaaaaag
   a = B,b0,f7
   b = B,b0,f1
   c = b0,f2
-  d = b235,f4
-  e = b235,f3
-  f = b235,f2
+  d = b232,f4
+  e = b232,f3
+  f = b232,f2
   g = b0
-  h = b235,f1
+  h = b232,f1
 +------------------------------------------------------------+
 | numbers.txt  Size=38 Line=3 Col=1 Alt=5                    |
 |Replaced 1 line(s) with 1 from HEAD                         |
@@ -120,9 +120,9 @@ aaaaaaaaaaaaaaaaaaccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaac
   b = B,b0,f1
   c = b0
   d = b0,f2
-  e = b235,f4
+  e = b232,f4
   f = b0,f4
-  g = b235,f2
+  g = b232,f2
 +------------------------------------------------------------+
 | numbers.txt  Size=38 Line=3 Col=1 Alt=0                    |
 |c40ddf2a Tester 2026-11-02 Second version                   |
@@ -161,7 +161,7 @@ aaaaaaaaaaaaaaaaaaccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaac
   b = b0,f6
   c = b0
   d = b0,f2
-  e = b235,f4
+  e = b232,f4
   f = b0,f4
   g = B,b0,f1
 +------------------------------------------------------------+
@@ -202,7 +202,7 @@ aaaaaaaaaaaaaaaaaaccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaac
   b = b0,f6
   c = b0
   d = b0,f2
-  e = b235,f4
+  e = b232,f4
   f = b0,f4
   g = B,b0,f1
 +------------------------------------------------------------+
@@ -243,7 +243,7 @@ aaaaaaaaaaaaaaaaaaccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaac
   b = B,b0,f1
   c = b0
   d = b0,f2
-  e = b235,f4
+  e = b232,f4
   f = b0,f4
 +------------------------------------------------------------+
 | numbers.txt  Size=38 Line=2 Col=1 Alt=0                    |
@@ -283,7 +283,7 @@ aaaaaaaaaaaaaaaaaaccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaac
   b = b0,f6
   c = b0
   d = b0,f2
-  e = b235,f4
+  e = b232,f4
   f = b0,f4
   g = B,b0,f1
 +------------------------------------------------------------+
@@ -324,7 +324,7 @@ aaaaaaaaaaaaaaaaaaccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaac
   b = b0,f6
   c = b0
   d = b0,f2
-  e = b235,f4
+  e = b232,f4
   f = b0,f4
   g = B,b0,f1
 +------------------------------------------------------------+
@@ -365,7 +365,7 @@ aaaaaaaaaaaaaaaaaaccccccccccccccccccccccccaaaaaaaaaaaaaaaaac
   b = B,b0,f1
   c = b0
   d = b0,f2
-  e = b235,f4
+  e = b232,f4
   f = b0,f4
 +------------------------------------------------------------+
 |                                                            |

@@ -31,7 +31,7 @@ aaaaaaaaaaaaaaaaaaccccccccccccccccccccccccaaaaaaaaaaaaaaaaac
   a = B,b0,f7
   b = B,b0,f1
   c = b0
-  d = b235,f4
+  d = b232,f4
   e = b0,f2
   f = B,b0,f5
   g = B,b0,f6
@@ -69,7 +69,7 @@ aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
   a = B,b0,f7
   b = b0
   c = b0,f2
-  d = b235,f4
+  d = b232,f4
   e = b0,f4
   f = B,b0,f5
   g = B,b0,f6
@@ -108,7 +108,7 @@ aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
   a = B,b0,f7
   b = b0
   c = b0,f2
-  d = b235,f4
+  d = b232,f4
   e = b0,f4
   f = B,b0,f1
 +------------------------------------------------------------+
@@ -144,7 +144,7 @@ aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
   a = B,b0,f7
   b = b0
   c = b0,f2
-  d = b235,f4
+  d = b232,f4
   e = b0,f4
   f = B,b0,f5
   g = B,b0,f6
