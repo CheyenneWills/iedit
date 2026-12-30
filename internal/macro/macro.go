@@ -74,22 +74,22 @@ func Init() {
     // writing to a macro that has ended must not end the editor
     signal.Ignore(syscall.SIGPIPE)
     Depth = 0
-    macroPath = nil
+    Path = nil
 }
 
-// macroPath is SET MACROPATH's elements (nil: not set): "." (or empty,
+// Path is SET MACROPATH's elements (nil: not set): "." (or empty,
 // as in PATH) the current directory as it is when a macro is looked for,
 // as are the other relative ones; "*" the macro path without it.
-var macroPath []string
+var Path []string
 
 // Dirs is the macro path: SET MACROPATH's, else $IEDIT_PATH, else
 // the macros directory of each configuration directory.
 func Dirs() []string {
-    if macroPath == nil {
+    if Path == nil {
         return macroDirsDefault()
     }
     var l []string
-    for _, d := range macroPath {
+    for _, d := range Path {
         if d == "*" {
             l = append(l, macroDirsDefault()...)
             continue
@@ -137,7 +137,7 @@ func SetMacropath(v *editor.View, s string) (string, bool) {
     case a == "":
         return editor.MissingOperand(v)
     case utils.Upper(a) == "OFF":
-        macroPath = nil
+        Path = nil
         return editor.Succeed()
     }
     var l []string
@@ -147,7 +147,7 @@ func SetMacropath(v *editor.View, s string) (string, bool) {
         }
         l = append(l, d)
     }
-    macroPath = l
+    Path = l
     return editor.Succeed()
 }
 
@@ -323,7 +323,7 @@ func RunMacro(v *editor.View, path, name, args string) (string, bool) {
 // macroCommand is the command that runs the macro in file path with
 // args (by REXX interpreter host, if not ""): in a process group of its
 // own (to stop it and what it starts), told its name and arguments, and
-// with the macro directories on PYTHONPATH (for iedit.py).
+// with the macro directories on PYTHONPATH (for iedit.py: see macroPyPath).
 func macroCommand(path, host, name, args string) *exec.Cmd {
     var c *exec.Cmd
     if host != "" {
@@ -342,8 +342,22 @@ func macroCommand(path, host, name, args string) *exec.Cmd {
         pp = ":" + x
     }
     c.Env = append(os.Environ(), "IEDIT_MACRO=1", "IEDIT_ARGS="+args, "IEDIT_NAME="+name,
-        "PYTHONPATH="+strings.Join(Dirs(), ":")+pp)
+        "PYTHONPATH="+strings.Join(PyPath(), ":")+pp)
     return c
+}
+
+// PyPath is the directories a macro's PYTHONPATH starts with: the
+// macro directories, and the editor's own macros (iedit.py) after them
+// whatever the macro path is (IEDIT_PATH, SET MACROPATH without *).
+func PyPath() []string {
+    l := Dirs()
+    own := config.EdDir() + "/macros"
+    for _, d := range l {
+        if d == own {
+            return l
+        }
+    }
+    return append(l, own)
 }
 
 // macroStart starts macro c, with pipes to and from it; false (said, and

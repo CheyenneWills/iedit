@@ -7,25 +7,15 @@ import (
     "testing"
 
     "iedit/internal/commands"
-    "iedit/internal/config"
     "iedit/internal/editor"
     "iedit/internal/tables"
+    "iedit/internal/testkit"
 )
-
-// helpHere makes the help read the source tree's docs (not an installed
-// copy's).
-func helpHere(t *testing.T) {
-    d, _ := os.Getwd()
-    old := config.ProgDirCache
-    config.ProgDirCache = d
-    t.Setenv("IEDIT_CONFIG_PATH", t.TempDir())
-    t.Cleanup(func() { config.ProgDirCache = old })
-}
 
 // Every HELP the guide mentions shows something.
 func TestGuideReferences(t *testing.T) {
     tables.Init()
-    helpHere(t)
+    testkit.HelpHere(t)
     b, err := os.ReadFile("docs/guide.md")
     if err != nil {
         t.Fatal(err)
@@ -47,7 +37,7 @@ func TestGuideReferences(t *testing.T) {
 // HELP GUIDE words: the section whose heading starts with them.
 func TestGuideSections(t *testing.T) {
     tables.Init()
-    helpHere(t)
+    testkit.HelpHere(t)
     for _, c := range [][2]string{{"FINDING", "FINDING"}, {"BLOCKS", "BLOCKS AND THE CLIPBOARD"},
         {"YOUR OWN KEYS", "YOUR OWN KEYS"}, {"XEDIT", "FOR XEDIT USERS"}, {"SHOWING PART", "SHOWING PART OF A FILE"}} {
         v := &editor.View{Fd: &editor.FData{}}

@@ -104,6 +104,16 @@ func WriteFile(t *testing.T, name, s string) {
     }
 }
 
+// HelpHere makes the help read the source tree's docs (not an installed
+// copy's).
+func HelpHere(t *testing.T) {
+    d, _ := os.Getwd()
+    old := config.ProgDirCache
+    config.ProgDirCache = d
+    t.Setenv("IEDIT_CONFIG_PATH", t.TempDir())
+    t.Cleanup(func() { config.ProgDirCache = old })
+}
+
 // CmdOK runs command c: what view v then is (as f says), or the message.
 func CmdOK(v *editor.View, c string, f func() string) string {
     if _, ok := editor.Command(v, c, false, ""); !ok {

@@ -121,8 +121,12 @@ EXTRACT ITEMS
 
 IN PYTHON
 
-  The editor comes with a Python module, iedit, and puts the macro
-  path on PYTHONPATH so "import iedit" finds it:
+  The editor comes with a Python module, iedit.  For a macro it runs,
+  it puts the macro path on PYTHONPATH, and its own macros directory
+  after it (where iedit.py is) even if IEDIT_PATH or SET MACROPATH
+  leaves it out, so "import iedit" finds it.  The module works only in
+  a macro the editor runs; for an IDE or linter, add that directory
+  (share/iedit/macros where the editor is installed) to its path.
 
     #!/usr/bin/env python3
     import iedit

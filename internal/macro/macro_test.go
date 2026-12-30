@@ -315,3 +315,28 @@ func TestMacroStatusName(t *testing.T) {
     testkit.Check(t, "... fewer left out with more room", stat(68), "19 Macro ... > middle > innermost")
     testkit.Check(t, "... none with room for all", stat(70), "19 Macro outer > middle > innermost")
 }
+
+// A Python macro finds iedit.py, the editor's own, whatever the macro
+// path is: IEDIT_PATH or SET MACROPATH without the editor's macros.
+func TestMacroPyPathOwn(t *testing.T) {
+    testkit.Ut(t)
+    testkit.HelpHere(t)
+    d := t.TempDir()
+    testkit.WriteFile(t, d+"/pyhi.iedit", "#!/usr/bin/env python3\nimport iedit\n"+
+        "v = iedit.extract(\"/size/\")\niedit.msg(\"py size \" + v[\"size\"][0])\n")
+    os.Chmod(d+"/pyhi.iedit", 0o755)
+    t.Setenv("IEDIT_PATH", d)
+    v := testkit.Aview(t, []string{"a", "b"})
+    testkit.Check(t, "IEDIT_PATH alone: iedit.py found", mac(v, "pyhi"), "ok | py size 2")
+    t.Setenv("IEDIT_PATH", "")
+    commands.SetCommand(v, "macropath "+d)
+    t.Cleanup(func() { macro.Path = nil })
+    testkit.Check(t, "SET MACROPATH without *: iedit.py found", mac(v, "pyhi"), "ok | py size 2")
+    n := 0
+    for _, x := range macro.PyPath() {
+        if strings.HasSuffix(x, "/macros") && config.IsDir(x) && x != d {
+            n++
+        }
+    }
+    testkit.Check(t, "the editor's macros on PYTHONPATH once", n, 1)
+}
