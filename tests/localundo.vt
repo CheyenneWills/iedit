@@ -11,10 +11,6 @@
 # overtype.
 # (Tab and Shift-Tab in the text moving field by field, as when this
 # test was written)
-text set key filearea tab
-keys enter
-text set key filearea btab
-keys enter
 text :3
 keys enter
 text c/line 03/LINE 03/

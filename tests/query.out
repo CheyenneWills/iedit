@@ -49,7 +49,7 @@
 |=│ COLOR ARROW    DEFAULT NONE HIGH PS0                   │ |
 |=│ COLOR BLOCK    WHITE REVVIDEO NOHIGH PS0               │a|
 |=│ COLOR BRACKET  YELLOW ON BLUE NONE HIGH PS0            │ |
-|=└ 1-12 of 180 -- Esc close  / search  : help ────────────┘ |
+|=└ 1-12 of 178 -- Esc close  / search  : help ────────────┘ |
 |                                          I E D I T  1 File |
 +------------------------------------------------------------+
 +------------------------------------------------------------+
@@ -67,7 +67,7 @@
 |=│ COLOR BRACKETE WHITE ON RED NONE HIGH PS0              │ |
 |=│ COLOR CBLOCK   YELLOW REVVIDEO NOHIGH PS0              │a|
 |=│ COLOR CMDLINE  DEFAULT NONE NOHIGH PS0                 │ |
-|=└ 4-15 of 180 -- Esc close  / search  : help ────────────┘ |
+|=└ 4-15 of 178 -- Esc close  / search  : help ────────────┘ |
 |                                          I E D I T  1 File |
 +------------------------------------------------------------+
 +------------------------------------------------------------+
@@ -85,7 +85,7 @@
 |=│ VERIFY OFF 1 *                                         │ |
 |=│ WRAP OFF                                               │a|
 |=│ ZONE 1 *                                               │ |
-|=└ 169-180 of 180 -- Esc close  / search  : help ─────────┘ |
+|=└ 167-178 of 178 -- Esc close  / search  : help ─────────┘ |
 |                                          I E D I T  1 File |
 +------------------------------------------------------------+
 +------------------------------------------------------------+

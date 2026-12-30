@@ -42,11 +42,11 @@ var LspOccRuns func(v *editor.View, l, col, ln int) []editor.Run
 // RemoteProject is remote.Project.
 var RemoteProject func(dir string) string
 
-// SpellRuns is spell.Runs.
-var SpellRuns func(v *editor.View, l, col, ln int) []editor.Run
-
 // LspRuns is lsp.Runs.
 var LspRuns func(v *editor.View, l, col, ln int) []editor.Run
+
+// SpellRuns is spell.Runs.
+var SpellRuns func(v *editor.View, l, col, ln int) []editor.Run
 
 // LspService is lsp.Service.
 var LspService func()

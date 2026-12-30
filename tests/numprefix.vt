@@ -7,10 +7,6 @@
 # command; then D2 deletes two lines, and UNDO takes ALT back to 0.
 # (Tab and Shift-Tab in the text moving field by field, as when this
 # test was written)
-text set key filearea tab
-keys enter
-text set key filearea btab
-keys enter
 text set number on
 keys enter
 text :3

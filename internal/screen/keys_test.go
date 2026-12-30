@@ -158,3 +158,17 @@ func TestFunctionKeyNames(t *testing.T) {
     testkit.Check(t, "HELP SET F25 is no key", commands.HelpEntryName("F25"), "F25")
     testkit.Check(t, "fName", editor.FName("PF13")+" "+editor.FName("PA1")+" "+editor.FName("ENTER"), "F13 PA1 ENTER")
 }
+
+// Shift-Tab is S-TAB, BTAB and SHIFT-TAB being other names for it; Tab
+// and Shift-Tab go field by field everywhere, the text too.
+func TestShiftTabNames(t *testing.T) {
+    testkit.Ut(t)
+    for _, k := range []string{"S-TAB", "BTAB", "SHIFT-TAB"} {
+        testkit.Check(t, k+" is S-TAB", screen.CanonKeyName(k), "S-TAB")
+    }
+    v := testkit.Aview(t, []string{"a"})
+    testkit.Check(t, "Tab in the text", testkit.Q(v, "key filearea tab"), "KEY FILEAREA TAB FIELDNEXT")
+    testkit.Check(t, "BTAB in the text", testkit.Q(v, "key filearea btab"), "KEY FILEAREA S-TAB FIELDPREV")
+    testkit.Bc(v, "set key btab command top")
+    testkit.Check(t, "SET KEY BTAB sets S-TAB", testkit.Q(v, "key s-tab"), "KEY S-TAB COMMAND top")
+}

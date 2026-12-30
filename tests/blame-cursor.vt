@@ -7,10 +7,6 @@
 # Alice's); elsewhere (the command line) the current line's (Alice's).
 # (Tab and Shift-Tab in the text moving field by field, as when this
 # test was written)
-text set key filearea tab
-keys enter
-text set key filearea btab
-keys enter
 text set igit on
 keys enter
 text igit blame on

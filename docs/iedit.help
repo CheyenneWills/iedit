@@ -647,9 +647,9 @@ SET OPTIONS
       (view) Mark changed lines against git (beside the prefix area); a
       commit or git add elsewhere is seen at once.
   INDent n|AUTO|OFF
-      (file) The size of an indentation level: Tab and Shift-Tab
-      (TABKEY, SOS TABF and TABB) go level by level -- multiples of n,
-      plus one -- instead of by the TABS columns, and AUTOINDENT indents
+      (file) The size of an indentation level: TABKEY (F4), SOS TABF
+      and SOS TABB go level by level -- multiples of n, plus one --
+      instead of by the TABS columns, and AUTOINDENT indents
       by it.  AUTO guesses the size from the file.  OFF (the default):
       uses the TABS columns.  E.g., in a profile's [syntax C] section,
       SET INDENT 4.
@@ -672,13 +672,13 @@ SET OPTIONS
       for everywhere (no context, or SET Fn), then its default.  SET KEY
       CMDLINE A-UP COMMAND ? with SET KEY FILEAREA A-UP CURSORUP: Alt-Up
       brings back commands on the command line and moves the cursor in
-      the text.  By default, in FILEAREA ENTER is RETURN, TAB is SOS
-      TABF and BTAB is SOS TABB (elsewhere ENTER, FIELDNEXT, FIELDPREV);
-      a setting for everywhere removes the default context bindings
-      (SET KEY ENTER alone: Enter is ENTER in the text too), but not
-      explicit ones.  SET KEY context name alone removes the binding in
-      that context.  A mouse button bound in RESERVED, IDLINE ... moves
-      the cursor where clicked, so a macro can check EXTRACT /CURSOR/.
+      the text.  By default, in FILEAREA ENTER is RETURN (elsewhere
+      ENTER); a setting for everywhere removes that default context
+      binding (SET KEY ENTER alone: Enter is ENTER in the text too),
+      but not explicit ones.  SET KEY context name alone removes the
+      binding in that context.  A mouse button bound in RESERVED,
+      IDLINE ... moves the cursor where clicked, so a macro can check
+      EXTRACT /CURSOR/.
 
       A function (the keys that do it unless given something else):
         CURSORUP CURSORDOWN CURSORLEFT CURSORRIGHT (UP DOWN LEFT RIGHT)
@@ -688,8 +688,7 @@ SET OPTIONS
         DELCHAR         (DEL)
         BACKSPACE       (BS)
         ERASEEOF        (C-E C-K)
-        FIELDNEXT FIELDPREV  (TAB BTAB, but in the text): the next or
-                        previous field
+        FIELDNEXT FIELDPREV  (TAB S-TAB): the next or previous field
         AREANEXT AREAPREV  the command line, the current line's text,
                         its prefix area, in turn
         TABCHAR         (C-TAB A-TAB): type a tab, inserted or over the
@@ -717,8 +716,9 @@ SET OPTIONS
       the key's default (Enter is Enter; UP moves the cursor; a
       function key runs its initial command).
 
-      Names: C-A..C-Z A-x ENTER A-ENTER TAB BTAB C-TAB A-TAB F1..F12
-      S-F1..S-F12 (or XEDIT's PF1..PF24, or F13..F24) UP DOWN ...
+      Names: C-A..C-Z A-x ENTER A-ENTER TAB S-TAB (or BTAB, SHIFT-TAB)
+      C-TAB A-TAB F1..F12 S-F1..S-F12 (or XEDIT's PF1..PF24, or
+      F13..F24) UP DOWN ...
       F1..F12 and S-F1..S-F12 are F1..F24: SET KEY S-F1 and SET F13 set
       the same key, the last one given winning.  UP DOWN LEFT RIGHT HOME
       END INS DEL PGUP PGDN and F1..F12 (PF1..PF24) also take C- A- S-
@@ -915,14 +915,16 @@ SET OPTIONS
       (view) A T in each tab column, on a row (-3); see the TABL prefix
       command.
   TABS c1 c2 ...
-      (view) The tab columns: Tab and Shift-Tab in the text (SOS TABF
-      and TABB, and TABKEY) go to the next or previous one, unless SET
-      INDENT gives levels instead.  With insert mode on, Tab pushes the
-      text at the cursor right to it, and Shift-Tab pulls it back over
-      blanks -- in a file indented with tabs (TABSIN ON), inserted
-      space uses tabs followed by blanks, and indentation is normalized
-      the same way (never blanks before a tab); with insert mode off
-      they only move the cursor.  E.g. TABSIN ON 8 with TABS 1 5 9 ...
+      (view) The tab columns: SOS TABF and SOS TABB in the text (and
+      TABKEY, F4) go to the next or previous one, unless SET INDENT
+      gives levels instead -- for Tab and Shift-Tab to, SET KEY FILEAREA
+      TAB COMMAND SOS TABF and SET KEY FILEAREA S-TAB COMMAND SOS TABB.
+      With insert mode on, SOS TABF pushes the text at the cursor right
+      to it, and SOS TABB pulls it back over blanks -- in a file
+      indented with tabs (TABSIN ON), inserted space uses tabs followed
+      by blanks, and indentation is normalized the same way (never
+      blanks before a tab); with insert mode off they only move the
+      cursor.  E.g. TABSIN ON 8 with TABS 1 5 9 ...
       (or INDENT 4): indentation 4 is 4 blanks, 8 a tab, 12 a tab and 4
       blanks.
   TABSIn ON|OFF [n]
@@ -1105,10 +1107,9 @@ KEYS
   PgUp, PgDn
       BACKWARD, FORWARD.
   Tab, Shift-Tab
-      In the text: SOS TABF, SOS TABB -- the next / previous TABS column
-      (SET INDENT: level); with insert mode on, pushes text to that stop
-      or pulls it back.  Elsewhere: next / previous field.  On the
-      command line after a command that takes a file name (IEDIT, GET,
+      FIELDNEXT, FIELDPREV: the next / previous field, everywhere (for
+      the TABS columns in the text, F4, or SET TABS).  On the command
+      line after a command that takes a file name (IEDIT, GET,
       PUT, FILE, SAVE, SHELL ...), Tab completes the file name before
       the cursor; when several match, a second Tab lists them.
   Alt-Tab, Ctrl-Tab

@@ -151,6 +151,10 @@ NEXT STEPS
         SET LINEJOIN ON    Enter (inserting) splits a line, Del at its
                            end and Backspace at its start join lines
         SET CASE MIXED IGNORE   searches ignore case
-        SET INDENT 4       Tab and Shift-Tab go by indentation levels
+        SET KEY FILEAREA TAB   COMMAND SOS TABF
+        SET KEY FILEAREA S-TAB COMMAND SOS TABB
+                           Tab and Shift-Tab in the text go to the
+                           tab stops (SET TABS), not field by field
+        SET INDENT 4       ... and by indentation levels
 
   Then HELP GUIDE, from the start.

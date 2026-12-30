@@ -88,7 +88,7 @@ WHAT GOES FURTHER THAN XEDIT
 WHAT IS DIFFERENT, ON PURPOSE
 
   (MACRO XEDITLOOK undoes the differences that are settings: Enter,
-  Tab and Shift-Tab, the mouse, AUTOINDENT, the colors.)
+  the mouse, AUTOINDENT, the colors.)
 
   Keys -- the screen is a terminal, not a 3270:
   - Enter in the text of the file acts as a "return": the cursor goes
@@ -99,10 +99,6 @@ WHAT IS DIFFERENT, ON PURPOSE
   - SET LINEJOIN ON (off by default): Enter with insert mode on
     splits the line at the cursor, Del at the end of a line joins the
     next one, and Backspace at its start joins it to the line above.
-  - Tab and Shift-Tab move field by field, as a 3270's Tab and BackTab
-    do -- except in the text, where they are SOS TABF and SOS TABB (the
-    TABS columns, or SET INDENT's levels).  SET KEY FILEAREA TAB alone
-    restores field-by-field Tab in the text area.
   - Home and End go to the start and end of the line, scrolling there if
     need be (F12, CURSOR HOME, still goes to the command line).
   - Moving off an edge of the file area, or typing past its right edge,

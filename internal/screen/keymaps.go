@@ -67,7 +67,7 @@ func ScrKeysInit() {
     // (Enter in the text: the next line; elsewhere it is ENTER)
     editor.Scr.Keyfunc["FILEAREA:ENTER"] = "RETURN"
     editor.Scr.Keyfunc["TAB"] = "FIELDNEXT"
-    editor.Scr.Keyfunc["BTAB"] = "FIELDPREV"
+    editor.Scr.Keyfunc["S-TAB"] = "FIELDPREV"
     editor.Scr.Keyfunc["C-TAB"] = "TABCHAR"
     editor.Scr.Keyfunc["A-TAB"] = "TABCHAR"
 
@@ -81,10 +81,6 @@ func ScrKeysInit() {
     editor.Scr.Keycmd["C-Y"] = "REDO"
     editor.Scr.Keycmd["C-SPACE"] = "LSP COMPLETE"
     editor.Scr.Keycmd["C-]"] = "CMATCH"
-    // (Tab and Shift-Tab in the text: the tab stops -- SET INDENT's
-    // levels, else the TABS columns; elsewhere the next or previous field)
-    editor.Scr.Keycmd["FILEAREA:TAB"] = "SOS TABF"
-    editor.Scr.Keycmd["FILEAREA:BTAB"] = "SOS TABB"
     editor.Scr.Keycmd["A-S"] = "LSP SIGNATURE"
     BaseKeys = scrKeys()
 }

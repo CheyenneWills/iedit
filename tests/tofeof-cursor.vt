@@ -8,10 +8,6 @@
 # line after it).
 # (Tab and Shift-Tab in the text moving field by field, as when this
 # test was written)
-text set key filearea tab
-keys enter
-text set key filearea btab
-keys enter
 keys up up up up
 cursor
 text x

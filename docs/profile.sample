@@ -256,14 +256,13 @@ SET COLPTR ON
 # area), TABCHAR (insert a tab), RETURN (in the file text the next
 # line, elsewhere ENTER), UNDO (undo what was typed and not yet sent,
 # then the editor's UNDO).  Key names: C-A .. C-Z (Ctrl), A-x (Alt),
-# ENTER, A-ENTER, TAB, BTAB (Shift-Tab), C-TAB, A-TAB, F1 .. F12,
-# S-F1 .. S-F12, and UP DOWN LEFT RIGHT HOME END INS DEL PGUP PGDN.
+# ENTER, A-ENTER, TAB, S-TAB (Shift-Tab; or BTAB), C-TAB, A-TAB,
+# F1 .. F12, S-F1 .. S-F12, and UP DOWN LEFT RIGHT HOME END INS DEL
+# PGUP PGDN.
 # ---------------------------------------------------------------------
 SET KEY FILEAREA ENTER RETURN
 SET KEY TAB   FIELDNEXT
-SET KEY BTAB  FIELDPREV
-SET KEY FILEAREA TAB  COMMAND SOS TABF
-SET KEY FILEAREA BTAB COMMAND SOS TABB
+SET KEY S-TAB FIELDPREV
 SET KEY C-TAB TABCHAR
 SET KEY A-TAB TABCHAR
 SET KEY C-C   COMMAND CLIPBOARD COPY

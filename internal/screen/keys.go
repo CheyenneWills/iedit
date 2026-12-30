@@ -2,7 +2,7 @@
 //
 // Keys are returned as names:
 //
-//	ENTER TAB BTAB BS ESC UP DOWN LEFT RIGHT HOME END INS DEL PGUP PGDN
+//	ENTER TAB S-TAB BS ESC UP DOWN LEFT RIGHT HOME END INS DEL PGUP PGDN
 //	F1..F12  S-F1..S-F12  C-A..C-Z  C-TAB C-SPACE  A-x (Alt + character)
 //	A-TAB A-ENTER  MOUSE  PASTE  RESIZE  LSP  UNKNOWN
 //
@@ -77,8 +77,8 @@ func KeysTable() {
     Kbd.seqs["[3~"] = "DEL"
     Kbd.seqs["[5~"] = "PGUP"
     Kbd.seqs["[6~"] = "PGDN"
-    Kbd.seqs["[Z"] = "BTAB"
-    Kbd.seqs["[9;2u"] = "BTAB"
+    Kbd.seqs["[Z"] = "S-TAB"
+    Kbd.seqs["[9;2u"] = "S-TAB"
     Kbd.seqs["[27;5;9~"] = "C-TAB"
     Kbd.seqs["[9;5u"] = "C-TAB"
     Kbd.seqs["OM"] = "ENTER"
@@ -168,7 +168,7 @@ func KeyNamed(k string) bool {
         return true
     }
     switch k {
-    case "ENTER", "TAB", "BTAB", "BS", "ESC", "UP", "DOWN", "LEFT", "RIGHT",
+    case "ENTER", "TAB", "S-TAB", "BS", "ESC", "UP", "DOWN", "LEFT", "RIGHT",
         "HOME", "END", "INS", "DEL", "PGUP", "PGDN", "C-TAB", "A-TAB",
         "A-ENTER", "C-SPACE":
         return true
@@ -295,7 +295,10 @@ func IsMouseKey(k string) bool {
 func CanonKeyName(k string) string {
     l := strings.Split(k, ",")
     for i, part := range l {
-        if m, ok := MouseKeyCanon(part, false); ok {
+        // (Shift-Tab is S-TAB, by any of its names)
+        if part == "BTAB" || part == "SHIFT-TAB" {
+            l[i] = "S-TAB"
+        } else if m, ok := MouseKeyCanon(part, false); ok {
             l[i] = m
         } else if f, ok := fKeyCanon(part); ok {
             l[i] = f

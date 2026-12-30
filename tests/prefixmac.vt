@@ -11,10 +11,6 @@
 # current line (0) is put back after the macros run.
 # (Tab and Shift-Tab in the text moving field by field, as when this
 # test was written)
-text set key filearea tab
-keys enter
-text set key filearea btab
-keys enter
 text set prefix synonym ll l
 keys enter
 text cursor file 1 1

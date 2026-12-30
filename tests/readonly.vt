@@ -8,10 +8,6 @@
 # (READONLY opens another file read-only.
 # (Tab and Shift-Tab in the text moving field by field, as when this
 # test was written)
-text set key filearea tab
-keys enter
-text set key filearea btab
-keys enter
 keys up up
 text XYZ
 keys f12

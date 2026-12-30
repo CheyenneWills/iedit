@@ -154,15 +154,15 @@
 | ┌ Messages ────────────────────────────────────────────────────────┐ |
 | │ KEY A-S      COMMAND LSP SIGNATURE                               │ |
 | │ KEY A-TAB    TABCHAR (a tab, inserted or typed over, as insert m │ |
-| │ KEY BTAB     FIELDPREV (the previous field)                      │ |
 | │ KEY C-C      COMMAND CLIPBOARD COPY                              │ |
-|=│ KEY C-SPACE  COMMAND LSP COMPLETE                                │ |
+| │ KEY C-SPACE  COMMAND LSP COMPLETE                                │ |
 |=│ KEY C-TAB    TABCHAR (a tab, inserted or typed over, as insert m │ |
 |=│ KEY C-V      COMMAND CLIPBOARD PASTE                             │ |
-| │ KEY C-X      COMMAND CLIPBOARD CUT                               │.|
-|=│ KEY C-Y      COMMAND REDO                                        │ |
+|=│ KEY C-X      COMMAND CLIPBOARD CUT                               │ |
+| │ KEY C-Y      COMMAND REDO                                        │.|
 |=│ KEY C-Z      UNDO (unsent typing, then UNDO)                     │ |
-| │ KEY C-]      COMMAND CMATCH                                      │ |
+|=│ KEY C-]      COMMAND CMATCH                                      │ |
+| │ KEY S-TAB    FIELDPREV (the previous field)                      │ |
 | │ KEY TAB      FIELDNEXT (the next field)                          │ |
 | │ KEY ESC      (fixed: command line: clear it; file area: RESET AL │ |
 | └ 1-13 of 13 -- Esc close  / search  : help ───────────────────────┘ |

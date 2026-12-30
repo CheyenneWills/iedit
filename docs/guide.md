@@ -102,7 +102,7 @@ Reference: `HELP KEYS`, `HELP SET MSGLINE`, `HELP SET CURLINE`.
 | Alt-1, Alt-2, Alt-3       | PA1, PA2, PA3 (PA1 also stops a macro)        |
 | Ctrl-L                    | CLEAR: forget what was typed, redraw          |
 | PgUp, PgDn                | BACKWARD, FORWARD                             |
-| Tab, Shift-Tab            | in the text: next / previous tab stop; else field |
+| Tab, Shift-Tab            | next / previous field (F4: next tab stop)     |
 | Alt-Tab, Ctrl-Tab         | type a tab character                          |
 | Home, End                 | start / end of the line (scrolling to it)     |
 | Insert                    | insert mode on and off (`^` on the status row) |
@@ -118,8 +118,9 @@ Reference: `HELP KEYS`, `HELP SET MSGLINE`, `HELP SET CURLINE`.
 With `SET LINEJOIN ON`, Enter with insert mode on splits the line at
 the cursor, Delete at the end of a line joins the next one, and
 Backspace at its start joins it to the line above -- as in most other
-editors.  Tab and Shift-Tab in the text go by the `SET TABS` columns,
-or by `SET INDENT` levels: see "Tabs and indentation" below.
+editors.  Tab and Shift-Tab go field by field, as on a 3270; F4 goes
+to the next `SET TABS` column, and Tab can too: see "Tabs and
+indentation" below.
 
 The default function keys: F1 HELP, F2 SOS LINEADD (add a line), F3
 QUIT, F5 SCHANGE, F7 and F8 BACKWARD and FORWARD, F10 RGTLEFT, F12
@@ -234,13 +235,17 @@ after the current line, `PUT n file` writes lines to one.
 
 - `SET TABSIN ON 8`: a tab character is 8 columns wide.  Tabs are kept
   as tabs; Ctrl-Tab types one.
-- `SET TABS 1 10 20 30`: the columns Tab and Shift-Tab go to in the
-  text, as a typewriter's tab stops.
-- `SET INDENT 4`: Tab and Shift-Tab go by indentation levels of 4
-  instead, and AUTOINDENT indents by 4.
+- `SET TABS 1 10 20 30`: the columns `SOS TABF` and `SOS TABB` (and
+  F4, TABKEY) go to in the text, as a typewriter's tab stops.
+- `SET INDENT 4`: they go by indentation levels of 4 instead, and
+  AUTOINDENT indents by 4.
 
-With insert mode on, Tab pushes the text at the cursor to the next stop
-and Shift-Tab pulls it back; with it off they only move the cursor.  In
+Tab and Shift-Tab go field by field.  For them to go by the stops in
+the text, as in other editors, put `SET KEY FILEAREA TAB COMMAND SOS
+TABF` and `SET KEY FILEAREA S-TAB COMMAND SOS TABB` in the profile.
+With insert mode on, `SOS TABF` pushes the text at the cursor to the
+next stop and `SOS TABB` pulls it back; with it off they only move the
+cursor.  In
 a file indented with tabs, the space inserted uses tabs followed by
 blanks -- with `SET TABSIN ON 8` and `SET INDENT 4`, indentation 12 is
 a tab and four blanks -- and typing past the end of a line fills the
@@ -462,8 +467,8 @@ Reference: `HELP SET OPTIONS`, `HELP SET COLOR`, `HELP SET MSGLINE`.
   pointer is: `SET KEY RESERVED MOUSE1 COMMAND MYBAR` makes a reserved
   line a button bar).  Elsewhere the key keeps its global binding.
 - `SET KEY TAB AREANEXT` and the like change what a key does on the
-  screen; `SET KEY FILEAREA TAB` alone makes Tab in the text go field
-  by field again, as on a 3270.  `SET KEY name` alone restores a key's
+  screen; `SET KEY FILEAREA TAB COMMAND SOS TABF` makes Tab in the
+  text go to the next tab stop.  `SET KEY name` alone restores a key's
   default.  `QUERY KEY *` lists every key given a function or command;
   `SHOWKEY` names a key as SET KEY expects it.  Mouse buttons
   (`MOUSE1`..`MOUSE5`, `WHEELUP`...) can be set here or with `SET
