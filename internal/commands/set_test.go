@@ -347,3 +347,19 @@ func TestDefaultsProfile(t *testing.T) {
     testkit.Check(t, "the defaults profile changes nothing in STATUS", strings.Join(diff, " | "), "")
     editor.Scr.Aidkeys, editor.Scr.Keyfunc, editor.Scr.Keycmd, editor.Scr.Mouse, editor.Screens, screen.BaseKeys = nil, nil, nil, false, nil, nil
 }
+
+// SET RANGE on an empty file: the whole file (XEDITLOOK's RANGE -* *),
+// and still the whole file as lines are added.
+func TestRangeEmptyFile(t *testing.T) {
+    testkit.Ut(t)
+    v := testkit.Aview(t, []string{})
+    _, ok := editor.Command(v, "set range -* *", false, "")
+    testkit.Check(t, "RANGE -* * on an empty file", ok, true)
+    _, ok = editor.Command(v, "set range :1 :3", false, "")
+    testkit.Check(t, "RANGE :1 :3 on an empty file", ok, true)
+    _, ok = editor.Command(v, "set range :0 :0", false, "")
+    testkit.Check(t, "RANGE :0 :0 (Top of File only) refused", ok, false)
+    testkit.Bc(v, "input one")
+    testkit.Bc(v, "input two")
+    testkit.Check(t, "the range grows with the file", testkit.Q(v, "range"), "RANGE 1 2")
+}

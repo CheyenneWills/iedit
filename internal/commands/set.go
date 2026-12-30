@@ -1397,6 +1397,11 @@ func SetRange(v *editor.View, s string) (string, bool) {
         v.RangeLo, v.RangeHi = saveLo, saveHi
         return editor.Emsg(v, "Target not found")
     }
+    // (an empty file: a range past Top of File, -* * say, is all of it,
+    // as lines are added too)
+    if v.Nl() == 0 && utils.Imax(r1.Line, r2.Line) > 0 {
+        return editor.Succeed()
+    }
     lo := utils.Imax(1, utils.Imin(r1.Line, r2.Line))
     hi := utils.Imin(v.Nl(), utils.Imax(r1.Line, r2.Line))
     if lo > hi {
