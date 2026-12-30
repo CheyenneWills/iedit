@@ -376,10 +376,9 @@ func aidKey(v *editor.View, a *editor.Aid) (string, bool, bool) {
         v.Cursor = editor.AbsCursor(a.Row, a.Col)
         return aidDone(editor.Succeed())
     default:
-        // the first key of a chord: wait for the second (screen.go)
+        // the first keys of a chord: wait for the next (screen.go)
         if strings.HasPrefix(a.Key, "CHORD:") {
             editor.Scr.Chord = a.Key[6:]
-            editor.Msg(v, screen.KeyBare(editor.Scr.Chord)+"-  (a chord: the second key, or Esc)")
             v.Cursor = editor.AbsCursor(a.Row, a.Col)
             return aidDone(editor.Succeed())
         }

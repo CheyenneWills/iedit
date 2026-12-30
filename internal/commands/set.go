@@ -309,19 +309,7 @@ func SetScope(v *editor.View, s string) (string, bool) {
 }
 
 // setKey: KEY name [function] | KEY name COMMAND [mode] text.
-// keyChordNote says what giving key (or chord) k something does to a
-// key that starts chords: alone, it does nothing.
-func keyChordNote(v *editor.View, k string) {
-    if p, _, ok := strings.Cut(k, ","); ok {
-        if !screen.KeyChordStarts(screen.KeymapOf(v), p) {
-            editor.Msg(v, screen.KeyBare(p)+" now starts chords: alone it does nothing")
-        }
-    } else if screen.KeyChordStarts(screen.KeymapOf(v), k) {
-        editor.Msg(v, screen.KeyBare(k)+" starts chords: alone it does nothing")
-    }
-}
-
-// SetKeydef: KEYDEF name [BEFORE|AFTER|ONLY|IGNORE] c commands -- key
+// setKeydef: KEYDEF name [BEFORE|AFTER|ONLY|IGNORE] c commands -- key
 // name runs the commands, separated by character c whatever LINEND is;
 // KEYDEF name alone: the default again.
 func SetKeydef(v *editor.View, s string) (string, bool) {
@@ -350,7 +338,6 @@ func SetKeydef(v *editor.View, s string) (string, bool) {
     }
     km := screen.KeymapOf(v)
     k = keyGiven(v, ctx, k)
-    keyChordNote(v, k)
     delete(km.Fn, k)
     km.ForgetCmd(k)
     km.Cmd[k] = cmd
@@ -455,7 +442,6 @@ func SetKey(v *editor.View, s string) (string, bool) {
                 return editor.Emsg(v, e)
             }
             k = keyGiven(v, ctx, k)
-            keyChordNote(v, k)
             delete(km.Fn, k)
             km.ForgetCmd(k)
             km.Cmd[k] = keySpecial(cmd)
@@ -507,7 +493,6 @@ func SetKey(v *editor.View, s string) (string, bool) {
     }
     k = keyGiven(v, ctx, k)
     km.ForgetCmd(k)
-    keyChordNote(v, k)
     km.Fn[k] = f
     return editor.Succeed()
 }

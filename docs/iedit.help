@@ -728,9 +728,11 @@ SET OPTIONS
       S-F5).  Mouse: MOUSE1..MOUSE5 WHEELUP WHEELDOWN WHEELLEFT
       WHEELRIGHT (with S- A- C- modifiers, or SET MOUSE).  Like SET Fn,
       keys are per-file: put them in the profile.
-      A chord is two names with a comma: SET KEY A-S,A-1 COMMAND TOP.
-      Its first key then waits for the second (it shows A-S-; Esc
-      forgets it), and alone does nothing.
+      A chord is two names or more with commas: SET KEY A-S,A-1 COMMAND
+      TOP, SET KEY A-L,A-H,A-X COMMAND HEX ON.  Its first key then
+      waits for the next (the status row shows Chord A-S-; Esc forgets
+      it), and so on to the last; a key, or keys, that start a chord do
+      nothing alone.
   KEYDef [context] name [BEFORE|AFTER|ONLY|IGNORE] c text |
       KEYDef [context] name
       (file) SET KEY name COMMAND for several commands, separated by a

@@ -451,9 +451,10 @@ Reference: `HELP SET OPTIONS`, `HELP SET COLOR`, `HELP SET MSGLINE`.
   LINEND character then.
 - Anything more -- tests, loops -- is a macro: `SET KEY C-A COMMAND
   MACRO MYMACRO`, or just its name.
-- **Chords**: `SET KEY A-S,A-1 COMMAND TOP` binds a two-key chord.
-  Press A-S: the message line shows `A-S-` and waits; A-1 then runs it,
-  Esc forgets it.  A key that starts chords does nothing alone.
+- **Chords**: `SET KEY A-S,A-1 COMMAND TOP` binds a two-key chord,
+  `SET KEY A-L,A-H,A-X COMMAND HEX ON` a three-key one.  Press A-S:
+  the status row at the bottom shows `Chord A-S-` and waits; A-1 then
+  runs it, Esc forgets it.  Keys that start chords do nothing alone.
 - **Contexts**: a word before the key's name binds it in one part of
   the screen only -- `SET KEY CMDLINE A-UP COMMAND ?` on the command
   line, `SET KEY FILEAREA A-UP CURSORUP` in the text; PREFIX, RESERVED,

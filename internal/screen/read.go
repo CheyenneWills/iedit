@@ -52,9 +52,9 @@ func Read() *editor.Aid {
             k = mapped
         }
         // keys in chords (SET KEY A-S,A-1 ...): the first waits for the
-        // second, the editor showing that it does (CHORD:); Esc forgets
-        // it, and a pair that is not given anything is said to be so
-        // (CHORDX:)
+        // next, the editor showing that it does (CHORD:), and so on while
+        // the keys so far start a longer chord; Esc forgets them, and
+        // keys that are not given anything are said to be so (CHORDX:)
         if p := editor.Scr.Chord; p != "" && k != "RESIZE" && k != "LSP" {
             editor.Scr.Chord = ""
             if k == "ESC" {
@@ -62,6 +62,10 @@ func Read() *editor.Aid {
                 break
             }
             k = p + "," + k
+            if KeyChordStarts(scrKeys(), k) {
+                a = "CHORD:" + k
+                break
+            }
             _, f := editor.Scr.Keyfunc[k]
             _, c := editor.Scr.Keycmd[k]
             if !f && !c {

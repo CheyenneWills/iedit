@@ -364,26 +364,23 @@ func MouseKeyName(b int) (string, string) {
     return "", ""
 }
 
-// KeyName checks SET KEY's name k: a key's, or a chord's (two keys with
-// a comma between them); "" if it is good, else what is wrong.
+// KeyName checks SET KEY's name k: a key's, or a chord's (keys with
+// commas between them); "" if it is good, else what is wrong.
 func KeyName(k string) string {
     l := strings.Split(k, ",")
-    if len(l) > 2 {
-        return "A chord is two keys: " + k
-    }
     for _, x := range l {
         if !KeyNamed(x) {
             return "No key is called " + x + " (SHOWKEY shows keys' names)"
         }
-        if len(l) == 2 && x == "ESC" {
+        if len(l) > 1 && x == "ESC" {
             return "Esc cannot be in a chord (it cancels one)"
         }
     }
     return ""
 }
 
-// KeyChordStarts: does key k start a chord that has been given something
-// (in km)?
+// KeyChordStarts: does key k (or chord k, its first keys) start a chord
+// that has been given something (in km)?
 func KeyChordStarts(km *editor.KeyMap, k string) bool {
     for c := range km.Cmd {
         if strings.HasPrefix(c, k+",") {

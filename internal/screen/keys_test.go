@@ -15,13 +15,13 @@ import (
 
 func TestKeyName(t *testing.T) {
     for _, k := range []string{"C-A", "A-S", "A-1", "F1", "S-F12", "ENTER", "PGDN", "C-]",
-        "C-SPACE", "A-S,A-1", "C-X,C-S", "F5,UP"} {
+        "C-SPACE", "A-S,A-1", "C-X,C-S", "F5,UP", "A-L,A-H,A-X", "C-X,C-K,C-A,F1"} {
         if e := screen.KeyName(k); e != "" {
             t.Errorf("keyName(%q) = %q", k, e)
         }
     }
-    for _, k := range []string{"", "Q", "C-1", "F13", "F0", "S-F", "A-", "CTRL-A", "A-S,A-1,A-2",
-        "A-S,ESC", "ESC,A-1", "A-S,", "PF1"} {
+    for _, k := range []string{"", "Q", "C-1", "F13", "F0", "S-F", "A-", "CTRL-A", "A-S,A-1,Q",
+        "A-S,ESC", "ESC,A-1", "A-L,ESC,A-X", "A-S,", "A-S,,A-1", "PF1"} {
         if screen.KeyName(k) == "" {
             t.Errorf("keyName(%q) accepted", k)
         }

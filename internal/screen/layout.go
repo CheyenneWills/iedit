@@ -786,7 +786,8 @@ func (p *layoutState) cmdlineFields() {
 }
 
 // statusFields makes the status row's fields: IEDIT and the number of
-// files (with the git branch), the cursor's place, and the macro running.
+// files (with the git branch), the cursor's place, and a chord's keys
+// pressed so far or the macro running.
 func (p *layoutState) statusFields() {
     v := p.v
     if p.status == "draw" && !p.inM(p.R) {
@@ -826,9 +827,19 @@ func (p *layoutState) statusFields() {
             p.fl = append(p.fl, editor.NewField(editor.Fid(editor.FkCurpos), p.R, 1, w, true, editor.AreaAttr(v, "STATAREA", true), ""))
             left = w + 1
         }
-        // (a macro running: its name, and those it was run from, after
-        // the cursor's place -- the innermost end kept if it is long)
-        if len(editor.MacroNames) > 0 {
+        // (a chord's first keys pressed: they wait for the next, shown
+        // after the cursor's place)
+        if editor.Scr.Chord != "" {
+            t := "Chord " + KeyBare(editor.Scr.Chord) + "-  (the next key, or Esc)"
+            if w := p.C - len(stat) - left - 1; len(t) > w {
+                t = "Chord " + KeyBare(editor.Scr.Chord) + "-"
+            }
+            if len(t) <= p.C-len(stat)-left-1 {
+                p.fl = append(p.fl, editor.NewField(editor.Fid(editor.FkMacro), p.R, left, len(t), true, editor.AreaAttr(v, "STATAREA", true), t))
+            }
+        } else if len(editor.MacroNames) > 0 {
+            // (a macro running: its name, and those it was run from, after
+            // the cursor's place -- the innermost end kept if it is long)
             w := p.C - len(stat) - left - 1
             names := editor.MacroNames
             t := "Macro " + strings.Join(names, " > ")
