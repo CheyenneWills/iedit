@@ -200,7 +200,8 @@ COMMANDS
       HELP LSP says more.
   MACRO name [args]
       Run a macro (NAME.iedit or NAME.xedit in the macro path, in any
-      language; REXX macros use the interpreter chosen by SET REXX).
+      language or a list of commands; REXX macros use the interpreter
+      chosen by SET REXX).
   MARK Line [target] | MARK Stream [coltarget|CURsor] |
       MARK Box [target [coltarget|CURsor]]
       Without an operand: mark an end of the block at the cursor (then

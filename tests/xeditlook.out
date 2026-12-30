@@ -1,0 +1,236 @@
++----------------------------------------------------------------------+
+| f.py  Size=3 Line=2 Col=1 Alt=1                                      |
+|cmdlist line 6: Unknown command: NOSUCHCOMMAND                        |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|===== * * * Top of File * * *                                         |
+|===== one (two)                                                       |
+|===== >       three                                                   |
+|      |...+....1....+....2....+....3....+....4....+....5....+....6....|
+|===== four                                                            |
+|===== * * * End of File * * *                                         |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|====> cmdlist                                                         |
+|                                                    I E D I T  1 File |
++----------------------------------------------------------------------+
++----------------------------------------------------------------------+
+| f.py  Size=3 Line=2 Col=1 Alt=1                                      |
+|LINEND ON ;                                                           |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|===== * * * Top of File * * *                                         |
+|===== one (two)                                                       |
+|===== >       three                                                   |
+|      |...+....1....+....2....+....3....+....4....+....5....+....6....|
+|===== four                                                            |
+|===== * * * End of File * * *                                         |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|====>                                                                 |
+|                                                    I E D I T  1 File |
++----------------------------------------------------------------------+
++----------------------------------------------------------------------+
+| f.py  Size=3 Line=2 Col=1 Alt=1                                      |
+|                                                                      |
+|        ┌ Messages ──────────────────────────────────────────┐        |
+|        │ COLOR ARROW    WHITE NONE HIGH PS0                 │        |
+|        │ COLOR BLOCK    WHITE REVVIDEO NOHIGH PS0           │        |
+|        │ COLOR BRACKET  DEFAULT NONE NOHIGH PS0             │        |
+|        │ COLOR BRACKETE DEFAULT NONE NOHIGH PS0             │        |
+|        │ COLOR CBLOCK   YELLOW REVVIDEO NOHIGH PS0          │        |
+|        │ COLOR CMDLINE  GREEN NONE NOHIGH PS0               │        |
+|        │ COLOR CURLINE  RED NONE HIGH PS0                   │        |
+|        │ COLOR DIAGERRO RED UNDERLINE HIGH PS0              │        |
+|        │ COLOR DIAGINFO TURQUOISE UNDERLINE NOHIGH PS0      │        |
+|        │ COLOR DIAGWARN YELLOW UNDERLINE HIGH PS0           │        |
+|        │ COLOR FILEAREA GREEN NONE NOHIGH PS0               │        |
+|        │ COLOR GAP      DEFAULT NONE NOHIGH PS0             │        |
+|        │ COLOR GITADD   GREEN NONE NOHIGH PS0               │        |
+|        │ COLOR GITBLAME TURQUOISE NONE NOHIGH PS0           │        |
+|        │ COLOR GITCHANG YELLOW NONE NOHIGH PS0              │        |
+|        │ COLOR GITDELET RED NONE NOHIGH PS0                 │        |
+|===== * │ COLOR GUTTER   TURQUOISE ON 235 NONE NOHIGH PS0    │        |
+|===== on│ COLOR HELPEMPH WHITE NONE HIGH PS0                 │        |
+|===== > │ COLOR HELPENTR TURQUOISE NONE HIGH PS0             │        |
+|      |.│ COLOR HELPTITL YELLOW NONE HIGH PS0                │...6....|
+|===== fo│ COLOR HIGHLIGH DEFAULT ON BLUE NONE NOHIGH PS0     │        |
+|===== * │ COLOR IDLINE   WHITE NONE HIGH PS0                 │        |
+|        │ COLOR INACTIVE 244 NONE NOHIGH PS0                 │        |
+|        │ COLOR MATCH    DEFAULT REVVIDEO NOHIGH PS0         │        |
+|        │ COLOR MSGLINE  RED NONE HIGH PS0                   │        |
+|        │ COLOR OCCURREN DEFAULT ON 238 NONE NOHIGH PS0      │        |
+|        │ COLOR OCCWRITE DEFAULT ON 238 UNDERLINE NOHIGH PS0 │        |
+|        │ COLOR OVERLAY  WHITE ON BLUE NONE NOHIGH PS0       │        |
+|        │ COLOR PENDING  RED NONE HIGH PS0                   │        |
+|        │ COLOR PICKMATC YELLOW NONE HIGH PS0                │        |
+|        │ COLOR PREFIX   GREEN NONE NOHIGH PS0               │        |
+|        │ COLOR SCALE    WHITE NONE HIGH PS0                 │        |
+|        │ COLOR SHADOW   BLUE NONE NOHIGH PS0                │        |
+|        │ COLOR SPELL    PINK UNDERLINE NOHIGH PS0           │        |
+|        │ COLOR STATAREA WHITE NONE HIGH PS0                 │        |
+|        │ COLOR TABLINE  WHITE NONE HIGH PS0                 │        |
+|        │ COLOR TABMARK  245 NONE NOHIGH PS0                 │        |
+|        │ COLOR TOFEOF   BLUE NONE NOHIGH PS0                │        |
+|        └ 1-38 of 38 -- Esc close  / search  : help ─────────┘        |
+|====>                                                                 |
+|                                                    I E D I T  1 File |
++----------------------------------------------------------------------+
++----------------------------------------------------------------------+
+| f.py  Size=3 Line=2 Col=1 Alt=1                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+| ┌ Messages ────────────────────────────────────────────────────────┐ |
+| │ KEY A-S      COMMAND LSP SIGNATURE                               │ |
+| │ KEY A-TAB    TABCHAR (a tab, inserted or typed over, as insert m │ |
+| │ KEY BTAB     FIELDPREV (the previous field)                      │ |
+| │ KEY C-C      COMMAND CLIPBOARD COPY                              │ |
+|=│ KEY C-SPACE  COMMAND LSP COMPLETE                                │ |
+|=│ KEY C-TAB    TABCHAR (a tab, inserted or typed over, as insert m │ |
+|=│ KEY C-V      COMMAND CLIPBOARD PASTE                             │ |
+| │ KEY C-X      COMMAND CLIPBOARD CUT                               │.|
+|=│ KEY C-Y      COMMAND REDO                                        │ |
+|=│ KEY C-Z      UNDO (unsent typing, then UNDO)                     │ |
+| │ KEY C-]      COMMAND CMATCH                                      │ |
+| │ KEY TAB      FIELDNEXT (the next field)                          │ |
+| │ KEY ESC      (fixed: command line: clear it; file area: RESET AL │ |
+| └ 1-13 of 13 -- Esc close  / search  : help ───────────────────────┘ |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|====>                                                                 |
+|                                                    I E D I T  1 File |
++----------------------------------------------------------------------+
+cursor 43,7
++----------------------------------------------------------------------+
+| f.py  Size=3 Line=2 Col=1 Alt=1                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|===== * * * Top of File * * *                                         |
+|===== one (two)                                                       |
+|===== >       three                                                   |
+|      |...+....1....+....2....+....3....+....4....+....5....+....6....|
+|===== four                                                            |
+|===== * * * End of File * * *                                         |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|                                                                      |
+|====>                                                                 |
+|                                                    I E D I T  1 File |
++----------------------------------------------------------------------+
+cursor 43,7
+---- f.py after the run:
+one (two)
+	three
+four

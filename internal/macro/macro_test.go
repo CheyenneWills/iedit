@@ -258,6 +258,20 @@ func TestMacros(t *testing.T) {
     testkit.Check(t, "macro: unknown request", mac(v, "macro tbadreq"), "ok | unknown request: RC -1")
     testkit.Check(t, "macro: not executable", mac(v, "tnoexec"), "failed | Macro is not executable: tests/macros/tnoexec.iedit")
     testkit.Check(t, "MACRO: not found", mac(v, "macro nosuch"), "failed | Macro not found: nosuch")
+    // a macro that is a list of commands: each line run, comments and
+    // blank lines skipped, a failing line said and the rest run
+    v.Cur = 1
+    editor.BeginStep(v)
+    rl := mac(v, "cmdlist")
+    editor.EndStep(v)
+    testkit.Check(t, "macro: a list of commands", rl+" "+testkit.Q(v, "linend"),
+        "failed | cmdlist line 6: Unknown command: NOSUCHCOMMAND LINEND ON ;")
+    testkit.Check(t, "macro: the list's changes", v.Lt(2), ">line two")
+    commands.CmdUndo(v, "")
+    testkit.Check(t, "macro: a list is one undo step", v.Lt(2), "line two")
+    commands.SetCommand(v, "linend on #")
+    rq, okq := editor.Command(v, "cmdquit", false, "")
+    testkit.Check(t, "macro: a list's QUIT ends it", fmt.Sprint(rq, " ", okq, " ", v.Cur), "QUIT true 2")
     testkit.Check(t, "unknown command, no macro", mac(v, "nosuch"), "failed | Unknown command: nosuch")
     testkit.Check(t, "COMMAND: built-ins only", mac(v, "command tsh"), "failed | Unknown command: tsh")
     r, _ := editor.Command(v, "tquit", false, "")
@@ -339,4 +353,49 @@ func TestMacroPyPathOwn(t *testing.T) {
         }
     }
     testkit.Check(t, "the editor's macros on PYTHONPATH once", n, 1)
+}
+
+// A macro that is a list of commands takes a profile's sections as
+// conditions on the file: [all], [file], [syntax], [dir] (a relative one
+// the macro's directory); [startup] and INHERIT are said, and skipped.
+func TestMacroListSections(t *testing.T) {
+    testkit.Ut(t)
+    testkit.HelpHere(t)
+    d := t.TempDir()
+    testkit.WriteFile(t, d+"/x.go", "package x\n")
+    testkit.WriteFile(t, d+"/secs.iedit", `# sections
+SET LINEND ON !
+[file *.txt]
+SET LINEND ON @
+[file *.go]
+SET WRAP ON
+[syntax go]
+SET STAY ON
+[syntax python]
+SET VARBLANK ON
+[dir .]
+SET HEX ON
+[startup]
+SET NUMBER ON
+[all]
+INHERIT
+SET SPILL ON
+`)
+    t.Setenv("IEDIT_PATH", d)
+    v := editor.LoadFile(d+"/x.go", false)
+    r := mac(v, "secs")
+    got := []string{r}
+    for _, i := range []string{"linend", "wrap", "stay", "varblank", "hex", "number", "spill"} {
+        got = append(got, testkit.Q(v, i))
+    }
+    testkit.Check(t, "sections in a macro", strings.Join(got, " | "),
+        "failed | secs line 13: [startup] is a profile's, not a macro's: its lines are skipped | "+
+            "secs line 16: INHERIT is a profile's, not a macro's | "+
+            "LINEND ON ! | WRAP ON | STAY ON | VARBLANK OFF | HEX OFF | NUMBER OFF | SPILL ON")
+    // [dir .]: the macro's own directory, the editor's current one here
+    wd, _ := os.Getwd()
+    os.Chdir(d)
+    defer os.Chdir(wd)
+    mac(v, "secs")
+    testkit.Check(t, "[dir .] in a macro: its own directory", testkit.Q(v, "hex"), "HEX ON")
 }

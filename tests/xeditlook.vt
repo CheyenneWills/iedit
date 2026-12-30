@@ -1,0 +1,31 @@
+# vt: -r 44 -c 70
+# setup: printf 'one (two)\n\tthree\nfour\n' > f.py
+# edit: f.py
+# covers: internal/macro/macro.go macros/xeditlook.iedit
+# A macro that is a list of commands (tests/macros/cmdlist.iedit, not
+# executable): its lines run as a command-list profile's do, comments
+# and blank lines skipped, a REXX-style quoted command with ; taken
+# too; a command that fails is said with its line, the rest run.  Then
+# XEDITLOOK, the one that comes with the editor: XEDIT's keys (Enter
+# and Tab not given anything else in the text) and the 3279's colors.
+text cmdlist
+keys enter
+screen
+keys esc
+text query linend
+keys enter
+screen
+keys esc
+text macro xeditlook
+keys enter
+text query color *
+keys enter
+screen
+keys esc
+text query key *
+keys enter
+screen
+keys esc
+keys up up up
+keys enter
+cursor

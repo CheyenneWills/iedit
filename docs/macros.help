@@ -30,7 +30,8 @@ WHERE MACROS ARE, AND HOW THEY RUN
   wherever it is.  An ordinary macro must be executable (chmod +x),
   with a #! first line naming its interpreter -- or be a compiled
   program itself, under such a name.  If REXX support is built, a REXX
-  macro need not be executable (HELP REXX).
+  macro need not be executable (HELP REXX).  Nor need a list of
+  commands (below).
 
   The macro gets its arguments as its command-line arguments (split at
   blanks), and the whole argument string in $IEDIT_ARGS.  $IEDIT_MACRO
@@ -166,10 +167,47 @@ IN THE SHELL (OR ANY OTHER LANGUAGE)
     ed "LOCATE /$1/" || echo "MSG $1 is not there"
     echo "EXIT 0"
 
+A LIST OF COMMANDS
+
+  A macro with no #! line, not REXX (/* first) and not a program, is a
+  list of commands, one a line, as in a profile that is a list of
+  commands: blank lines and comments (#, * or /* first) are skipped, a
+  command may be quoted and end in ; as in REXX, and only MACRO name
+  runs another macro.  Each command runs in turn; one that fails is
+  said with its line number and the rest run, and the macro's return
+  code is then 1.  QUIT, FILE or CANCEL ends it.  It takes no
+  arguments.
+
+  It may have a profile's sections, as conditions on the file it is
+  run for: the lines after [all] (and before any section) run for
+  every file, those after [file pattern ...], [syntax name ...] or
+  [dir path ...] only where it matches (a relative [dir] path is the
+  macro's own directory's; HELP CONFIGURATION).  [startup] and
+  INHERIT are a profile's alone: in a macro they are said as errors,
+  and [startup]'s lines are skipped.
+
+    # GREEN -- the text in green, the current line white; text files
+    # wrapped
+    SET COLOR FILEAREA GREEN NONE NOHIGH
+    SET COLOR CURLINE  WHITE NONE HIGH
+    [file *.txt *.md]
+    SET TEXTWRAP ON
+
 THE MACROS THAT COME WITH THE EDITOR
 
   WHERE          the file, line and column
   CENTER         center the current line in the zone
+  XEDITLOOK      IEDIT as close to XEDIT as a terminal allows: every
+                 one of XEDIT's initial settings (SCALE ON M+1, PREFIX
+                 ON LEFT, CURLINE ON M ...; ZONE, TRUNC and VERIFY to
+                 the end of the line), XEDIT's keys (Enter is ENTER, Tab
+                 and Shift-Tab field by field everywhere, no mouse), the
+                 colors a 3279 shows for XEDIT's DEFAULT colors, and
+                 IEDIT's additions to the screen (syntax colors, the
+                 gutter, AUTOINDENT ...) turned off.  A list of
+                 commands; keys and most settings are the file's, so
+                 put MACRO XEDITLOOK in the [all] section of the
+                 profile.
   RUN command    run a shell command, what it writes (standard error
                  too) shown as it comes in a file kept in memory,
                  !command (SHELL -TERMINAL); in it, RUN command adds

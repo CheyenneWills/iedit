@@ -1,0 +1,7 @@
+# A macro that is a list of commands, for the tests
+* a comment too
+
+:2
+'CINSERT >';
+NOSUCHCOMMAND
+SET LINEND ON ;

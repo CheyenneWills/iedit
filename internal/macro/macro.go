@@ -236,6 +236,86 @@ func Binary(data []byte) bool {
     return bytes.HasPrefix(data, []byte("\x7fELF")) || bytes.IndexByte(data, 0) >= 0
 }
 
+// macroIsList: is data a macro that is a list of commands -- not a
+// program (a #! line first, or a compiled one) nor REXX?
+func macroIsList(data []byte) bool {
+    lines := utils.SplitLines(string(data))
+    return len(lines) > 0 && !strings.HasPrefix(lines[0], "#!") && !strings.HasPrefix(lines[0], "/*") && !Binary(data)
+}
+
+// runMacroList runs macro path, a list of commands: each line a command,
+// as in a profile that is a list of commands (blank lines and comments
+// skipped; MACRO name runs a macro), with its sections as conditions on
+// view v's file: [all], [file ...], [syntax ...], [dir ...] ([startup]
+// and INHERIT are a profile's alone: said, and skipped).  A command that
+// fails is said with its line, and the rest run; QUIT or CANCEL ends it.
+// Succeeds if every command did.
+func runMacroList(v *editor.View, path, name string, data []byte) (string, bool) {
+    Depth++
+    editor.MacroNames = append(editor.MacroNames, ShortName(name))
+    defer func() {
+        Depth--
+        editor.MacroNames = editor.MacroNames[:len(editor.MacroNames)-1]
+    }()
+    allOK := true
+    bad := func(n int, text string) {
+        allOK = false
+        editor.MsgUTF8(v, name+" line "+utils.Itoa(n+1)+": "+text)
+    }
+    on := true // (what is before any section is [all]'s)
+    for n, line := range utils.SplitLines(string(data)) {
+        if kind, ws, ok := profileSection(line); ok {
+            on = false
+            switch kind {
+            case "ALL":
+                on = true
+            case "FILE":
+                on = profileFileMatch(v, ws)
+            case "SYNTAX":
+                on = profileSyntaxMatch(v, ws)
+            case "DIR":
+                on = profileDirMatch(path, ws)
+            case "STARTUP":
+                bad(n, "[startup] is a profile's, not a macro's: its lines are skipped")
+            default:
+                bad(n, "unknown section ["+kind+"]: [all], [file pattern ...], [syntax name ...] or [dir path ...]")
+            }
+            continue
+        }
+        cmd, ok := ProfileCommand(line)
+        if !ok || !on {
+            continue
+        }
+        if utils.Upper(utils.TrimBoth(cmd)) == "INHERIT" {
+            bad(n, "INHERIT is a profile's, not a macro's")
+            continue
+        }
+        before := len(v.Msgs)
+        editor.NoImpMacro = true
+        r, ok := editor.Command(v, editor.FromUTF8Or(v, cmd), false, "")
+        editor.NoImpMacro = false
+        if !ok {
+            allOK = false
+            if len(v.Msgs) > before {
+                v.Msgs[len(v.Msgs)-1] = name + " line " + utils.Itoa(n+1) + ": " + v.Msgs[len(v.Msgs)-1]
+            }
+            continue
+        }
+        if r == "QUIT" || r == "CANCEL" {
+            return r, true
+        }
+    }
+    rc := 0
+    if !allOK {
+        rc = 1
+    }
+    macroLastRc = &rc
+    if !allOK {
+        return editor.Failed()
+    }
+    return editor.Succeed()
+}
+
 // macroLine is a line from a macro, or the end.
 type macroLine struct {
     s   string
@@ -265,6 +345,8 @@ func RunMacro(v *editor.View, path, name, args string) (string, bool) {
             return editor.Emsg(v, "No REXX interpreter (see SET REXX): "+name)
         }
         host = h
+    } else if data, err := os.ReadFile(path); err == nil && macroIsList(data) {
+        return runMacroList(v, path, name, data)
     } else if !IsExec(path) {
         return editor.EmsgUTF8(v, "Macro is not executable: "+path)
     }

@@ -8,6 +8,12 @@ IEDIT AND XEDIT: WHAT IS THE SAME, WHAT IS ADDED, WHAT DIFFERS
   XEDIT; the rest of the help describes IEDIT as it is.  (New to the
   XEDIT family of editors?  HELP NEW first.)
 
+  To have IEDIT look and behave as close to XEDIT as a terminal allows
+  -- XEDIT's initial settings and keys, a 3279's colors, and IEDIT's
+  additions to the screen turned off -- put MACRO XEDITLOOK in the
+  [all] section of your profile (HELP MACROS says what it sets).  What
+  it cannot change is under WHAT IS DIFFERENT, ON PURPOSE.
+
 WHAT IEDIT ADDS
 
   Commands
@@ -34,6 +40,8 @@ WHAT IEDIT ADDS
       PROJECT, PGREP, PCHANGE,   macros shipped with the editor for
       PRCHANGE                   listing, searching, and changing a
                                  project's files
+      XEDITLOOK                  a macro shipped with the editor:
+                                 XEDIT's keys and a 3279's colors
 
   SET options
       AUTOINDENT, BACKUP, CLIPBOARD, CURDIR, CURSOR's shape, FUZZY
@@ -58,13 +66,13 @@ WHAT IEDIT ADDS
       --remote [--wait] to open files in a running editor.
 
   And
-      Macros in any language (with a Python library), and in REXX via
-      ooRexx or Regina; user-defined syntax grammars and iedit-synconv
-      for converting other editors' grammars; the configuration path
-      (.iedit, ~/.config, /etc/iedit); sectioned profiles ([startup]
-      once, plus [file ...], [syntax ...], and [dir ...]) that can
-      INHERIT the next profile; multiple screens; and the status row's
-      cursor position, git branch, and running macro.
+      Macros in any language (with a Python library), in REXX via ooRexx
+      or Regina, or as a list of commands; user-defined syntax grammars
+      and iedit-synconv for converting other editors' grammars; the
+      configuration path (.iedit, ~/.config, /etc/iedit); sectioned
+      profiles ([startup] once, plus [file ...], [syntax ...], and [dir
+      ...]) that can INHERIT the next profile; multiple screens; and the
+      status row's cursor position, git branch, and running macro.
 
 WHAT GOES FURTHER THAN XEDIT
 
@@ -78,6 +86,9 @@ WHAT GOES FURTHER THAN XEDIT
   XEDIT                  another name for IEDIT
 
 WHAT IS DIFFERENT, ON PURPOSE
+
+  (MACRO XEDITLOOK undoes the differences that are settings: Enter,
+  Tab and Shift-Tab, the mouse, AUTOINDENT, the colors.)
 
   Keys -- the screen is a terminal, not a 3270:
   - Enter in the text of the file acts as a "return": the cursor goes
