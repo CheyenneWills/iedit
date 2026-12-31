@@ -650,10 +650,10 @@ func CmdGit(v *editor.View, s string) (string, bool) {
         return editor.Emsg(v, g.State)
     }
     if utils.Abbrev(a, "NEXT", 1) {
-        return gitGoto(v, g, 1)
+        return Goto(v, g, 1)
     }
     if utils.Abbrev(a, "PREV", 1) || utils.Abbrev(a, "PREVIOUS", 1) {
-        return gitGoto(v, g, -1)
+        return Goto(v, g, -1)
     }
     if utils.Abbrev(a, "DIFF", 1) {
         return gitShow(v, g)
@@ -701,20 +701,32 @@ func gitHunkAt(g *editor.GitInfo, l int) ([4]int, bool) {
     return [4]int{}, false
 }
 
-// gitGoto: IGIT NEXT and PREV.
-func gitGoto(v *editor.View, g *editor.GitInfo, dir int) (string, bool) {
+// gitHunkShown is the first line of hunk h in the scope (with SCOPE
+// DISPLAY, one shown), or -1 if none is.
+func gitHunkShown(v *editor.View, h [4]int) int {
+    for l := h[0]; l < h[0]+utils.Imax(h[1], 1) && l <= editor.Eofl(v); l++ {
+        if editor.InScope(v, l) || l == editor.Eofl(v) {
+            return l
+        }
+    }
+    return -1
+}
+
+// Goto: IGIT NEXT and PREV, to the next or previous hunk in the
+// scope.
+func Goto(v *editor.View, g *editor.GitInfo, dir int) (string, bool) {
     l := -1
     if dir > 0 {
         for _, h := range g.Hunks {
-            if h[0] > v.Cur {
-                l = h[0]
+            if s := gitHunkShown(v, h); h[0] > v.Cur && s > v.Cur {
+                l = s
                 break
             }
         }
     } else {
         for _, h := range g.Hunks {
-            if h[0] < v.Cur {
-                l = h[0]
+            if s := gitHunkShown(v, h); h[0] < v.Cur && s >= 0 && s < v.Cur {
+                l = s
             }
         }
     }

@@ -48,7 +48,8 @@ COMMANDS
       Add text at the end of the current line.
   CDelete [coltarget]
       Delete characters at the column pointer, up to the column target
-      (default: one character).
+      (default: one character).  With STREAM ON, across lines; lines
+      outside the scope are kept.
   CFirst
       Move the column pointer to the zone's first column.
   Change /s1/s2/ [target [n|* [m]]]
@@ -239,8 +240,8 @@ COMMANDS
       Any key is Enter; Enter with nothing typed ends it.
   PREServe / RESTore
       Save or restore the view's settings: LEFT/RIGHT and view SET
-      options (COLOR, CASE, SYNONYM, VERIFY, ZONE ...; not MSGLINE or
-      NONDISP).
+      options (COLOR, CASE, SYNONYM, VERIFY, ZONE ...; not CTLCHAR,
+      MSGLINE or NONDISP).
   PUT [target [fileid]] / PUTD [target [fileid]]
       Append the lines up to the target (1) to fileid, or keep them in a
       buffer for GET; PUTD then deletes them.  A single operand is a
@@ -255,7 +256,8 @@ COMMANDS
       returned to the caller if this is the last file.
   RECover [n|*]
       Restore the last n lines (1) removed by DELETE, D, MERGE, PUTD,
-      JOIN, or SOS LINEDEL, in any file, before the current line.
+      JOIN, SOS LINEDEL, or DELETE BLOCK of a line block, in any file,
+      before the current line.
   REDO [n|*]
       Reapply the last n changes undone by UNDO; the changed line
       becomes current.

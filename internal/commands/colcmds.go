@@ -42,7 +42,7 @@ func zoneEnd(v *editor.View, line string) int {
 // the line and the column.  A string is looked for on the current line,
 // and with STREAM ON (the default) on the lines after it (before it,
 // backward) to the end (top) of the file or range, and round with WRAP
-// ON if wrap allows.
+// ON if wrap allows; only in lines in the scope.
 func colTargetLine(v *editor.View, s string, wrap bool) (int, int, bool) {
     editor.TgtCodec = v.Codec
     // (XEDIT's behavior: Top and End of File take column targets too:
@@ -125,20 +125,10 @@ func colTargetLine(v *editor.View, s string, wrap bool) (int, int, bool) {
             return 0, 0, false
         }
     }
-    if dir > 0 {
-        if r, ok := editor.StrFind(v, line, nd, v.Colptr+1); ok {
-            return v.Cur, r.Col, true
-        }
-    } else {
-        best := 0
-        for _, r := range strFindAll(v, line, nd) {
-            if r < v.Colptr {
-                best = r
-            }
-        }
-        if best > 0 {
-            return v.Cur, best, true
-        }
+    // (a string is not found in a line outside the scope -- SCOPE
+    // DISPLAY: one not shown -- the current line either)
+    if c := colFindCur(v, line, nd, dir); c > 0 && editor.InScope(v, v.Cur) {
+        return v.Cur, c, true
     }
     if v.Stream {
         // on to the end (top) of the file or range, round with WRAP ON
@@ -168,6 +158,24 @@ func colTargetLine(v *editor.View, s string, wrap bool) (int, int, bool) {
     }
     editor.Emsg(v, "Target not found")
     return 0, 0, false
+}
+
+// colFindCur is where nd is in the current line (line) from the column
+// pointer, forward or back (dir), or 0.
+func colFindCur(v *editor.View, line string, nd editor.Needle, dir int) int {
+    if dir > 0 {
+        if r, ok := editor.StrFind(v, line, nd, v.Colptr+1); ok {
+            return r.Col
+        }
+        return 0
+    }
+    best := 0
+    for _, r := range strFindAll(v, line, nd) {
+        if r < v.Colptr {
+            best = r
+        }
+    }
+    return best
 }
 
 // strFindAll is every column where nd is found in line.
@@ -452,7 +460,8 @@ func CmdReplace(v *editor.View, s string) (string, bool) {
 
 // CdeleteLines: CDELETE to column e of line l, another line (STREAM ON):
 // from the column pointer to there, the lines between too, what is left
-// of the two lines one line.
+// of the two lines one line.  Lines outside the scope (SCOPE DISPLAY:
+// those not shown) are not deleted: they stay, after the joined line.
 func CdeleteLines(v *editor.View, l, e int) (string, bool) {
     a, b, ca, cb := v.Cur, l, v.Colptr, e
     if l < v.Cur {
@@ -464,14 +473,21 @@ func CdeleteLines(v *editor.View, l, e int) (string, bool) {
         head = first
     }
     v.Cur, v.Colptr = a, ca
-    editor.DeleteLines(v, a+1, b-a)
+    // (from the last up: each deleted moves those after it)
+    gone := 0
+    for k := b; k > a; k-- {
+        if editor.InScope(v, k) {
+            editor.DeleteLines(v, k, 1)
+            gone++
+        }
+    }
     alt := v.Fd.Alt
     if _, ok := setCur(v, head+utils.From(last, cb)); !ok {
         return editor.Failed()
     }
-    if v.Fd.Alt == alt && b > a {
+    if v.Fd.Alt == alt && gone > 0 {
         v.Fd.Alt++ // (lines deleted, the current one as it was)
     }
-    editor.Msg(v, utils.Itoa(b-a)+" line(s) deleted")
+    editor.Msg(v, utils.Itoa(gone)+" line(s) deleted")
     return editor.Succeed()
 }

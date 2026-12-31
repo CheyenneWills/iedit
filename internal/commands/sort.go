@@ -253,26 +253,61 @@ func CmdMerge(v *editor.View, s string) (string, bool) {
         return editor.Emsg(v, "Target not found")
     }
     d := dr.Line
-    n := rg.Last - rg.First + 1
     if d <= editor.Tofl(v) {
         return editor.Emsg(v, "Invalid destination")
     }
-    if d <= rg.Last && d+n-1 >= rg.First {
-        return editor.Emsg(v, "The lines to merge overlap the destination")
+    // (the lines in the scope only, and onto those in it from d on: with
+    // SCOPE DISPLAY, those shown)
+    srcL := editor.ScopeLines(v, rg)
+    if len(srcL) == 0 {
+        return editor.Emsg(v, "No line(s) to merge")
     }
-    src := editor.LineTexts(v, rg.First, rg.Last)
-    for i := 1; i <= n; i++ {
-        k := d + i - 1
-        if k > editor.Lastl(v) {
-            editor.InsertLines(v, editor.Lastl(v), []string{""}, nil)
+    n := len(srcL)
+    isSrc := map[int]bool{}
+    for _, l := range srcL {
+        isSrc[l] = true
+    }
+    var dst []int // (0: a line to add at the end)
+    for k := d; len(dst) < n; k++ {
+        for k <= editor.Lastl(v) && !editor.InScope(v, k) {
+            k++
         }
-        editor.ReplaceLine(v, k, overlayText(v, v.Lt(k), src[i-1], col, true))
+        if k > editor.Lastl(v) {
+            dst = append(dst, 0)
+            continue
+        }
+        if isSrc[k] {
+            return editor.Emsg(v, "The lines to merge overlap the destination")
+        }
+        dst = append(dst, k)
     }
-    editor.DeleteSaved(v, rg.First, n)
-    v.Cur = d + n - 1
-    if d > rg.Last {
-        v.Cur -= n
+    var src []string
+    for _, l := range srcL {
+        src = append(src, v.Lt(l))
     }
+    for i, k := range dst {
+        if k == 0 {
+            editor.InsertLines(v, editor.Lastl(v), []string{""}, nil)
+            k = editor.Lastl(v)
+            dst[i] = k
+        }
+        editor.ReplaceLine(v, k, overlayText(v, v.Lt(k), src[i], col, true))
+    }
+    // (kept for RECOVER in the file's order; deleted from the last: each
+    // deleted moves those after it)
+    var gone []string
+    for _, x := range src {
+        gone = append(gone, editor.ToUTF8(v, x))
+    }
+    editor.KeepForRecover(gone)
+    above := 0
+    for i := n - 1; i >= 0; i-- {
+        editor.DeleteLines(v, srcL[i], 1)
+        if srcL[i] < dst[n-1] {
+            above++
+        }
+    }
+    v.Cur = dst[n-1] - above
     v.Fd.Alt++
     editor.Msg(v, utils.Itoa(2*n)+" lines merged")
     return editor.Succeed()

@@ -291,7 +291,7 @@ func setInit() {
         {Name: "FUZZY", Min: 3, Fn: fuzzy.SetFuzzy},
         {Name: "REGEX", Min: 3, Fn: commands.SetRegex},
         {Name: "REXX", Min: 4, Fn: macro.SetRexx},
-        {Name: "MACRO", Min: 5, Fn: commands.SetNoeffectOnoff}, {Name: "MACROPATH", Min: 6, Fn: macro.SetMacropath},
+        {Name: "MACRO", Min: 5, Fn: commands.SetMacro}, {Name: "MACROPATH", Min: 6, Fn: macro.SetMacropath},
         {Name: "MSGLINE", Min: 4, Fn: commands.SetMsgline},
         {Name: "MSGMODE", Min: 4, Fn: commands.SetMsgmode},
         {Name: "NONDISP", Min: 4, Fn: commands.SetNondisp},

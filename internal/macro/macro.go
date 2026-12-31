@@ -578,7 +578,7 @@ func (m *Run) converse(lines chan macroLine) {
         if screen.RingSwitch != nil {
             m.Cv = screen.RingSwitch
         }
-        rep, ok := m.request(verb, rest)
+        rep, ok := m.Request(verb, rest)
         if !ok {
             continue
         }
@@ -596,11 +596,27 @@ func (m *Run) converse(lines chan macroLine) {
     }
 }
 
-// request does one of the macro's requests: the reply, false if there
+// Text is text as view v holds it (a message, the command line, a
+// field) in UTF-8 for a macro, whatever the file's encoding.
+func Text(v *editor.View, s string) string {
+    if v.Codec != nil && v.Codec.Kind == "LATIN1" {
+        return editor.Latin1ToUTF8(s)
+    }
+    return editor.EncodeLine(v.Codec, s)
+}
+
+// Request does one of the macro's requests: the reply, false if there
 // is none to send (a READ the macro is stopped for instead).
-func (m *Run) request(verb, rest string) (*Reply, bool) {
+func (m *Run) Request(verb, rest string) (*Reply, bool) {
     cv := m.Cv
     rep := &Reply{}
+    // (EXTRACT and READ sent as commands, in either protocol, are the
+    // requests)
+    if verb == "CMD" {
+        if v, r, ok := macroCmdRequest(rest); ok {
+            verb, rest = v, r
+        }
+    }
     switch verb {
     case "CMD":
         m.Cmd(rest, rep)
@@ -612,7 +628,7 @@ func (m *Run) request(verb, rest string) (*Reply, bool) {
             rep.vars = r
         } else {
             for _, x := range cv.Msgs[l:] {
-                rep.Msgs = append(rep.Msgs, editor.EncodeLine(cv.Codec, x))
+                rep.Msgs = append(rep.Msgs, Text(cv, x))
             }
             rep.rc = 5
         }
@@ -632,11 +648,11 @@ func (m *Run) request(verb, rest string) (*Reply, bool) {
             m.stops++
             return nil, false
         }
-        rep.read, rep.key, rep.line = true, key, editor.EncodeLine(cv.Codec, text)
+        rep.Read, rep.Key, rep.Line = true, key, Text(cv, text)
         for i := range fields {
-            fields[i].text = editor.EncodeLine(cv.Codec, fields[i].text)
+            fields[i].text = Text(cv, fields[i].text)
         }
-        rep.queue = readQueue(cv, o, key, rep.line, fields)
+        rep.Queue = readQueue(cv, o, key, rep.Line, fields)
     case "EXIT":
         x, ok := utils.Integer(rest)
         if !ok {
@@ -665,7 +681,7 @@ func (m *Run) Cmd(rest string, rep *Reply) {
         l = 0
     }
     for _, x := range cv.Msgs[l:] {
-        rep.Msgs = append(rep.Msgs, editor.EncodeLine(cv.Codec, x))
+        rep.Msgs = append(rep.Msgs, Text(cv, x))
     }
     if ok {
         rep.rc = macroRc(cv, l, true)

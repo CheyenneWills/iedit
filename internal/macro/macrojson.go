@@ -7,7 +7,8 @@
 //
 //	{"cmd":"text"}       a command.  EXTRACT and READ (with COMMAND in
 //	                     front or not, however written: extract/curline/)
-//	                     are done as the requests below
+//	                     are done as the requests below, as the line
+//	                     protocol's CMD EXTRACT and CMD READ are
 //	{"extract":"/a/b/"}  EXTRACT
 //	{"msg":"text"}       a message
 //	{"read":"[TAG]"}     READ
@@ -36,9 +37,9 @@ type Reply struct {
     rc        int
     Msgs      []string
     vars      []*editor.QRes
-    read      bool // READ: key and line are set
-    key, line string
-    queue     []string
+    Read      bool // READ: key and line are set
+    Key, Line string
+    Queue     []string
 }
 
 // Lines is the reply in the line protocol.
@@ -54,8 +55,12 @@ func (r *Reply) Lines() []string {
             l = append(l, "VAR "+nm+"."+utils.Itoa(i+1)+" "+strings.ReplaceAll(x, "\n", " "))
         }
     }
-    if r.read {
-        l = append(l, "KEY "+r.key, "LINE "+r.line)
+    if r.Read {
+        // (the lines READ stacks, as JSON's "queue", one each)
+        for _, x := range r.Queue {
+            l = append(l, "QUEUE "+strings.ReplaceAll(x, "\n", " "))
+        }
+        l = append(l, "KEY "+r.Key, "LINE "+r.Line)
     }
     return append(l, "RC "+utils.Itoa(r.rc))
 }
@@ -89,9 +94,9 @@ func (r *Reply) json() string {
         }
         b.WriteString("}")
     }
-    if r.read {
-        b.WriteString(`,"key":` + macroJStr(r.key) + `,"line":` + macroJStr(r.line) + `,"queue":`)
-        list(r.queue)
+    if r.Read {
+        b.WriteString(`,"key":` + macroJStr(r.Key) + `,"line":` + macroJStr(r.Line) + `,"queue":`)
+        list(r.Queue)
     }
     b.WriteString("}")
     return b.String()
@@ -154,13 +159,7 @@ func macroJSONRequest(s string) (verb, rest string, tag bool, ok bool) {
         return t, ok
     }
     if t, ok := str("cmd"); ok {
-        // (EXTRACT and READ sent as commands are the requests)
-        if v, r, ok := macroCmdRequest(t); ok {
-            if v == "READ" {
-                return v, r, false, true // (READ's operands: readOptions)
-            }
-            return v, r, false, true
-        }
+        // (EXTRACT and READ sent as commands are the requests: request)
         return "CMD", t, false, true
     }
     if t, ok := str("extract"); ok {

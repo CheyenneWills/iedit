@@ -8,6 +8,7 @@ import (
 
     "iedit/internal/commands"
     "iedit/internal/editor"
+    "iedit/internal/git"
     "iedit/internal/lsp"
     "iedit/internal/macro"
     "iedit/internal/screen"
@@ -343,4 +344,202 @@ func TestQueryMemory(t *testing.T) {
     testkit.Check(t, "on disk", testkit.Q(v, "memory"), "MEMORY OFF")
     v.Fd.Memory = true
     testkit.Check(t, "in memory", testkit.Q(v, "mem"), "MEMORY ON")
+}
+
+// EXTRACT /SYNCOLOR class/ gives the color's parts apart, as COLOR does;
+// QUERY the line.  CTLCHAR c gives a background as SET CTLCHAR takes it.
+func TestSyncolorCtlcharExtract(t *testing.T) {
+    testkit.Ut(t)
+    v := testkit.Aview(t, []string{"a"})
+    t.Cleanup(func() { delete(editor.Syncolors, "MINE") })
+    testkit.Bc(v, "set syncolor mine red underline high")
+    r, _ := commands.QueryGet(v, "syncolor mine")
+    testkit.Check(t, "values", strings.Join(r.Vals, "|"), "RED|UNDERLINE|HIGH")
+    testkit.Check(t, "QUERY", testkit.Q(v, "syncolor mine"), "SYNCOLOR MINE     RED UNDERLINE HIGH")
+    r, _ = commands.QueryGet(v, "syncolor nosuch")
+    testkit.Check(t, "none", strings.Join(r.Vals, "|")+" "+testkit.Q(v, "syncolor nosuch"), "OFF SYNCOLOR NOSUCH OFF")
+    testkit.Bc(v, "set ctlchar ! escape")
+    testkit.Bc(v, "set ctlchar % protect red on blue")
+    r, _ = commands.QueryGet(v, "ctlchar %")
+    testkit.Check(t, "CTLCHAR c", strings.Join(r.Vals, "|"), "PROTECT|RED ON BLUE|NONE|NOHIGH|PS0")
+}
+
+// QUERY SYNONYM *: a synonym's LINEND character with it.
+func TestSynonymStarLinend(t *testing.T) {
+    testkit.Ut(t)
+    v := testkit.Aview(t, []string{"a"})
+    t.Cleanup(func() { editor.Synonyms = nil })
+    editor.Synonyms = nil
+    testkit.Bc(v, "set synonym linend ! tt top!down 1")
+    testkit.Bc(v, "set synonym bb bottom")
+    r, _ := commands.QueryGet(v, "synonym *")
+    testkit.Check(t, "lines", strings.Join(r.Vals, "|"), "BB 2 bottom|TT 2 LINEND ! top!down 1")
+}
+
+// STATUS has every SET option (but spellings of others, KEYDEF -- KEY *
+// has those -- and PENDING, which is not a setting).
+func TestStatusEverySetting(t *testing.T) {
+    testkit.Ut(t)
+    in := map[string]bool{}
+    for _, s := range commands.StatusItems {
+        in[strings.Fields(s)[0]] = true
+    }
+    for _, c := range editor.SetOptions {
+        switch c.Name {
+        case "COLOUR", "SYNCOLOUR", "KEYDEF", "PENDING":
+            continue
+        }
+        testkit.Check(t, "STATUS has "+c.Name, in[c.Name], true)
+    }
+}
+
+// DELETE BLOCK of a line block: RECOVER brings the lines back.
+func TestDeleteBlockRecover(t *testing.T) {
+    testkit.Ut(t)
+    editor.RecoverBuf = nil
+    v := five(t)
+    v.Cur = 2
+    commands.CmdMark(v, "line 2") // (lines 2 and 3)
+    testkit.Bc(v, "delete block")
+    testkit.Check(t, "deleted", strings.Join(editor.LineTexts(v, 1, v.Nl()), ""), "145")
+    v.Cur = 2
+    testkit.Bc(v, "recover 2")
+    testkit.Check(t, "recovered", strings.Join(editor.LineTexts(v, 1, v.Nl()), ""), "12345")
+    // (MOVE BLOCK moves the lines: nothing for RECOVER)
+    editor.RecoverBuf = nil
+    v.Cur = 1
+    commands.CmdMark(v, "line 1")
+    v.Cur = 4
+    testkit.Bc(v, "move block")
+    testkit.Check(t, "MOVE BLOCK", fmt.Sprint(strings.Join(editor.LineTexts(v, 1, v.Nl()), ""), " ", len(editor.RecoverBuf)), "23415 0")
+}
+
+// MERGE with SCOPE DISPLAY: the lines shown, onto those shown (lines
+// excluded neither merged nor merged onto); RECOVER gives them back in
+// order.
+func TestMergeScope(t *testing.T) {
+    testkit.Ut(t)
+    editor.RecoverBuf = nil
+    v := testkit.Aview(t, []string{"a", "xx", "b", "    1", "xx", "    2"})
+    v.Ln(2).Sel, v.Ln(5).Sel = 1, 1
+    testkit.Bc(v, "set display 0 0")
+    testkit.Bc(v, "set scope display")
+    v.Cur = 1
+    // shown: a b (1 3), onto 1 2 (4 6)
+    v.Msgs = nil
+    testkit.Bc(v, "merge 2 :4")
+    testkit.Check(t, "merged", strings.Join(editor.LineTexts(v, 1, v.Nl()), "|"), "xx|a   1|xx|b   2")
+    v.Cur = 1
+    testkit.Bc(v, "recover 2")
+    testkit.Check(t, "recovered in order", strings.Join(editor.LineTexts(v, 1, 2), "|"), "a|b")
+}
+
+// F01 and PF01 (as QUERY PF writes them) are F1; S-F05 is S-F5.
+func TestKeyLeadingZero(t *testing.T) {
+    testkit.Ut(t)
+    v := testkit.Aview(t, []string{"a"})
+    for _, c := range [][2]string{{"F01", "F1"}, {"PF01", "F1"}, {"pf13", "S-F1"}, {"S-F05", "S-F5"}} {
+        _, ok := editor.Command(v, "set key "+c[0]+" command top", false, "")
+        testkit.Check(t, c[0], fmt.Sprint(ok, " ", testkit.Q(v, "key "+c[1])), "true KEY "+c[1]+" COMMAND top")
+    }
+}
+
+// PRESERVE and RESTORE: SHOWMATCH and SPELL with the others.
+func TestPreserveSpellShowmatch(t *testing.T) {
+    testkit.Ut(t)
+    v := testkit.Aview(t, []string{"a"})
+    testkit.Bc(v, "set showmatch /a/")
+    v.Spell, v.SpellLang = "ALL", "de"
+    testkit.Bc(v, "preserve")
+    testkit.Bc(v, "set showmatch off")
+    v.Spell, v.SpellLang = "", ""
+    testkit.Bc(v, "restore")
+    testkit.Check(t, "restored", fmt.Sprint(v.Showmatch != nil, " ", v.Spell, " ", v.SpellLang), "true ALL de")
+}
+
+// IGIT NEXT and PREV with SCOPE DISPLAY: to the hunks' lines shown, past
+// a hunk wholly hidden.
+func TestGitGotoScope(t *testing.T) {
+    testkit.Ut(t)
+    v := testkit.Aview(t, []string{"1", "2", "3", "4", "5", "6", "7", "8"})
+    for _, l := range []int{3, 4, 6} {
+        v.Ln(l).Sel = 1
+    }
+    testkit.Bc(v, "set display 0 0")
+    testkit.Bc(v, "set scope display")
+    g := &editor.GitInfo{Hunks: [][4]int{{3, 2, 3, 2}, {6, 1, 6, 1}, {7, 2, 7, 2}}}
+    v.Cur = 1
+    git.Goto(v, g, 1)
+    testkit.Check(t, "NEXT past hidden hunks", v.Cur, 7)
+    v.Cur = 8
+    git.Goto(v, g, -1)
+    testkit.Check(t, "PREV", v.Cur, 7)
+    v.Cur = 7
+    _, ok := git.Goto(v, g, -1)
+    testkit.Check(t, "PREV: none shown", fmt.Sprint(ok, " ", v.Cur), "false 7")
+    testkit.Bc(v, "set scope all")
+    v.Cur = 1
+    git.Goto(v, g, 1)
+    testkit.Check(t, "SCOPE ALL", v.Cur, 3)
+}
+
+// CDELETE across lines (STREAM ON) with SCOPE DISPLAY: the lines not
+// shown are kept, after the joined line (XEDIT's behavior, checked on a
+// real one).
+func TestCdeleteScope(t *testing.T) {
+    testkit.Ut(t)
+    v := testkit.Aview(t, []string{"abc", "hid", "q", "hid2", "Xyz"})
+    v.Ln(2).Sel, v.Ln(4).Sel = 1, 1
+    testkit.Bc(v, "set display 0 0")
+    testkit.Bc(v, "set scope display")
+    testkit.Bc(v, "set stream on")
+    v.Cur, v.Colptr = 1, 2
+    testkit.Bc(v, "cdelete /y/")
+    testkit.Check(t, "joined, hidden kept", fmt.Sprint(testkit.Joined(v), " ", v.Msgs), "ayz|hid|hid2 [2 line(s) deleted]")
+}
+
+// CLOCATE with SCOPE DISPLAY finds nothing in a line not shown: past one
+// (STREAM ON), and not in the current line when it is one.
+func TestClocateScope(t *testing.T) {
+    testkit.Ut(t)
+    v := testkit.Aview(t, []string{"abc", "hid y", "q y"})
+    v.Ln(2).Sel = 1
+    testkit.Bc(v, "set display 0 0")
+    testkit.Bc(v, "set scope display")
+    v.Cur, v.Colptr = 1, 1
+    testkit.Bc(v, "clocate /y/")
+    testkit.Check(t, "past a hidden line", fmt.Sprint(v.Cur, " ", v.Colptr), "3 3")
+    v.Cur, v.Colptr = 2, 1
+    testkit.Bc(v, "clocate /y/")
+    testkit.Check(t, "not in a hidden current line", fmt.Sprint(v.Cur, " ", v.Colptr), "3 3")
+    v.Cur, v.Colptr = 2, 1
+    testkit.Bc(v, "set stream off")
+    r := testkit.Bc(v, "clocate /y/")
+    testkit.Check(t, "STREAM OFF, current hidden", r, "ERROR Target not found")
+}
+
+// The line protocol's READ reply has what READ stacks (QUEUE lines, as
+// JSON's "queue"); a Latin-1 file's text goes to the macro in UTF-8.
+func TestMacroLineReplyQueue(t *testing.T) {
+    testkit.Ut(t)
+    r := &macro.Reply{Read: true, Key: "ENTER", Line: "x", Queue: []string{"FIL 3 1 a", "CMD x"}}
+    testkit.Check(t, "lines", strings.Join(r.Lines(), "|"), "QUEUE FIL 3 1 a|QUEUE CMD x|KEY ENTER|LINE x|RC 0")
+    v := testkit.Aview(t, []string{"a"})
+    v.Codec = editor.CodecFor([]string{"caf\xE9"}) // (a Latin-1 file)
+    testkit.Check(t, "Latin-1 text", macro.Text(v, "caf\xE9"), "café")
+    m := &macro.Run{Cv: v}
+    rep, _ := m.Request("CMD", "emsg café")
+    testkit.Check(t, "CMD's message", strings.Join(rep.Msgs, "|"), "café")
+}
+
+// CMD EXTRACT and CMD READ in the line protocol are the requests, as
+// in JSON: EXTRACT's values as VAR lines.
+func TestMacroCmdExtract(t *testing.T) {
+    testkit.Ut(t)
+    v := testkit.Aview(t, []string{"a"})
+    m := &macro.Run{Cv: v}
+    for _, c := range []string{"extract /size/", "command ext /size/"} {
+        rep, _ := m.Request("CMD", c)
+        testkit.Check(t, c, strings.Join(rep.Lines(), "|"), "VAR size.0 1|VAR size.1 1|RC 0")
+    }
 }

@@ -27,8 +27,8 @@ func RemoveSynonym(name string) {
 }
 
 // preserveCopy copies the settings PRESERVE saves from src to dst:
-// LEFT/RIGHT and the SET options that are a view's (not MSGLINE or
-// NONDISP).
+// LEFT/RIGHT and the SET options that are a view's (not CTLCHAR,
+// MSGLINE or NONDISP).
 func preserveCopy(dst, src *editor.View) {
     dst.ZoneL, dst.ZoneR = src.ZoneL, src.ZoneR
     dst.CaseUpper, dst.CaseIgnore = src.CaseUpper, src.CaseIgnore
@@ -73,8 +73,10 @@ func preserveCopy(dst, src *editor.View) {
         }
     }
     dst.Tabdisplay, dst.Git, dst.Gitblame = src.Tabdisplay, src.Git, src.Gitblame
-    // (this editor's own view options, as TEXTWRAP and IGIT are)
+    // (this editor's own view options, as TEXTWRAP and IGIT are; not
+    // CTLCHAR, which goes with SET RESERVED's lines)
     dst.Autoindent, dst.Gutter = src.Autoindent, src.Gutter
+    dst.Showmatch, dst.Spell, dst.SpellLang = src.Showmatch, src.Spell, src.SpellLang
 }
 
 func CmdPreserve(v *editor.View, s string) (string, bool) {

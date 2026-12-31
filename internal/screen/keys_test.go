@@ -46,7 +46,7 @@ func TestQuitRC(t *testing.T) {
 func TestFKeyCanon(t *testing.T) {
     for in, want := range map[string]string{"PF1": "F1", "PF12": "F12", "PF13": "S-F1", "PF24": "S-F12",
         "F13": "S-F1", "F24": "S-F12", "F5": "F5", "S-F5": "S-F5", "PF25": "PF25", "PF0": "PF0",
-        "PF05": "PF05", "F25": "F25", "PFX": "PFX", "A-S,PF2": "A-S,F2"} {
+        "PF05": "F5", "F05": "F5", "F25": "F25", "PFX": "PFX", "A-S,PF2": "A-S,F2"} {
         testkit.Check(t, "canonKeyName "+in, screen.CanonKeyName(in), want)
     }
     testkit.Ut(t)

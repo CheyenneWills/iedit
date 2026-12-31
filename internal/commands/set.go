@@ -710,6 +710,11 @@ func SetNoeffectOnoff(v *editor.View, s string) (string, bool) {
     return SetNoeffect(v, utils.Upper(utils.TrimBoth(s))) // (QUERY says ON, as typed or not)
 }
 
+// SetMacro: MACRO ON|OFF -- a macro of a command's (or prefix
+// command's) name runs instead of it (kept with the settings QUERY
+// shows as given, v.misc; read by command and prefixDo).
+func SetMacro(v *editor.View, s string) (string, bool) { return SetNoeffectOnoff(v, s) }
+
 // SetNoeffectImage: IMAGE ON|OFF|CANON, which does nothing here.
 func SetNoeffectImage(v *editor.View, s string) (string, bool) {
     if w := utils.Upper(utils.TrimBoth(s)); w != "CANON" {

@@ -205,8 +205,8 @@ func ExtractValues(v *editor.View, s string) ([]*editor.QRes, bool) {
 
 // STATUS
 
-var statusItems = []string{"ALT", "APL", "ARBCHAR", "AUTOINDENT", "AUTOSAVE", "BACKUP",
-    "CASE", "CMDLINE",
+var StatusItems = []string{"ALT", "APL", "ARBCHAR", "AUTOINDENT", "AUTOSAVE", "BACKUP",
+    "CASE", "CLIPBOARD", "CMDLINE", "CTLCHAR", "CURDIR", "SHOWCLASS", "SPELLCLASS",
     "COLPTR", "CURLINE", "CURSOR INSERT", "CURSOR OVERTYPE", "DISPLAY", "ETMODE",
     "FMODE", "FNAME", "FTYPE",
     "FULLREAD", "FUZZY", "GUTTER", "HEX", "IGIT", "IMAGE", "IMPCMSCP", "INDENT",
@@ -228,7 +228,7 @@ var statusItems = []string{"ALT", "APL", "ARBCHAR", "AUTOINDENT", "AUTOSAVE", "B
 
 func StatusLines(v *editor.View) []string {
     // (in order of the items' names)
-    items := append([]string(nil), statusItems...)
+    items := append([]string(nil), StatusItems...)
     sort.Strings(items)
     var l []string
     for _, it := range items {
@@ -922,7 +922,12 @@ func QCtlchar(v *editor.View, a string) (*editor.QRes, bool) {
     case d.C.High:
         h = "HIGH"
     }
-    return editor.Qr("CTLCHAR", p, d.C.Name, d.C.Ext, h, "PS0")
+    // (a background as SET CTLCHAR takes it, and RESERVED shows it)
+    name := d.C.Name
+    if d.C.Bg != "" {
+        name += " ON " + d.C.Bg
+    }
+    return editor.Qr("CTLCHAR", p, name, d.C.Ext, h, "PS0")
 }
 
 func QLinejoin(v *editor.View, a string) (*editor.QRes, bool) {
@@ -1145,10 +1150,28 @@ func QSyncolor(v *editor.View, a string) (*editor.QRes, bool) {
         l = append(l, colorText(n, c, false))
     }
     if !(a == "*" || a == "") {
-        if len(l) > 0 {
-            return editor.Qr("SYNCOLOR", l[0])
+        // (one class: EXTRACT's color, extended highlighting and
+        // HIGH|NOHIGH apart, as COLOR's; QUERY the line)
+        c := editor.Syncolors[a]
+        if c == nil {
+            c = editor.SynDefcolors[a]
         }
-        return editor.Qr("SYNCOLOR", a+" OFF")
+        if c == nil {
+            r, ok := editor.Qr("SYNCOLOR", "OFF")
+            r.Show = []string{a + " OFF"}
+            return r, ok
+        }
+        name := c.Name
+        if c.Bg != "" {
+            name += " ON " + c.Bg
+        }
+        high := "NOHIGH"
+        if c.High {
+            high = "HIGH"
+        }
+        r, ok := editor.Qr("SYNCOLOR", name, c.Ext, high)
+        r.Show = []string{l[0]}
+        return r, ok
     }
     return editor.QrLines("SYNCOLOR", l)
 }
@@ -1393,8 +1416,13 @@ func QSynonym(v *editor.View, a string) (*editor.QRes, bool) {
         ss := append([]*editor.Synonym(nil), editor.Synonyms...)
         sort.Slice(ss, func(i, j int) bool { return ss[i].Name < ss[j].Name })
         var l []string
+        // (name, abbreviation, LINEND c if it has one, definition)
         for _, s := range ss {
-            l = append(l, s.Name+" "+utils.Itoa(s.Min)+" "+s.Def)
+            le := ""
+            if s.Linend != "" {
+                le = "LINEND " + s.Linend + " "
+            }
+            l = append(l, s.Name+" "+utils.Itoa(s.Min)+" "+le+s.Def)
         }
         return editor.QrLines("SYNONYM", l)
     }

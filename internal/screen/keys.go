@@ -185,7 +185,7 @@ func KeyNamed(k string) bool {
     f := strings.TrimPrefix(k, "S-")
     if len(f) >= 2 && f[0] == 'F' {
         n, ok := editor.Number(f[1:])
-        return ok && n >= 1 && n <= 12
+        return ok && n >= 1 && n <= 12 && utils.Itoa(n) == f[1:] // (F01 is F1's other name)
     }
     return false
 }
@@ -317,11 +317,16 @@ func CanonKeyName(k string) string {
 }
 
 // fKeyCanon: the function keys by their PF numbers -- PF1..PF24, and
-// F13..F24 -- as the keys are named: F1..F12, S-F1..S-F12.
+// F13..F24 -- as the keys are named: F1..F12, S-F1..S-F12; a 0 before
+// a digit as QUERY PF writes them (PF01, F05).
 func fKeyCanon(k string) (string, bool) {
     d, pf := strings.CutPrefix(k, "PF")
     if !pf {
         d, _ = strings.CutPrefix(k, "F")
+    }
+    zero := len(d) == 2 && d[0] == '0'
+    if zero {
+        d = d[1:]
     }
     if d == k || d == "" || d[0] == '0' || len(d) > 2 || strings.Trim(d, "0123456789") != "" {
         return "", false
@@ -331,7 +336,7 @@ func fKeyCanon(k string) (string, bool) {
         n = n*10 + int(d[1]-'0')
     }
     switch {
-    case n > 24 || !pf && n <= 12:
+    case n > 24 || !pf && n <= 12 && !zero:
         return "", false
     case n > 12:
         return "S-F" + utils.Itoa(n-12), true

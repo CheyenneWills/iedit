@@ -53,11 +53,13 @@ TALKING TO THE EDITOR
 
     the macro sends        the editor replies
     CMD command            MSG text for each message the command
-                           gave, then RC n
+                           gave, then RC n (CMD EXTRACT and CMD READ
+                           are the requests below)
     EXTRACT /item/...      VAR name.0 n, VAR name.1 value ... for each
                            item, then RC n
     MSG text               RC 0 (the text becomes a message)
-    READ [options]         KEY key, LINE text, RC 0: shows the screen
+    READ [options]         QUEUE text for each line it stacks, KEY
+                           key, LINE text, RC 0: shows the screen
                            and returns the command line and the key
                            that ended it (ENTER, PF3 -- XEDIT's name
                            for F3 --, CLEAR ...).  Options are below.

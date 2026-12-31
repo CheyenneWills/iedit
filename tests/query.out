@@ -45,11 +45,11 @@
 |=│ BACKUP OFF .bak                                        │ |
 | │ BFSLINE NL                                             │.|
 |=│ CASE MIXED RESPECT                                     │ |
+|=│ CLIPBOARD AUTO (no program: the terminal's)            │ |
 |=│ CMDLINE ON                                             │ |
-|=│ COLOR ARROW    DEFAULT NONE HIGH PS0                   │ |
-|=│ COLOR BLOCK    WHITE REVVIDEO NOHIGH PS0               │a|
-|=│ COLOR BRACKET  YELLOW ON BLUE NONE HIGH PS0            │ |
-|=└ 1-12 of 178 -- Esc close  / search  : help ────────────┘ |
+|=│ COLOR ARROW    DEFAULT NONE HIGH PS0                   │a|
+|=│ COLOR BLOCK    WHITE REVVIDEO NOHIGH PS0               │ |
+|=└ 1-12 of 183 -- Esc close  / search  : help ────────────┘ |
 |                                          I E D I T  1 File |
 +------------------------------------------------------------+
 +------------------------------------------------------------+
@@ -60,14 +60,14 @@
 | │ BACKUP OFF .bak                                        │ |
 | │ BFSLINE NL                                             │ |
 | │ CASE MIXED RESPECT                                     │ |
-|=│ CMDLINE ON                                             │ |
-| │ COLOR ARROW    DEFAULT NONE HIGH PS0                   │.|
+|=│ CLIPBOARD AUTO (no program: the terminal's)            │ |
+| │ CMDLINE ON                                             │.|
+|=│ COLOR ARROW    DEFAULT NONE HIGH PS0                   │ |
 |=│ COLOR BLOCK    WHITE REVVIDEO NOHIGH PS0               │ |
 |=│ COLOR BRACKET  YELLOW ON BLUE NONE HIGH PS0            │ |
-|=│ COLOR BRACKETE WHITE ON RED NONE HIGH PS0              │ |
-|=│ COLOR CBLOCK   YELLOW REVVIDEO NOHIGH PS0              │a|
-|=│ COLOR CMDLINE  DEFAULT NONE NOHIGH PS0                 │ |
-|=└ 4-15 of 178 -- Esc close  / search  : help ────────────┘ |
+|=│ COLOR BRACKETE WHITE ON RED NONE HIGH PS0              │a|
+|=│ COLOR CBLOCK   YELLOW REVVIDEO NOHIGH PS0              │ |
+|=└ 4-15 of 183 -- Esc close  / search  : help ────────────┘ |
 |                                          I E D I T  1 File |
 +------------------------------------------------------------+
 +------------------------------------------------------------+
@@ -85,7 +85,7 @@
 |=│ VERIFY OFF 1 *                                         │ |
 |=│ WRAP OFF                                               │a|
 |=│ ZONE 1 *                                               │ |
-|=└ 167-178 of 178 -- Esc close  / search  : help ─────────┘ |
+|=└ 172-183 of 183 -- Esc close  / search  : help ─────────┘ |
 |                                          I E D I T  1 File |
 +------------------------------------------------------------+
 +------------------------------------------------------------+

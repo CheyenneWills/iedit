@@ -471,7 +471,7 @@ func TestExtractColourName(t *testing.T) {
     v := testkit.Aview(t, []string{"a"})
     for _, c := range []struct{ item, want string }{
         {"color idline", "color.0=4"}, {"colour idline", "colour.0=4"},
-        {"syncolour keyword", "syncolour.0=1"}, {"syncolor keyword", "syncolor.0=1"},
+        {"syncolour keyword", "syncolour.0=3"}, {"syncolor keyword", "syncolor.0=3"},
     } {
         v.Msgs = nil
         editor.Command(v, "extract /"+c.item+"/", false, "")

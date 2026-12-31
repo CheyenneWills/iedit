@@ -444,7 +444,11 @@ func BlockDelete(v *editor.View, quiet bool) (string, bool) {
     switch Blk.Kind {
     case "LINE":
         ResetBlock()
-        editor.DeleteLines(v, e[0], e[2]-e[0]+1)
+        if quiet {
+            editor.DeleteLines(v, e[0], e[2]-e[0]+1) // (MOVE BLOCK's: moved, not deleted)
+        } else {
+            editor.DeleteSaved(v, e[0], e[2]-e[0]+1) // (whole lines: RECOVER's, as DELETE's)
+        }
     case "BOX":
         ResetBlock()
         for l := e[0]; l <= e[2]; l++ {
