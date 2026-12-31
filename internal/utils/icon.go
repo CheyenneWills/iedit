@@ -240,6 +240,7 @@ func Repl(s string, n int) string {
 // Left is s in n columns, padded with blanks on the right or cut.
 func Left(s string, n int) string { return leftP(s, n, " ") }
 
+// leftP is left with pad (repeated) in place of blanks.
 func leftP(s string, n int, pad string) string {
     if n < 0 {
         n = 0
@@ -254,6 +255,7 @@ func leftP(s string, n int, pad string) string {
 // Right is s in n columns, padded on the left or cut from the left.
 func Right(s string, n int) string { return RightP(s, n, " ") }
 
+// RightP is right with pad (repeated) in place of blanks.
 func RightP(s string, n int, pad string) string {
     if n < 0 {
         n = 0
@@ -352,6 +354,7 @@ func match(s1, s2 string, i int) int {
 
 func HasAny(c Cset, s string) bool { return Upto(c, s, 1) > 0 }
 
+// AllIn: is every byte of s in c?  (Yes for an empty s.)
 func AllIn(c Cset, s string) bool {
     for i := 0; i < len(s); i++ {
         if !c.Has(s[i]) {

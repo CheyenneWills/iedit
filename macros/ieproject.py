@@ -43,9 +43,18 @@ def git(root, *args, text=True):
     return r.stdout if r.returncode == 0 else None
 
 
+_roots = {}     # (project_root's answers, by directory: for this run)
+
+
 def project_root(start=None):
     """The project the current file (or directory start) is in."""
     d = start or current_dir()
+    if d not in _roots:
+        _roots[d] = _project_root(d)
+    return _roots[d]
+
+
+def _project_root(d):
     top = git(d, "rev-parse", "--show-toplevel")
     if top:
         return top.strip()

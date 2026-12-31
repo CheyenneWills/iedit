@@ -452,20 +452,24 @@ func fuzzyGitFiles(inc, exc []string) ([]string, bool) {
         }
     }
     // (a directory's files where the directory comes in its own one: by
-    // each part of the path in turn)
-    sort.Slice(l, func(i, j int) bool {
-        a, b := strings.Split(l[i], "/"), strings.Split(l[j], "/")
-        for k := 0; k < len(a) && k < len(b); k++ {
-            if a[k] != b[k] {
-                return a[k] < b[k]
-            }
-        }
-        return len(a) < len(b)
-    })
+    // each part of the path in turn -- as the paths with / made NUL,
+    // below every other byte, compare; git's names have no NUL)
+    l = PathSort(l)
     if len(l) > FZ_MAX_FILES*4 {
         l = l[:FZ_MAX_FILES*4]
     }
     return l, true
+}
+
+// PathSort is paths l sorted by each part of the path in turn (a/b
+// before a.b, a before a/b).
+func PathSort(l []string) []string {
+    keys := make(map[string]string, len(l))
+    for _, p := range l {
+        keys[p] = strings.ReplaceAll(p, "/", "\x00")
+    }
+    sort.Slice(l, func(i, j int) bool { return keys[l[i]] < keys[l[j]] })
+    return l
 }
 
 // fuzzyText is the files of l (below fz.root) that are text files: not
@@ -701,6 +705,9 @@ func (g *globber) scan(k, i int) bool {
     return ok
 }
 
+// scan1 is scan without its memory of what failed: ** any run of
+// characters, * any run but /, ? one character but /, [set] one of the
+// set's, anything else itself.
 func (g *globber) scan1(k, i int) bool {
     p, s := g.p[k:], g.s
     if p == "" {

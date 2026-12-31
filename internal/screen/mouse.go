@@ -43,6 +43,8 @@ func scrClickCursor(r, c int) {
     }
 }
 
+// useKeysAt takes the keys of the screen at row r, column c (SET
+// SCREEN's views may each have their own).
 func useKeysAt(r, c int) {
     if len(editor.Screens) > 0 {
         if s := screenAt(r, c); s >= 1 && s <= len(editor.Screens) {

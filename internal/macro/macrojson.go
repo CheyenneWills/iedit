@@ -26,7 +26,6 @@ package macro
 
 import (
     "strings"
-    "unicode/utf8"
 
     "iedit/internal/editor"
     "iedit/internal/utils"
@@ -75,7 +74,7 @@ func (r *Reply) json() string {
             if i > 0 {
                 b.WriteString(",")
             }
-            b.WriteString(macroJStr(x))
+            b.WriteString(JStr(x))
         }
         b.WriteString("]")
     }
@@ -89,66 +88,30 @@ func (r *Reply) json() string {
             if i > 0 {
                 b.WriteString(",")
             }
-            b.WriteString(macroJStr(utils.Lower(e.Title)) + ":")
+            b.WriteString(JStr(utils.Lower(e.Title)) + ":")
             list(e.Vals)
         }
         b.WriteString("}")
     }
     if r.Read {
-        b.WriteString(`,"key":` + macroJStr(r.Key) + `,"line":` + macroJStr(r.Line) + `,"queue":`)
+        b.WriteString(`,"key":` + JStr(r.Key) + `,"line":` + JStr(r.Line) + `,"queue":`)
         list(r.Queue)
     }
     b.WriteString("}")
     return b.String()
 }
 
-// macroJStr is s as a JSON string, its bytes that are not UTF-8 as
+// JStr is s as a JSON string, its bytes that are not UTF-8 as
 // \udc80..\udcff.
-func macroJStr(s string) string {
-    const hex = "0123456789abcdef"
-    var b strings.Builder
-    b.WriteByte('"')
-    for i := 0; i < len(s); {
-        c := s[i]
-        if c >= 0x80 {
-            if r, n := utf8.DecodeRuneInString(s[i:]); r != utf8.RuneError || n > 1 {
-                b.WriteString(s[i : i+n])
-                i += n
-                continue
-            }
-            b.WriteString(`\udc` + string([]byte{hex[c>>4], hex[c&15]}))
-            i++
-            continue
-        }
-        switch {
-        case c == '"':
-            b.WriteString(`\"`)
-        case c == '\\':
-            b.WriteString(`\\`)
-        case c == '\n':
-            b.WriteString(`\n`)
-        case c == '\r':
-            b.WriteString(`\r`)
-        case c == '\t':
-            b.WriteString(`\t`)
-        case c < 32 || c == 127:
-            b.WriteString(`\u00` + string([]byte{hex[c>>4], hex[c&15]}))
-        default:
-            b.WriteByte(c)
-        }
-        i++
-    }
-    b.WriteByte('"')
-    return b.String()
-}
+func JStr(s string) string { return utils.JsonQuote(s, true) }
 
 // macroJSONRequest is the request in JSON line s as the line protocol's
-// verb and text, and for READ whether its lines are tagged.
-func macroJSONRequest(s string) (verb, rest string, tag bool, ok bool) {
+// verb and text.
+func macroJSONRequest(s string) (verb, rest string, ok bool) {
     x, ok := utils.JsonDecodeB(s, true)
     o, isObj := x.(utils.JObj)
     if !ok || !isObj {
-        return "", "", false, false
+        return "", "", false
     }
     str := func(k string) (string, bool) {
         v, ok := o[k]
@@ -160,22 +123,22 @@ func macroJSONRequest(s string) (verb, rest string, tag bool, ok bool) {
     }
     if t, ok := str("cmd"); ok {
         // (EXTRACT and READ sent as commands are the requests: request)
-        return "CMD", t, false, true
+        return "CMD", t, true
     }
     if t, ok := str("extract"); ok {
-        return "EXTRACT", t, false, true
+        return "EXTRACT", t, true
     }
     if t, ok := str("msg"); ok {
-        return "MSG", t, false, true
+        return "MSG", t, true
     }
     if t, ok := str("read"); ok {
-        return "READ", t, false, true
+        return "READ", t, true
     }
     if v, ok := o["exit"]; ok {
         n, _ := utils.JInt(v)
-        return "EXIT", utils.Itoa(n), false, true
+        return "EXIT", utils.Itoa(n), true
     }
-    return "", "", false, false
+    return "", "", false
 }
 
 // macroCmdRequest: is command s EXTRACT or READ (COMMAND in front or not,

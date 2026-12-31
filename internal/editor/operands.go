@@ -126,6 +126,8 @@ func FileidArgStop(sc *utils.Scanner, stop utils.Cset) (string, bool) {
 // canonical is an absolute, tidied form of a file name.
 var CanonCache = map[string]string{}
 
+// Canonical is file name made absolute and resolved (pathResolve), kept
+// for the next time: a file's one name, to tell files apart by.
 func Canonical(name string) string {
     // (not through the cache when an emergency exit is being made from
     // another goroutine: the main one may be using it -- crash.go)

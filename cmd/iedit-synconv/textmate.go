@@ -145,7 +145,7 @@ func (tm *tmReader) items(in string, rules []any) []*Item {
 func (tm *tmReader) region(in string, r map[string]any) *Item {
     tm.anon++
     name := fmt.Sprintf("%s-%d", in, tm.anon)
-    c := &Context{Name: name, Anon: true, Meta: str(r["name"]), MetaContent: str(r["contentName"])}
+    c := &Context{Name: name, Meta: str(r["name"]), MetaContent: str(r["contentName"])}
     tm.g.Contexts[name] = c
     tm.g.Order = append(tm.g.Order, name)
     both := r["captures"]

@@ -293,113 +293,160 @@ func MdRenderMarked(md string, w int) []string { return mdRenderM(md, w, true) }
 
 // mdRenderM is mdRender, with marks in the lines if marks.
 func mdRenderM(md string, w int, marks bool) []string {
-    inline := func(t string) string { return mdInlineM(t, marks) }
-    lines := strings.Split(strings.ReplaceAll(md, "\t", "    "), "\n")
-    var out []string
-    blank := func() {
-        if len(out) > 0 && out[len(out)-1] != "" {
-            out = append(out, "")
-        }
-    }
-    para := []string{}
-    flush := func() {
-        if len(para) > 0 {
-            out = append(out, mdWrap(inline(strings.Join(para, " ")), w, "", "")...)
-            para = para[:0]
-        }
-    }
-    for i := 0; i < len(lines); i++ {
-        l := lines[i]
+    r := &mdRenderer{lines: strings.Split(strings.ReplaceAll(md, "\t", "    "), "\n"), w: w, marks: marks}
+    for ; r.i < len(r.lines); r.i++ {
+        l := r.lines[r.i]
         t := strings.TrimSpace(l)
         switch {
         case t == "":
-            flush()
-            blank()
+            r.flush()
+            r.blank()
         case strings.HasPrefix(t, "```"):
-            flush()
-            for i++; i < len(lines) && !strings.HasPrefix(strings.TrimSpace(lines[i]), "```"); i++ {
-                out = append(out, "    "+lines[i])
-            }
-        case strings.HasPrefix(l, "    ") && len(para) == 0:
-            out = append(out, l)
+            r.flush()
+            r.code()
+        case strings.HasPrefix(l, "    ") && len(r.para) == 0:
+            r.out = append(r.out, l)
+        case r.heading(l):
+        case strings.HasPrefix(t, "|"):
+            r.flush()
+            r.table()
+        case strings.HasPrefix(t, ">"):
+            r.flush()
+            r.quote()
+        case r.listItem(l):
         default:
-            if lv, h, ok := MdHeading(l); ok {
-                flush()
-                blank()
-                h = strings.ToUpper(inline(h))
-                n := MdVisLen(h)
-                if marks {
-                    h = string(mdMarkHeading) + h + string(mdMarkEnd)
-                }
-                out = append(out, h)
-                if lv == 1 {
-                    u := strings.Repeat("=", n)
-                    if marks {
-                        u = string(mdMarkHeading) + u + string(mdMarkEnd)
-                    }
-                    out = append(out, u)
-                }
-                blank()
-                continue
-            }
-            if strings.HasPrefix(t, "|") {
-                flush()
-                var rows []string
-                for ; i < len(lines) && strings.HasPrefix(strings.TrimSpace(lines[i]), "|"); i++ {
-                    rows = append(rows, lines[i])
-                }
-                i--
-                if tb := MdTable(rows, w); tb != nil {
-                    out = append(out, tb...)
-                } else {
-                    for _, r := range rows {
-                        out = append(out, "  "+strings.TrimSpace(r))
-                    }
-                }
-                continue
-            }
-            if strings.HasPrefix(t, ">") {
-                flush()
-                var q []string
-                for ; i < len(lines) && strings.HasPrefix(strings.TrimSpace(lines[i]), ">"); i++ {
-                    q = append(q, strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(lines[i]), ">")))
-                }
-                i--
-                out = append(out, mdWrap(inline(strings.Join(q, " ")), w, "    ", "    ")...)
-                continue
-            }
-            if m := mdList.FindStringSubmatch(l); m != nil && (len(para) == 0 || len(m[1]) == 0) {
-                flush()
-                // the item and the lines that carry it on (indented more
-                // than its mark, and not another item)
-                ind := len(m[1])
-                text := []string{m[3]}
-                for i+1 < len(lines) {
-                    n := lines[i+1]
-                    nt := strings.TrimSpace(n)
-                    if nt == "" || mdList.MatchString(n) || len(n)-len(strings.TrimLeft(n, " ")) <= ind {
-                        break
-                    }
-                    text = append(text, nt)
-                    i++
-                }
-                mark := m[2]
-                if mark == "*" || mark == "+" {
-                    mark = "-"
-                }
-                pre := strings.Repeat(" ", 2+ind) + mark + " "
-                out = append(out, mdWrap(inline(strings.Join(text, " ")), w, pre,
-                    strings.Repeat(" ", len(pre)))...)
-                continue
-            }
-            para = append(para, t)
+            r.para = append(r.para, t)
         }
     }
-    flush()
+    r.flush()
+    out := r.out
     for len(out) > 0 && out[len(out)-1] == "" {
         out = out[:len(out)-1]
     }
     return out
+}
+
+// mdRenderer is mdRenderM's work: the Markdown's lines, the one it is
+// at, the lines made so far and the paragraph being gathered.
+type mdRenderer struct {
+    lines []string
+    i     int
+    out   []string
+    para  []string
+    w     int  // (the width to wrap to)
+    marks bool // (marks for mdMarks in the lines)
+}
+
+// inline is text t with its inline Markdown (strong, emphasis, code,
+// links) rendered.
+func (r *mdRenderer) inline(t string) string { return mdInlineM(t, r.marks) }
+
+// blank adds an empty line, if the last is not one.
+func (r *mdRenderer) blank() {
+    if len(r.out) > 0 && r.out[len(r.out)-1] != "" {
+        r.out = append(r.out, "")
+    }
+}
+
+// flush adds the paragraph gathered, wrapped.
+func (r *mdRenderer) flush() {
+    if len(r.para) > 0 {
+        r.out = append(r.out, mdWrap(r.inline(strings.Join(r.para, " ")), r.w, "", "")...)
+        r.para = r.para[:0]
+    }
+}
+
+// mark is s in mark m, if there are marks.
+func (r *mdRenderer) mark(m rune, s string) string {
+    if !r.marks {
+        return s
+    }
+    return string(m) + s + string(mdMarkEnd)
+}
+
+// code adds a fenced code block (from the line after its ```),
+// indented, as it is.
+func (r *mdRenderer) code() {
+    for r.i++; r.i < len(r.lines) && !strings.HasPrefix(strings.TrimSpace(r.lines[r.i]), "```"); r.i++ {
+        r.out = append(r.out, "    "+r.lines[r.i])
+    }
+}
+
+// heading adds line l as a heading, if it is one: in capitals, a level
+// 1 heading underlined, a blank line around it.
+func (r *mdRenderer) heading(l string) bool {
+    lv, h, ok := MdHeading(l)
+    if !ok {
+        return false
+    }
+    r.flush()
+    r.blank()
+    h = strings.ToUpper(r.inline(h))
+    n := MdVisLen(h)
+    r.out = append(r.out, r.mark(mdMarkHeading, h))
+    if lv == 1 {
+        r.out = append(r.out, r.mark(mdMarkHeading, strings.Repeat("=", n)))
+    }
+    r.blank()
+    return true
+}
+
+// table adds the table whose rows start here (as they are, if it is not
+// one mdTable can lay out).
+func (r *mdRenderer) table() {
+    var rows []string
+    for ; r.i < len(r.lines) && strings.HasPrefix(strings.TrimSpace(r.lines[r.i]), "|"); r.i++ {
+        rows = append(rows, r.lines[r.i])
+    }
+    r.i--
+    if tb := MdTable(rows, r.w); tb != nil {
+        r.out = append(r.out, tb...)
+        return
+    }
+    for _, row := range rows {
+        r.out = append(r.out, "  "+strings.TrimSpace(row))
+    }
+}
+
+// quote adds the block quote whose lines start here, wrapped and
+// indented.
+func (r *mdRenderer) quote() {
+    var q []string
+    for ; r.i < len(r.lines) && strings.HasPrefix(strings.TrimSpace(r.lines[r.i]), ">"); r.i++ {
+        q = append(q, strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(r.lines[r.i]), ">")))
+    }
+    r.i--
+    r.out = append(r.out, mdWrap(r.inline(strings.Join(q, " ")), r.w, "    ", "    ")...)
+}
+
+// listItem adds line l as a list item, if it starts one (and is not a
+// paragraph's next line, unless it is at the margin): the item and the
+// lines that carry it on (indented more than its mark, and not another
+// item), wrapped under it; - for * and +.
+func (r *mdRenderer) listItem(l string) bool {
+    m := mdList.FindStringSubmatch(l)
+    if m == nil || len(r.para) > 0 && len(m[1]) > 0 {
+        return false
+    }
+    r.flush()
+    ind := len(m[1])
+    text := []string{m[3]}
+    for r.i+1 < len(r.lines) {
+        n := r.lines[r.i+1]
+        nt := strings.TrimSpace(n)
+        if nt == "" || mdList.MatchString(n) || len(n)-len(strings.TrimLeft(n, " ")) <= ind {
+            break
+        }
+        text = append(text, nt)
+        r.i++
+    }
+    mark := m[2]
+    if mark == "*" || mark == "+" {
+        mark = "-"
+    }
+    pre := strings.Repeat(" ", 2+ind) + mark + " "
+    r.out = append(r.out, mdWrap(r.inline(strings.Join(text, " ")), r.w, pre, strings.Repeat(" ", len(pre)))...)
+    return true
 }
 
 // MdMarks is lines made by mdRenderMarked without their marks, and the

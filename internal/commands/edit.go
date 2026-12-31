@@ -32,12 +32,12 @@ func CmdRecover(v *editor.View, s string) (string, bool) {
     if n > len(editor.RecoverBuf) {
         n = len(editor.RecoverBuf)
     }
+    // (the last n, in the order they were in)
     nw := make([]string, 0, n)
-    for i := 0; i < n; i++ {
-        l := editor.RecoverBuf[len(editor.RecoverBuf)-1]
-        editor.RecoverBuf = editor.RecoverBuf[:len(editor.RecoverBuf)-1]
-        nw = append([]string{editor.FromUTF8Or(v, l)}, nw...)
+    for _, l := range editor.RecoverBuf[len(editor.RecoverBuf)-n:] {
+        nw = append(nw, editor.FromUTF8Or(v, l))
     }
+    editor.RecoverBuf = editor.RecoverBuf[:len(editor.RecoverBuf)-n]
     at := utils.Imax(editor.Tofl(v), utils.Imin(v.Cur, editor.Eofl(v))-1) // (within SET RANGE)
     editor.InsertLines(v, at, nw, nil)
     v.Fd.Alt++

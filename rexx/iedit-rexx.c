@@ -61,7 +61,6 @@
 #define EXIT_PFN          RexxExitHandler *
 typedef RXSTRING arg_rxstring;
 typedef PRXSTRING queue_rxstring;
-#define INTERP_NAME       "Regina"
 #else
 #include <rexx.h>
 
@@ -74,7 +73,6 @@ typedef PRXSTRING queue_rxstring;
 #define EXIT_PFN          REXXPFN
 typedef CONSTANT_RXSTRING arg_rxstring;
 typedef PCONSTRXSTRING queue_rxstring;
-#define INTERP_NAME       "ooRexx"
 #endif
 
 #define EXIT_NAME   "IEDITSIO"
@@ -235,6 +233,7 @@ static size_t put_utf8(char *b, unsigned c)
 static char *jstr(size_t *len)
 {
    char *b;
+   const char *e;
    size_t n = 0;
    unsigned c, d;
 
@@ -242,7 +241,12 @@ static char *jstr(size_t *len)
    if (*jp != '"')
       return NULL;
    jp++;
-   b = need(malloc(strlen(jp) + 1));    /* (decoding never grows it) */
+   /* (as long as the string as written, to its closing quote: decoding
+      never grows it; not the whole rest of the reply) */
+   for (e = jp; *e != '\0' && *e != '"'; e++)
+      if (*e == '\\' && e[1] != '\0')
+         e++;
+   b = need(malloc((size_t) (e - jp) + 1));
    while (*jp != '"') {
       if (*jp == '\0') {
          free(b);

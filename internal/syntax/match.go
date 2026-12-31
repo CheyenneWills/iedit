@@ -50,7 +50,7 @@ func (ld *synLoader) synDeferred(t *sTree) (mfun, bool) {
     }
     op, name := t.op, t.v
     key := new(byte) // (its matchers, in synMatch.deferred)
-    return func(mc *synMatch, s string, p int, caps *capNode, k func(int, *capNode) bool) bool {
+    return func(mc *synMatch, s string, p int, caps *capNode, k mcont) bool {
         v := synVar(mc, name, caps, s)
         if mc.deferred == nil {
             mc.deferred = map[*byte]map[string]mfun{}
@@ -193,7 +193,7 @@ func (ld *synLoader) synCompile(t *sTree) (mfun, bool) {
     if !ok {
         return nil, false
     }
-    return func(mc *synMatch, s string, p int, caps *capNode, k func(int, *capNode) bool) bool {
+    return func(mc *synMatch, s string, p int, caps *capNode, k mcont) bool {
         if mc.budget <= 0 {
             return false
         }
@@ -202,27 +202,20 @@ func (ld *synLoader) synCompile(t *sTree) (mfun, bool) {
     }, true
 }
 
-// synCompile1 is synCompile without the budget.
+// synCompile1 is synCompile without the budget: the patterns made of
+// patterns here, the others by synLeaf.
 func (ld *synLoader) synCompile1(t *sTree) (mfun, bool) {
     if t.v != "" {
         return ld.synDeferred(t)
     }
     switch t.op {
-    case "S":
-        str := t.s
-        return func(mc *synMatch, s string, p int, caps *capNode, k func(int, *capNode) bool) bool {
-            if strings.HasPrefix(s[p-1:], str) {
-                return k(p+len(str), caps)
-            }
-            return false
-        }, true
     case "SEQ":
         a, ok1 := ld.synCompile(t.a)
         b, ok2 := ld.synCompile(t.b)
         if !ok1 || !ok2 {
             return nil, false
         }
-        return func(mc *synMatch, s string, p int, caps *capNode, k func(int, *capNode) bool) bool {
+        return func(mc *synMatch, s string, p int, caps *capNode, k mcont) bool {
             return a(mc, s, p, caps, func(q int, c *capNode) bool { return b(mc, s, q, c, k) })
         }, true
     case "ALT":
@@ -234,7 +227,7 @@ func (ld *synLoader) synCompile1(t *sTree) (mfun, bool) {
         if !ok2 {
             return nil, false
         }
-        return func(mc *synMatch, s string, p int, caps *capNode, k func(int, *capNode) bool) bool {
+        return func(mc *synMatch, s string, p int, caps *capNode, k mcont) bool {
             return a(mc, s, p, caps, k) || b(mc, s, p, caps, k)
         }, true
     case "OPT":
@@ -242,7 +235,7 @@ func (ld *synLoader) synCompile1(t *sTree) (mfun, bool) {
         if !ok {
             return nil, false
         }
-        return func(mc *synMatch, s string, p int, caps *capNode, k func(int, *capNode) bool) bool {
+        return func(mc *synMatch, s string, p int, caps *capNode, k mcont) bool {
             return a(mc, s, p, caps, k) || k(p, caps)
         }, true
     case "ARBNO":
@@ -251,7 +244,7 @@ func (ld *synLoader) synCompile1(t *sTree) (mfun, bool) {
             return nil, false
         }
         var arbno mfun
-        arbno = func(mc *synMatch, s string, p int, caps *capNode, k func(int, *capNode) bool) bool {
+        arbno = func(mc *synMatch, s string, p int, caps *capNode, k mcont) bool {
             if k(p, caps) {
                 return true
             }
@@ -266,7 +259,7 @@ func (ld *synLoader) synCompile1(t *sTree) (mfun, bool) {
             return nil, false
         }
         cls := t.cls
-        return func(mc *synMatch, s string, p int, caps *capNode, k func(int, *capNode) bool) bool {
+        return func(mc *synMatch, s string, p int, caps *capNode, k mcont) bool {
             return a(mc, s, p, caps, func(q int, c *capNode) bool {
                 return k(q, &capNode{col: p, n: q - p, cls: cls, next: c})
             })
@@ -277,7 +270,7 @@ func (ld *synLoader) synCompile1(t *sTree) (mfun, bool) {
             return nil, false
         }
         name, imm := t.s, t.imm
-        return func(mc *synMatch, s string, p int, caps *capNode, k func(int, *capNode) bool) bool {
+        return func(mc *synMatch, s string, p int, caps *capNode, k mcont) bool {
             return a(mc, s, p, caps, func(q int, c *capNode) bool {
                 return k(q, &capNode{col: p, n: q - p, next: c, name: name, imm: imm})
             })
@@ -287,7 +280,7 @@ func (ld *synLoader) synCompile1(t *sTree) (mfun, bool) {
         if !ld.synVarKnown(name) {
             return nil, false
         }
-        return func(mc *synMatch, s string, p int, caps *capNode, k func(int, *capNode) bool) bool {
+        return func(mc *synMatch, s string, p int, caps *capNode, k mcont) bool {
             v := synVar(mc, name, caps, s)
             if strings.HasPrefix(s[p-1:], v) {
                 return k(p+len(v), caps)
@@ -300,7 +293,7 @@ func (ld *synLoader) synCompile1(t *sTree) (mfun, bool) {
             return nil, false
         }
         neg := t.neg
-        return func(mc *synMatch, s string, p int, caps *capNode, k func(int, *capNode) bool) bool {
+        return func(mc *synMatch, s string, p int, caps *capNode, k mcont) bool {
             found := false
             var got *capNode
             a(mc, s, p, caps, func(q int, c *capNode) bool {
@@ -321,12 +314,29 @@ func (ld *synLoader) synCompile1(t *sTree) (mfun, bool) {
         }, true
     case "REF":
         return ld.synRef(t.s, t.n)
+    }
+    return synLeaf(t)
+}
+
+// synLeaf is the matcher of pattern t that has no pattern in it: a
+// string, or SNOBOL's primitives (REM, ARB, BAL, ANY, NOTANY, SPAN,
+// BREAK, BREAKX, LEN, POS, RPOS, TAB, RTAB); false if t is none of them.
+func synLeaf(t *sTree) (mfun, bool) {
+    switch t.op {
+    case "S":
+        str := t.s
+        return func(mc *synMatch, s string, p int, caps *capNode, k mcont) bool {
+            if strings.HasPrefix(s[p-1:], str) {
+                return k(p+len(str), caps)
+            }
+            return false
+        }, true
     case "REM":
-        return func(mc *synMatch, s string, p int, caps *capNode, k func(int, *capNode) bool) bool {
+        return func(mc *synMatch, s string, p int, caps *capNode, k mcont) bool {
             return k(len(s)+1, caps)
         }, true
     case "ARB":
-        return func(mc *synMatch, s string, p int, caps *capNode, k func(int, *capNode) bool) bool {
+        return func(mc *synMatch, s string, p int, caps *capNode, k mcont) bool {
             for q := p; q <= len(s)+1; q++ {
                 if k(q, caps) {
                     return true
@@ -339,7 +349,7 @@ func (ld *synLoader) synCompile1(t *sTree) (mfun, bool) {
         // back -- a character that is not a bracket, or a bracketed
         // group with its brackets nested rightly, at a time)
         opens, closes := balPairs(t.s)
-        return func(mc *synMatch, s string, p int, caps *capNode, k func(int, *capNode) bool) bool {
+        return func(mc *synMatch, s string, p int, caps *capNode, k mcont) bool {
             for q := p; q <= len(s); {
                 c := s[q-1]
                 if strings.IndexByte(closes, c) >= 0 {
@@ -365,7 +375,7 @@ func (ld *synLoader) synCompile1(t *sTree) (mfun, bool) {
         if t.op == "NOTANY" {
             c = c.Not()
         }
-        return func(mc *synMatch, s string, p int, caps *capNode, k func(int, *capNode) bool) bool {
+        return func(mc *synMatch, s string, p int, caps *capNode, k mcont) bool {
             if p <= len(s) && c.Has(s[p-1]) {
                 return k(p+1, caps)
             }
@@ -373,7 +383,7 @@ func (ld *synLoader) synCompile1(t *sTree) (mfun, bool) {
         }, true
     case "SPAN":
         c := t.cs
-        return func(mc *synMatch, s string, p int, caps *capNode, k func(int, *capNode) bool) bool {
+        return func(mc *synMatch, s string, p int, caps *capNode, k mcont) bool {
             q := p
             for q <= len(s) && c.Has(s[q-1]) {
                 q++
@@ -385,7 +395,7 @@ func (ld *synLoader) synCompile1(t *sTree) (mfun, bool) {
         }, true
     case "BREAK":
         c := t.cs
-        return func(mc *synMatch, s string, p int, caps *capNode, k func(int, *capNode) bool) bool {
+        return func(mc *synMatch, s string, p int, caps *capNode, k mcont) bool {
             q := utils.Upto(c, s, p)
             if q == 0 {
                 return false
@@ -394,7 +404,7 @@ func (ld *synLoader) synCompile1(t *sTree) (mfun, bool) {
         }, true
     case "BREAKX":
         c := t.cs
-        return func(mc *synMatch, s string, p int, caps *capNode, k func(int, *capNode) bool) bool {
+        return func(mc *synMatch, s string, p int, caps *capNode, k mcont) bool {
             for q := utils.Upto(c, s, p); q != 0; q = utils.Upto(c, s, q+1) {
                 if k(q, caps) {
                     return true
@@ -404,7 +414,7 @@ func (ld *synLoader) synCompile1(t *sTree) (mfun, bool) {
         }, true
     case "LEN":
         n := t.n
-        return func(mc *synMatch, s string, p int, caps *capNode, k func(int, *capNode) bool) bool {
+        return func(mc *synMatch, s string, p int, caps *capNode, k mcont) bool {
             if n >= 0 && p+n <= len(s)+1 {
                 return k(p+n, caps)
             }
@@ -412,22 +422,22 @@ func (ld *synLoader) synCompile1(t *sTree) (mfun, bool) {
         }, true
     case "POS":
         n := t.n
-        return func(mc *synMatch, s string, p int, caps *capNode, k func(int, *capNode) bool) bool {
+        return func(mc *synMatch, s string, p int, caps *capNode, k mcont) bool {
             return p == n && k(p, caps)
         }, true
     case "RPOS":
         n := t.n
-        return func(mc *synMatch, s string, p int, caps *capNode, k func(int, *capNode) bool) bool {
+        return func(mc *synMatch, s string, p int, caps *capNode, k mcont) bool {
             return p == len(s)+1-n && k(p, caps)
         }, true
     case "TAB":
         n := t.n
-        return func(mc *synMatch, s string, p int, caps *capNode, k func(int, *capNode) bool) bool {
+        return func(mc *synMatch, s string, p int, caps *capNode, k mcont) bool {
             return n >= p && n <= len(s)+1 && k(n, caps)
         }, true
     case "RTAB":
         n := t.n
-        return func(mc *synMatch, s string, p int, caps *capNode, k func(int, *capNode) bool) bool {
+        return func(mc *synMatch, s string, p int, caps *capNode, k mcont) bool {
             q := len(s) + 1 - n
             return n >= 0 && q >= p && k(q, caps)
         }, true
@@ -456,7 +466,7 @@ func (ld *synLoader) synRef(name string, l int) (mfun, bool) {
     }
     var body mfun
     key := new(byte) // (this production, in synMatch.active)
-    m := func(mc *synMatch, s string, q int, caps *capNode, k func(int, *capNode) bool) bool {
+    m := func(mc *synMatch, s string, q int, caps *capNode, k mcont) bool {
         if body == nil {
             return false
         }

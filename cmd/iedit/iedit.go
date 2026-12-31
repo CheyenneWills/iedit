@@ -46,31 +46,9 @@ func main() {
             editor.EmergencyExit("internal error: "+fmt.Sprint(e), debug.Stack())
         }
     }()
-    co, ok := screen.ParseCLIArgs(os.Args[1:])
-    if !ok {
-        fmt.Fprintln(os.Stderr, "iedit: "+co.Bad)
-        usage()
-    }
-    // (-help: the options, briefly, with no terminal touched)
-    if co.Help {
-        fmt.Print(cliHelp)
-        os.Exit(0)
-    }
-    // (-version: as QUERY VERSION says it, with no terminal touched)
-    if co.Ver {
-        fmt.Println("IEDIT " + config.IeditVersion())
-        os.Exit(0)
-    }
-    // (--remote: the files sent to an editor running, if there is one --
-    // before the terminal is touched)
-    if co.Remote {
-        if rc, done := remote.Client(co); done {
-            os.Exit(rc)
-        }
-    }
+    co := cliFirst()
     editor.TermStart()
     editor.ProfOpt, editor.Noprof, config.Nosys = co.Prof, co.Noprof, co.Nosys
-    specs := co.Specs
     config.ConfigTrustAsk()
     tables.Init()
     screen.Open()
@@ -81,20 +59,82 @@ func main() {
     editor.Scr.OverlayHelp = commands.OverlayHelp
     editor.Scr.OverlayRuns = commands.HelpLineRuns
     editor.Scr.CompleteHook = commands.CompleteWanted
-    mem := false
-    // (STAYOPEN: ON when the editor starts with the pick list -- no file
-    // named, -pick, or only directories -- OFF when it starts with
-    // files; the profile may say otherwise)
-    editor.StayOpen = co.Pick || len(specs) == 0
-    if !editor.StayOpen {
-        editor.StayOpen = true
-        for _, sp := range specs {
-            if !config.IsDir(sp.Name) {
-                editor.StayOpen = false
-                break
-            }
+    editor.StayOpen = stayOpenAtStart(co)
+    specs, mem, ok := startFiles(co)
+    if !ok {
+        shutdown()
+        return
+    }
+    openSpecs(specs, mem, co.Ro)
+    // (started by iedit --remote --wait in a terminal of its own: its
+    // files are waited for)
+    screen.RemoteWaitStart()
+    if len(editor.Ring) == 0 && !reopenRing(co.Ro) {
+        shutdown()
+        quitExit()
+        return
+    }
+    screen.ScreensInit(editor.Ring[0])
+    for _, m := range syntax.Errors {
+        editor.Msg(editor.Ring[0], m)
+    }
+    for {
+        res, quitV := attention()
+        if !afterAttention(res, quitV, co.Ro) {
+            break
         }
     }
+    shutdown()
+    quitExit()
+}
+
+// cliFirst is the command line's options, after what is done before
+// the terminal is touched: -help, -version, a bad option (usage), and
+// --remote's files sent to an editor running, if there is one.
+func cliFirst() screen.CliOpts {
+    co, ok := screen.ParseCLIArgs(os.Args[1:])
+    if !ok {
+        fmt.Fprintln(os.Stderr, "iedit: "+co.Bad)
+        usage()
+    }
+    if co.Help {
+        fmt.Print(cliHelp)
+        os.Exit(0)
+    }
+    // (as QUERY VERSION says it)
+    if co.Ver {
+        fmt.Println("IEDIT " + config.IeditVersion())
+        os.Exit(0)
+    }
+    if co.Remote {
+        if rc, done := remote.Client(co); done {
+            os.Exit(rc)
+        }
+    }
+    return co
+}
+
+// stayOpenAtStart is STAYOPEN to start with: ON when the editor starts
+// with the pick list -- no file named, -pick, or only directories --
+// OFF when it starts with files; the profile may say otherwise.
+func stayOpenAtStart(co screen.CliOpts) bool {
+    if co.Pick || len(co.Specs) == 0 {
+        return true
+    }
+    for _, sp := range co.Specs {
+        if !config.IsDir(sp.Name) {
+            return false
+        }
+    }
+    return true
+}
+
+// startFiles is the files to open first: those named, or (with -pick,
+// or none named) what the pick list gives -- one picked, those dropped
+// on it, or UNNAMED in memory (mem); with -pend's place for one.  False
+// if the pick list was left without one.
+func startFiles(co screen.CliOpts) ([]editor.FileSpec, bool, bool) {
+    specs, mem := co.Specs, false
     if co.Pick || len(specs) == 0 {
         pats, root := "", ""
         if co.Pick {
@@ -111,8 +151,7 @@ func main() {
         }
         fname, dropped, ok := fuzzy.Start(pats, root, true)
         if !ok {
-            shutdown()
-            return
+            return nil, false, false
         }
         if len(dropped) > 0 {
             specs = dropped
@@ -127,90 +166,87 @@ func main() {
     if co.Pend != nil && len(specs) == 1 && !specs[0].HasPos {
         specs[0].Line, specs[0].Col, specs[0].HasPos = co.Pend.Line, co.Pend.Col, true
     }
-    openSpecs(specs, mem, co.Ro)
-    // (started by iedit --remote --wait in a terminal of its own: its
-    // files are waited for)
-    screen.RemoteWaitStart()
-    if len(editor.Ring) == 0 && !reopenRing(co.Ro) {
-        shutdown()
-        quitExit()
-        return
-    }
-    screen.ScreensInit(editor.Ring[0])
-    for _, m := range syntax.Errors {
-        editor.Msg(editor.Ring[0], m)
-    }
-    for {
-        a := screen.ScreenAttention()
-        v := editor.Screens[screen.CurScr-1].View
+    return specs, mem, true
+}
 
-        // (taken before what was typed in the other screens is applied:
-        // a read-only file changed there is refused as here)
-        snap := editor.RoSnapshot()
-        editor.RoRefused = false
-        quitV := v // (the file QUIT is for: another, after stacked keys switched)
-        commands.ApplyOtherScreens(a)
-        screen.RingSwitch, screen.RingSwitchPos = nil, nil
-        screen.ScreenMove = 0
-        editor.BeginStep(v)
-        res, errText := protect(func() string {
-            r, _ := commands.HandleAid(v, a)
-            // (what SOS PFn stacked, read as commands)
-            if !editor.EndsEditing(r) && len(commands.ConsoleStack) > 0 {
-                if s, w := commands.ConsoleRun(v); s != "" {
-                    r, quitV = s, w
-                }
-            }
-            // (a prefix command or the like changing a read-only file)
-            if editor.RoRefused {
-                editor.RoRefused = false
-                editor.RoRestore(snap)
-                editor.Msg(v, editor.RoMessage)
-            }
-            // (files sent by iedit --remote: opened now)
-            if r != "QUIT" && r != "CANCEL" && remote.Pending() {
-                remote.Service(v)
-            }
-            // (SHELL -TERMINAL: the output come since, shown)
-            if screen.OutPending() {
-                screen.OutService()
-            }
-            return r
-        })
-        editor.EndStep(v)
-        for _, w := range editor.Ring {
-            editor.JournalFlush(w)
-        }
-        for _, w := range editor.Ring {
-            editor.AutosaveCheck(w)
-        }
-        if errText != "" {
-            editor.Msg(v, "Internal error: "+errText)
-        }
-
-        if res == "CANCEL" {
-            if !cancelFiles() && !reopenRing(co.Ro) {
-                break
-            }
-        } else if res == "QUIT" {
-            if !quitInScreen(screen.CurScr, quitV) && !reopenRing(co.Ro) {
-                break
-            }
-        } else if screen.RingSwitch != nil {
-            screen.ShowInScreen(screen.CurScr, screen.RingSwitch)
-            if screen.RingSwitchPos != nil {
-                screen.GotoFilePos(editor.Screens[screen.CurScr-1].View, screen.RingSwitchPos[0], screen.RingSwitchPos[1])
+// attention waits for the next attention (a key, a click, news ...) and
+// does it, as one step for UNDO: its result (QUIT, CANCEL or "") and the
+// view QUIT is for (another, after stacked keys switched).
+func attention() (string, *editor.View) {
+    a := screen.ScreenAttention()
+    v := editor.Screens[screen.CurScr-1].View
+    // (taken before what was typed in the other screens is applied: a
+    // read-only file changed there is refused as here)
+    snap := editor.RoSnapshot()
+    editor.RoRefused = false
+    quitV := v
+    commands.ApplyOtherScreens(a)
+    screen.RingSwitch, screen.RingSwitchPos = nil, nil
+    screen.ScreenMove = 0
+    editor.BeginStep(v)
+    res, errText := protect(func() string {
+        r, _ := commands.HandleAid(v, a)
+        // (what SOS PFn stacked, read as commands)
+        if !editor.EndsEditing(r) && len(commands.ConsoleStack) > 0 {
+            if s, w := commands.ConsoleRun(v); s != "" {
+                r, quitV = s, w
             }
         }
-        if screen.ScreenMove != 0 {
-            // (round, however far: SOS TABCMDB 5 with two screens)
-            k := len(editor.Screens)
-            screen.CurScr = ((screen.CurScr-1+screen.ScreenMove)%k+k)%k + 1
+        // (a prefix command or the like changing a read-only file)
+        if editor.RoRefused {
+            editor.RoRefused = false
+            editor.RoRestore(snap)
+            editor.Msg(v, editor.RoMessage)
         }
-        remote.Publish()
+        // (files sent by iedit --remote: opened now)
+        if r != "QUIT" && r != "CANCEL" && remote.Pending() {
+            remote.Service(v)
+        }
+        // (SHELL -TERMINAL: the output come since, shown)
+        if screen.OutPending() {
+            screen.OutService()
+        }
+        return r
+    })
+    editor.EndStep(v)
+    for _, w := range editor.Ring {
+        editor.JournalFlush(w)
     }
-    shutdown()
-    quitExit()
+    for _, w := range editor.Ring {
+        editor.AutosaveCheck(w)
+    }
+    if errText != "" {
+        editor.Msg(v, "Internal error: "+errText)
+    }
+    return res, quitV
+}
+
+// afterAttention does what an attention's result asks: files closed
+// (CANCEL, QUIT), another file shown, another screen made current;
+// false if the editor is to end (no file left, none reopened).
+func afterAttention(res string, quitV *editor.View, ro bool) bool {
+    switch {
+    case res == "CANCEL":
+        if !cancelFiles() && !reopenRing(ro) {
+            return false
+        }
+    case res == "QUIT":
+        if !quitInScreen(screen.CurScr, quitV) && !reopenRing(ro) {
+            return false
+        }
+    case screen.RingSwitch != nil:
+        screen.ShowInScreen(screen.CurScr, screen.RingSwitch)
+        if screen.RingSwitchPos != nil {
+            screen.GotoFilePos(editor.Screens[screen.CurScr-1].View, screen.RingSwitchPos[0], screen.RingSwitchPos[1])
+        }
+    }
+    if screen.ScreenMove != 0 {
+        // (round, however far: SOS TABCMDB 5 with two screens)
+        k := len(editor.Screens)
+        screen.CurScr = ((screen.CurScr-1+screen.ScreenMove)%k+k)%k + 1
+    }
+    remote.Publish()
+    return true
 }
 
 // shutdown ends what the editor started -- language servers, spellers,

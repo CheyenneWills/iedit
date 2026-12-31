@@ -15,6 +15,7 @@ import (
 // Screen row col | [Screen] Up|Down|Left|Right [PRIORITY n].
 func CmdCursor(v *editor.View, s string) (string, bool) {
     w := editor.WordList(s)
+    // (PRIORITY n: taken, and not used)
     for n := 1; n <= len(w)-1; n++ {
         if utils.Abbrev(utils.Upper(w[n-1]), "PRIORITY", 1) {
             if _, ok := utils.Integer(w[n]); ok {
@@ -26,12 +27,10 @@ func CmdCursor(v *editor.View, s string) (string, bool) {
     if len(w) == 0 {
         return editor.MissingOperand(v)
     }
-    a := utils.Upper(w[0])
-    w = w[1:]
-    // (more operands than a form takes: refused)
-    tooMany := func(k int) bool { return len(w) > k }
-    if utils.Abbrev(a, "HOME", 1) {
-        if tooMany(0) {
+    a, w := utils.Upper(w[0]), w[1:]
+    switch {
+    case utils.Abbrev(a, "HOME", 1):
+        if len(w) > 0 {
             return editor.BadOperand(v, strings.Join(w, " "))
         }
         // (to the command line said outright, not left to where the
@@ -43,24 +42,10 @@ func CmdCursor(v *editor.View, s string) (string, bool) {
             v.Cursor = editor.FieldCursor(editor.Fid(editor.FkCmd), 1)
         }
         return editor.Succeed()
-    }
-    if utils.Abbrev(a, "CMDLINE", 2) {
-        if tooMany(1) {
-            return editor.BadOperand(v, strings.Join(w[1:], " "))
-        }
-        c := 1
+    case utils.Abbrev(a, "CMDLINE", 2):
+        return cursorCmdline(v, w)
+    case utils.Abbrev(a, "COLUMN", 1):
         if len(w) > 0 {
-            k, ok := editor.Number(w[0])
-            if !ok || k <= 0 {
-                return editor.BadOperand(v, w[0])
-            }
-            c = k
-        }
-        v.Cursor = editor.FieldCursor(editor.Fid(editor.FkCmd), c)
-        return editor.Succeed()
-    }
-    if utils.Abbrev(a, "COLUMN", 1) {
-        if tooMany(0) {
             return editor.BadOperand(v, strings.Join(w, " "))
         }
         if !(editor.Firstl(v) <= v.Cur && v.Cur <= editor.Lastl(v)) {
@@ -68,57 +53,87 @@ func CmdCursor(v *editor.View, s string) (string, bool) {
         }
         v.Cursor = editor.DataCursor(v, v.Cur, v.Colptr)
         return editor.Succeed()
+    case utils.Abbrev(a, "FILE", 1):
+        return cursorFile(v, w)
+    case utils.Abbrev(a, "SCREEN", 1):
+        return cursorScreen(v, w)
     }
-    if utils.Abbrev(a, "FILE", 1) {
-        w1 := ""
-        if len(w) > 0 {
-            w1 = w[0]
+    return cursorStep(v, a, w)
+}
+
+// cursorCmdline: CURSOR CMDLINE [col].
+func cursorCmdline(v *editor.View, w []string) (string, bool) {
+    if len(w) > 1 {
+        return editor.BadOperand(v, strings.Join(w[1:], " "))
+    }
+    c := 1
+    if len(w) > 0 {
+        k, ok := editor.Number(w[0])
+        if !ok || k <= 0 {
+            return editor.BadOperand(v, w[0])
         }
-        n, ok := editor.Number(w1)
+        c = k
+    }
+    v.Cursor = editor.FieldCursor(editor.Fid(editor.FkCmd), c)
+    return editor.Succeed()
+}
+
+// cursorFile: CURSOR FILE line [col] -- the column the first shown if
+// none is given.
+func cursorFile(v *editor.View, w []string) (string, bool) {
+    w1 := ""
+    if len(w) > 0 {
+        w1 = w[0]
+    }
+    n, ok := editor.Number(w1)
+    if !ok {
+        return editor.BadOperand(v, w1)
+    }
+    if len(w) > 2 {
+        return editor.BadOperand(v, strings.Join(w[2:], " "))
+    }
+    c := v.VerifyL + v.Hshift
+    if len(w) > 1 {
+        k, ok := editor.Number(w[1])
         if !ok {
-            return editor.BadOperand(v, w1)
+            return editor.BadOperand(v, w[1])
         }
-        if tooMany(2) {
-            return editor.BadOperand(v, strings.Join(w[2:], " "))
-        }
-        c := v.VerifyL + v.Hshift
-        if len(w) > 1 {
-            k, ok := editor.Number(w[1])
-            if !ok {
-                return editor.BadOperand(v, w[1])
-            }
-            c = k
-        }
-        if !(editor.Firstl(v) <= n && n <= editor.Lastl(v)) {
-            return editor.Emsg(v, "Line "+utils.Itoa(n)+" is not in the file")
-        }
-        v.Cursor = editor.DataCursor(v, n, c)
-        return editor.Succeed()
+        c = k
     }
-    if utils.Abbrev(a, "SCREEN", 1) {
-        if len(w) > 0 {
-            if r, ok := editor.Number(w[0]); ok {
-                if len(w) < 2 {
-                    return editor.MissingOperand(v)
-                }
-                c, ok := editor.Number(w[1])
-                if !ok {
-                    return editor.BadOperand(v, w[1])
-                }
-                if tooMany(2) {
-                    return editor.BadOperand(v, strings.Join(w[2:], " "))
-                }
-                v.Cursor = &editor.Cursor{Kind: "SCR", Row: r, Col: c}
-                return editor.Succeed()
-            }
-        }
-        if len(w) == 0 {
-            return editor.MissingOperand(v)
-        }
-        a = utils.Upper(w[0])
-        w = w[1:]
+    if !(editor.Firstl(v) <= n && n <= editor.Lastl(v)) {
+        return editor.Emsg(v, "Line "+utils.Itoa(n)+" is not in the file")
     }
-    if tooMany(0) {
+    v.Cursor = editor.DataCursor(v, n, c)
+    return editor.Succeed()
+}
+
+// cursorScreen: CURSOR SCREEN row col, or SCREEN Up|Down|Left|Right.
+func cursorScreen(v *editor.View, w []string) (string, bool) {
+    if len(w) == 0 {
+        return editor.MissingOperand(v)
+    }
+    r, ok := editor.Number(w[0])
+    if !ok {
+        return cursorStep(v, utils.Upper(w[0]), w[1:])
+    }
+    if len(w) < 2 {
+        return editor.MissingOperand(v)
+    }
+    c, ok := editor.Number(w[1])
+    if !ok {
+        return editor.BadOperand(v, w[1])
+    }
+    if len(w) > 2 {
+        return editor.BadOperand(v, strings.Join(w[2:], " "))
+    }
+    v.Cursor = &editor.Cursor{Kind: "SCR", Row: r, Col: c}
+    return editor.Succeed()
+}
+
+// cursorStep: CURSOR [SCREEN] Up|Down|Left|Right (a, with no more
+// operands, w) -- a row or a column from where the cursor was.
+func cursorStep(v *editor.View, a string, w []string) (string, bool) {
+    if len(w) > 0 {
         return editor.BadOperand(v, strings.Join(w, " "))
     }
     p := v.Aidscr

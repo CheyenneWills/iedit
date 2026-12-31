@@ -448,97 +448,118 @@ func ReadkeyTty() string {
     case "\x7f", "\b":
         return "BS"
     case "\x1b":
-        if !keysWait(ESC_WAIT) {
-            return "ESC"
-        }
-        c = getch()
-        if c == "[" && !keysWait(ESC_WAIT) {
-            return "A-[" // (ESC [ alone)
-        }
-        if c == "[" {
-            seq := "["
-            for keysWait(ESC_WAIT) {
-                c = getch()
-                seq += c
-                if c[0] >= 64 && c[0] < 127 {
-                    if seq == "[[" {
-                        if keysWait(ESC_WAIT) {
-                            seq += getch()
-                        }
-                    }
-                    break
-                }
-            }
-            if seq == "[200~" {
-                return keyReadPaste()
-            }
-            if strings.HasPrefix(seq, "[<") {
-                sc := utils.Scan(seq)
-                sc.Match("[<")
-                d, _ := sc.Many(utils.CsDigits)
-                b, _ := utils.Integer(d)
-                sc.Match(";")
-                d, _ = sc.Many(utils.CsDigits)
-                x, _ := utils.Integer(d)
-                sc.Match(";")
-                d, _ = sc.Many(utils.CsDigits)
-                y, _ := utils.Integer(d)
-                p := 0
-                if sc.Match("M") {
-                    p = 1
-                } else if !sc.Match("m") || x < 1 || y < 1 {
-                    // (cut short: no event at row 0, column 0)
-                    Kbd.Unknown = "\x1b" + seq
-                    return "UNKNOWN"
-                }
-                Kbd.Mouse = [4]int{b, x, y, p}
-                return "MOUSE"
-            }
-            if k, ok := Kbd.seqs[seq]; ok {
-                return k
-            }
-            if k, ok := KeyModSeq(seq); ok {
-                return k
-            }
-            Kbd.Unknown = "\x1b" + seq
-            return "UNKNOWN"
-        }
-        if c == "O" {
-            // (ESC O alone is Alt-Shift-O)
-            if !keysWait(ESC_WAIT) {
-                return "A-O"
-            }
-            c = getch()
-            if k, ok := Kbd.seqs["O"+c]; ok {
-                return k
-            }
-            Kbd.Unknown = "\x1bO" + c
-            return "UNKNOWN"
-        }
-        if c == "\x1b" {
-            return "ESC"
-        }
-        if c == "\t" {
-            return "A-TAB"
-        }
-        if c == "\r" || c == "\n" {
-            return "A-ENTER"
-        }
-        if c[0] >= 0x80 {
-            // (Alt with a character not ASCII: no key's name -- its other
-            // bytes read, not typed)
-            Kbd.Unknown = "\x1b" + utf8Rest(c)
-            return "UNKNOWN"
-        }
-        return "A-" + utils.Upper(c)
-    }
-    if c == "\x00" {
+        return readkeyEsc()
+    case "\x00":
         return "C-SPACE"
     }
     if c[0] < 32 {
         return "C-" + string([]byte{c[0] + 64})
     }
     return utf8Rest(c)
+}
+
+// readkeyEsc is the key an Esc starts: Esc alone, a sequence a key sends
+// (ESC [ ..., ESC O x), or Alt with a key.
+func readkeyEsc() string {
+    if !keysWait(ESC_WAIT) {
+        return "ESC"
+    }
+    c := getch()
+    switch c {
+    case "[":
+        if !keysWait(ESC_WAIT) {
+            return "A-[" // (ESC [ alone)
+        }
+        return readkeyCSI()
+    case "O":
+        // (ESC O alone is Alt-Shift-O)
+        if !keysWait(ESC_WAIT) {
+            return "A-O"
+        }
+        c = getch()
+        if k, ok := Kbd.seqs["O"+c]; ok {
+            return k
+        }
+        Kbd.Unknown = "\x1bO" + c
+        return "UNKNOWN"
+    case "\x1b":
+        return "ESC"
+    case "\t":
+        return "A-TAB"
+    case "\r", "\n":
+        return "A-ENTER"
+    }
+    if c[0] >= 0x80 {
+        // (Alt with a character not ASCII: no key's name -- its other
+        // bytes read, not typed)
+        Kbd.Unknown = "\x1b" + utf8Rest(c)
+        return "UNKNOWN"
+    }
+    return "A-" + utils.Upper(c)
+}
+
+// readkeyCSI is the key (or paste, or mouse event) a control sequence
+// sends, its ESC [ read.
+func readkeyCSI() string {
+    seq := csiRead()
+    switch {
+    case seq == "[200~":
+        return keyReadPaste()
+    case strings.HasPrefix(seq, "[<"):
+        return csiMouse(seq)
+    }
+    if k, ok := Kbd.seqs[seq]; ok {
+        return k
+    }
+    if k, ok := KeyModSeq(seq); ok {
+        return k
+    }
+    Kbd.Unknown = "\x1b" + seq
+    return "UNKNOWN"
+}
+
+// csiRead is a control sequence from its [ to its final byte (@ to ~),
+// as far as it comes in time; [[x (the Linux console's F1..F5) whole.
+func csiRead() string {
+    seq := "["
+    for keysWait(ESC_WAIT) {
+        c := getch()
+        seq += c
+        if c[0] >= 64 && c[0] < 127 {
+            if seq == "[[" && keysWait(ESC_WAIT) {
+                seq += getch()
+            }
+            break
+        }
+    }
+    return seq
+}
+
+// csiMouse is the mouse event in SGR report seq ([<b;x;yM pressed, m
+// released), in kbd.mouse; UNKNOWN if it was cut short.
+func csiMouse(seq string) string {
+    sc := utils.Scan(seq)
+    sc.Match("[<")
+    num := func() int {
+        d, _ := sc.Many(utils.CsDigits)
+        n, _ := utils.Integer(d)
+        return n
+    }
+    b := num()
+    sc.Match(";")
+    x := num()
+    sc.Match(";")
+    y := num()
+    p := 0
+    if sc.Match("M") {
+        p = 1
+    } else if !sc.Match("m") || x < 1 || y < 1 {
+        // (cut short: no event at row 0, column 0)
+        Kbd.Unknown = "\x1b" + seq
+        return "UNKNOWN"
+    }
+    Kbd.Mouse = [4]int{b, x, y, p}
+    return "MOUSE"
 }
 
 // utf8Rest is character c, the lead byte read, with the rest of its bytes

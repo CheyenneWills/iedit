@@ -247,69 +247,14 @@ func aidKey(v *editor.View, a *editor.Aid) (string, bool, bool) {
     // cursor; Backspace in its first column: the line joined to the one
     // above, at its end
     case "JOINNEXT", "JOINPREV":
-        v.Cursor = editor.AbsCursor(a.Row, a.Col)
-        p := v.Aidpos
-        if p == nil || !(editor.Firstl(v) <= p[0] && p[0] <= editor.Lastl(v)) {
-            return aidDone(editor.Succeed())
-        }
-        l, c := p[0], utils.Imax(1, p[1])
-        if a.Key == "JOINPREV" {
-            l--
-            if l < editor.Firstl(v) || !editor.InScope(v, l) {
-                return aidDone(editor.Succeed())
-            }
-            c = len(utils.Trim(v.Lt(l))) + 1
-        } else if l+1 > editor.Lastl(v) || !editor.InScope(v, l+1) {
-            return aidDone(editor.Succeed())
-        }
-        if editor.JoinAt(v, l, c) {
-            v.Cursor = editor.DataCursor(v, l, c)
-            // (the line above off the top of the screen: up a line)
-            if _, shown := v.Shown[l]; v.Shown != nil && !shown {
-                v.Cur, _ = editor.StepLines(v, v.Cur, -1)
-            }
-        }
-        return aidDone(editor.Succeed())
+        return aidJoin(v, a)
     // Enter in the text with insert mode on: a new line at the cursor
     case "NEWLINE":
-        p := v.Aidpos
-        if p == nil {
-            return aidDone(editor.Succeed())
-        }
-        l, c := p[0], utils.Imax(1, p[1])
-        switch {
-        case l < editor.Firstl(v) || l > editor.Lastl(v):
-            // (on Top or End of File: a new first or last line)
-            at := editor.Tofl(v)
-            if l > editor.Lastl(v) {
-                at = editor.Lastl(v)
-            }
-            if editor.InsertLines(v, at, []string{""}, nil) {
-                v.Fd.Alt++
-                v.Cursor = editor.DataCursor(v, at+1, 1)
-                newlineShown(v, at+1)
-            }
-        default:
-            if col, ok := editor.NewlineAt(v, l, c); ok {
-                v.Cursor = editor.DataCursor(v, l+1, col)
-                newlineShown(v, l+1)
-            }
-        }
-        return aidDone(editor.Succeed())
+        return aidNewline(v)
     // the tab key with insert mode on: the text from the cursor pushed to
     // the next TABS column (edit.go)
     case "TABPUSH":
-        if p := v.Aidpos; p != nil && p[1] > 0 {
-            if t := editor.TabTarget(v, p[0], p[1], 1); t > 0 {
-                if editor.Scr.Insert {
-                    editor.TabPush(v, p[0], p[1], t)
-                }
-                v.Cursor = editor.DataCursor(v, p[0], t)
-                return aidDone(editor.Succeed())
-            }
-        }
-        v.Cursor = editor.AbsCursor(a.Row, a.Col) // (no stop after it: where it was)
-        return aidDone(editor.Succeed())
+        return aidTabPush(v, a)
     // Tab after a command that takes a file name: complete it (complete.go)
     case "COMPLETE":
         v.Cursor = editor.AbsCursor(a.Row, a.Col)
@@ -318,21 +263,7 @@ func aidKey(v *editor.View, a *editor.Aid) (string, bool, bool) {
         }
         return aidDone(editor.Succeed())
     case "WHEELUP", "WHEELDOWN":
-        n := 3
-        if a.Key == "WHEELUP" {
-            n = -3
-        }
-        v.Cur, _ = editor.StepLines(v, v.Cur, n)
-        // (the cursor stays on its line as the lines move, until that
-        // line goes off the screen: then on the top or bottom row)
-        if a.Fld != nil && (a.Fld.Id.Kind == editor.FkData || a.Fld.Id.Kind == editor.FkPrefix) {
-            c := editor.FieldCursor(a.Fld.Id, a.Off)
-            c.Near, c.Col = true, a.Col
-            v.Cursor = c
-        } else {
-            v.Cursor = editor.AbsCursor(a.Row, a.Col)
-        }
-        return aidDone(editor.Succeed())
+        return aidWheel(v, a)
     case "MARKDRAG":
         markDrag(v, editor.Scr.Marked[0], editor.Scr.Marked[1], editor.Scr.Marked[2], editor.Scr.Marked[3], editor.Scr.Marked[4] != 0)
         v.Cursor = editor.AbsCursor(a.Row, a.Col)
@@ -359,61 +290,167 @@ func aidKey(v *editor.View, a *editor.Aid) (string, bool, bool) {
         v.Cursor = editor.AbsCursor(a.Row, a.Col)
         return aidDone(editor.Succeed())
     case "SCROLLUP", "SCROLLDOWN", "SCROLLLEFT", "SCROLLRIGHT":
-        if v.Inputmode != "" && (a.Key == "SCROLLUP" || a.Key == "SCROLLDOWN") {
+        return aidScroll(v, a)
+    default:
+        return aidChordOrKey(v, a)
+    }
+}
+
+// aidJoin: Del at or past the end of a line's text, the next line joined
+// at the cursor (JOINNEXT); Backspace in its first column, the line
+// joined to the one above, at its end (JOINPREV).
+func aidJoin(v *editor.View, a *editor.Aid) (string, bool, bool) {
+    v.Cursor = editor.AbsCursor(a.Row, a.Col)
+    p := v.Aidpos
+    if p == nil || !(editor.Firstl(v) <= p[0] && p[0] <= editor.Lastl(v)) {
+        return aidDone(editor.Succeed())
+    }
+    l, c := p[0], utils.Imax(1, p[1])
+    if a.Key == "JOINPREV" {
+        l--
+        if l < editor.Firstl(v) || !editor.InScope(v, l) {
             return aidDone(editor.Succeed())
         }
-        switch a.Key {
-        case "SCROLLUP":
+        c = len(utils.Trim(v.Lt(l))) + 1
+    } else if l+1 > editor.Lastl(v) || !editor.InScope(v, l+1) {
+        return aidDone(editor.Succeed())
+    }
+    if editor.JoinAt(v, l, c) {
+        v.Cursor = editor.DataCursor(v, l, c)
+        // (the line above off the top of the screen: up a line)
+        if _, shown := v.Shown[l]; v.Shown != nil && !shown {
             v.Cur, _ = editor.StepLines(v, v.Cur, -1)
-        case "SCROLLDOWN":
-            v.Cur, _ = editor.StepLines(v, v.Cur, 1)
-        case "SCROLLLEFT":
-            v.Hshift = utils.Imax(0, v.Hshift-1)
-        case "SCROLLRIGHT":
-            if v.Textwrap && a.Fld != nil && a.Fld.Id.Kind == editor.FkData {
-                v.Cursor = editor.FieldCursor(editor.FidLC(editor.FkData, a.Fld.Id.L, a.Fld.Id.Col+a.Fld.Len), 1)
-                return aidDone(editor.Succeed())
-            }
-            v.Hshift++
         }
+    }
+    return aidDone(editor.Succeed())
+}
+
+// aidNewline: Enter in the text with insert mode on -- a new line at the
+// cursor.
+func aidNewline(v *editor.View) (string, bool, bool) {
+    p := v.Aidpos
+    if p == nil {
+        return aidDone(editor.Succeed())
+    }
+    l, c := p[0], utils.Imax(1, p[1])
+    switch {
+    case l < editor.Firstl(v) || l > editor.Lastl(v):
+        // (on Top or End of File: a new first or last line)
+        at := editor.Tofl(v)
+        if l > editor.Lastl(v) {
+            at = editor.Lastl(v)
+        }
+        if editor.InsertLines(v, at, []string{""}, nil) {
+            v.Fd.Alt++
+            v.Cursor = editor.DataCursor(v, at+1, 1)
+            newlineShown(v, at+1)
+        }
+    default:
+        if col, ok := editor.NewlineAt(v, l, c); ok {
+            v.Cursor = editor.DataCursor(v, l+1, col)
+            newlineShown(v, l+1)
+        }
+    }
+    return aidDone(editor.Succeed())
+}
+
+// aidTabPush: the tab key with insert mode on -- the text from the
+// cursor pushed to the next TABS column (edit.go).
+func aidTabPush(v *editor.View, a *editor.Aid) (string, bool, bool) {
+    if p := v.Aidpos; p != nil && p[1] > 0 {
+        if t := editor.TabTarget(v, p[0], p[1], 1); t > 0 {
+            if editor.Scr.Insert {
+                editor.TabPush(v, p[0], p[1], t)
+            }
+            v.Cursor = editor.DataCursor(v, p[0], t)
+            return aidDone(editor.Succeed())
+        }
+    }
+    v.Cursor = editor.AbsCursor(a.Row, a.Col) // (no stop after it: where it was)
+    return aidDone(editor.Succeed())
+}
+
+// aidWheel: the mouse wheel, three lines up or down.
+func aidWheel(v *editor.View, a *editor.Aid) (string, bool, bool) {
+    n := 3
+    if a.Key == "WHEELUP" {
+        n = -3
+    }
+    v.Cur, _ = editor.StepLines(v, v.Cur, n)
+    // (the cursor stays on its line as the lines move, until that
+    // line goes off the screen: then on the top or bottom row)
+    if a.Fld != nil && (a.Fld.Id.Kind == editor.FkData || a.Fld.Id.Kind == editor.FkPrefix) {
+        c := editor.FieldCursor(a.Fld.Id, a.Off)
+        c.Near, c.Col = true, a.Col
+        v.Cursor = c
+    } else {
+        v.Cursor = editor.AbsCursor(a.Row, a.Col)
+    }
+    return aidDone(editor.Succeed())
+}
+
+// aidScroll: SCROLLUP, SCROLLDOWN (not in input mode), SCROLLLEFT and
+// SCROLLRIGHT -- a line or a column.
+func aidScroll(v *editor.View, a *editor.Aid) (string, bool, bool) {
+    if v.Inputmode != "" && (a.Key == "SCROLLUP" || a.Key == "SCROLLDOWN") {
+        return aidDone(editor.Succeed())
+    }
+    switch a.Key {
+    case "SCROLLUP":
+        v.Cur, _ = editor.StepLines(v, v.Cur, -1)
+    case "SCROLLDOWN":
+        v.Cur, _ = editor.StepLines(v, v.Cur, 1)
+    case "SCROLLLEFT":
+        v.Hshift = utils.Imax(0, v.Hshift-1)
+    case "SCROLLRIGHT":
+        if v.Textwrap && a.Fld != nil && a.Fld.Id.Kind == editor.FkData {
+            v.Cursor = editor.FieldCursor(editor.FidLC(editor.FkData, a.Fld.Id.L, a.Fld.Id.Col+a.Fld.Len), 1)
+            return aidDone(editor.Succeed())
+        }
+        v.Hshift++
+    }
+    v.Cursor = editor.AbsCursor(a.Row, a.Col)
+    return aidDone(editor.Succeed())
+}
+
+// aidChordOrKey: the first keys of a chord (wait for the next:
+// screen.go), a chord not given anything, or a key given a command (SET
+// KEY ... COMMAND or KEYDEF); not done (false) if a.key is none of them.
+func aidChordOrKey(v *editor.View, a *editor.Aid) (string, bool, bool) {
+    // the first keys of a chord: wait for the next (screen.go)
+    if strings.HasPrefix(a.Key, "CHORD:") {
+        editor.Scr.Chord = a.Key[6:]
         v.Cursor = editor.AbsCursor(a.Row, a.Col)
         return aidDone(editor.Succeed())
-    default:
-        // the first keys of a chord: wait for the next (screen.go)
-        if strings.HasPrefix(a.Key, "CHORD:") {
-            editor.Scr.Chord = a.Key[6:]
+    }
+    if strings.HasPrefix(a.Key, "CHORDX:") {
+        v.Cursor = editor.AbsCursor(a.Row, a.Col)
+        if k := a.Key[7:]; k != "" {
+            editor.Emsg(v, screen.KeyBare(k)+" is not given anything")
+            return aidDone(editor.Failed())
+        }
+        return aidDone(editor.Succeed())
+    }
+    if strings.HasPrefix(a.Key, "KEY:") {
+        v.Bykey = true
+        var r string
+        // (split at LINEND's character as it is now, or at SET
+        // KEYDEF's own; with the command line as the mode says, ONLY
+        // by default: the current line stays, unless moving it is
+        // the command's purpose, keyline.go; ? alone, each press one
+        // command further back, as F6)
+        k := a.Key[4:]
+        km := screen.KeymapOf(v)
+        if c, ok := km.Cmd[k]; ok {
+            cmd := v.Cmdtext
+            v.Cmdtext = ""
+            r, _ = keyRun(v, km.CmdMode(k), c, km.Sep[k], cmd)
+        }
+        v.Bykey = false
+        if v.Cursor == nil {
             v.Cursor = editor.AbsCursor(a.Row, a.Col)
-            return aidDone(editor.Succeed())
         }
-        if strings.HasPrefix(a.Key, "CHORDX:") {
-            v.Cursor = editor.AbsCursor(a.Row, a.Col)
-            if k := a.Key[7:]; k != "" {
-                editor.Emsg(v, screen.KeyBare(k)+" is not given anything")
-                return aidDone(editor.Failed())
-            }
-            return aidDone(editor.Succeed())
-        }
-        if strings.HasPrefix(a.Key, "KEY:") {
-            v.Bykey = true
-            var r string
-            // (split at LINEND's character as it is now, or at SET
-            // KEYDEF's own; with the command line as the mode says, ONLY
-            // by default: the current line stays, unless moving it is
-            // the command's purpose, keyline.go; ? alone, each press one
-            // command further back, as F6)
-            k := a.Key[4:]
-            km := screen.KeymapOf(v)
-            if c, ok := km.Cmd[k]; ok {
-                cmd := v.Cmdtext
-                v.Cmdtext = ""
-                r, _ = keyRun(v, km.CmdMode(k), c, km.Sep[k], cmd)
-            }
-            v.Bykey = false
-            if v.Cursor == nil {
-                v.Cursor = editor.AbsCursor(a.Row, a.Col)
-            }
-            return r, true, true
-        }
+        return r, true, true
     }
     return "", false, false
 }
@@ -677,10 +714,7 @@ func keepTrailing(v *editor.View, old, nw string) string {
     if len(nw) < len(utils.Trim(old)) {
         return nw + utils.Repl(" ", len(old)-len(utils.Trim(old)))
     }
-    if len(old) < len(nw) {
-        return utils.Left(nw, len(nw))
-    }
-    return utils.Left(nw, len(old))
+    return utils.Left(nw, utils.Imax(len(nw), len(old))) // (old's length, or longer)
 }
 
 // CmdCommand: COMMAND subcommand -- run it as a built-in command, not a

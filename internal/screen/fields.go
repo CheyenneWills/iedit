@@ -190,6 +190,8 @@ func scrToInput() {
     scrHome()
 }
 
+// codecID is a name for codec c that tells it from every other, and
+// changes as it does: for the screen's record of what a row shows.
 func codecID(c *editor.Codec) string {
     if c == nil {
         return "&null"

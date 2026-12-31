@@ -52,7 +52,7 @@ func colTargetLine(v *editor.View, s string, wrap bool) (int, int, bool) {
     if editor.Firstl(v) <= v.Cur && v.Cur <= editor.Lastl(v) {
         line = v.Lt(v.Cur)
     }
-    col := func(n int) (int, bool) { return checkCol(v, line, n) }
+    col := func(n int) (int, bool) { return checkCol(v, n) }
     sc := utils.Scan(s)
     sc.Blanks()
     if sc.Match(":") {
@@ -131,33 +131,43 @@ func colTargetLine(v *editor.View, s string, wrap bool) (int, int, bool) {
         return v.Cur, c, true
     }
     if v.Stream {
-        // on to the end (top) of the file or range, round with WRAP ON
-        for _, l := range editor.SearchOrder(v, dir) {
-            if !editor.InScope(v, l) || l == v.Cur && !wrap {
-                continue
-            }
-            if !wrap && (dir > 0 && l < v.Cur || dir < 0 && l > v.Cur) {
-                break
-            }
-            t := v.Lt(l)
-            c := 0
-            if dir > 0 {
-                if r, ok := editor.StrFind(v, t, nd, 1); ok {
-                    c = r.Col
-                }
-            } else if all := strFindAll(v, t, nd); len(all) > 0 {
-                c = all[len(all)-1]
-            }
-            if c > 0 {
-                if dir > 0 && l <= v.Cur || dir < 0 && l >= v.Cur {
-                    editor.Msg(v, "Wrapped ....")
-                }
-                return l, c, true
-            }
+        if l, c := colFindOn(v, nd, dir, wrap); c > 0 {
+            return l, c, true
         }
     }
     editor.Emsg(v, "Target not found")
     return 0, 0, false
+}
+
+// colFindOn: STREAM ON, nd looked for in the lines after the current
+// one (before it, dir -1), those in the scope, to the end (top) of the
+// file or range, round with WRAP ON if wrap allows: the line and column
+// of the first found (the last in its line, backward); 0, 0 if none is.
+func colFindOn(v *editor.View, nd editor.Needle, dir int, wrap bool) (int, int) {
+    for _, l := range editor.SearchOrder(v, dir) {
+        if !editor.InScope(v, l) || l == v.Cur && !wrap {
+            continue
+        }
+        if !wrap && (dir > 0 && l < v.Cur || dir < 0 && l > v.Cur) {
+            break
+        }
+        t := v.Lt(l)
+        c := 0
+        if dir > 0 {
+            if r, ok := editor.StrFind(v, t, nd, 1); ok {
+                c = r.Col
+            }
+        } else if all := strFindAll(v, t, nd); len(all) > 0 {
+            c = all[len(all)-1]
+        }
+        if c > 0 {
+            if dir > 0 && l <= v.Cur || dir < 0 && l >= v.Cur {
+                editor.Msg(v, "Wrapped ....")
+            }
+            return l, c
+        }
+    }
+    return 0, 0
 }
 
 // colFindCur is where nd is in the current line (line) from the column
@@ -200,7 +210,7 @@ func strFindAll(v *editor.View, line string, nd editor.Needle) []int {
 // from the zone's left column to one past its right one -- or, with ZONE
 // n *, up to one past the truncation column (with TRUNC *, as far as you
 // like), however long the line.
-func checkCol(v *editor.View, line string, n int) (int, bool) {
+func checkCol(v *editor.View, n int) (int, bool) {
     most := 0 // (0: no limit)
     switch {
     case v.ZoneR != 0:

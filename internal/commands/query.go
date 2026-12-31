@@ -105,6 +105,8 @@ func QueryGet(v *editor.View, s string) (*editor.QRes, bool) {
     return r, ok
 }
 
+// starInt is x as QUERY shows it, * for 0 (no limit: SPAN n, or to the
+// end: VERIFY and its areas).
 func starInt(x int) string {
     if x == 0 {
         return "*"
@@ -1225,6 +1227,8 @@ func qAidkey(v *editor.View, a, kind, name string, most int) (*editor.QRes, bool
     return editor.Qr(name+utils.Itoa(n), d.Mode, editor.ToUTF8(v, d.Str))
 }
 
+// keyBindings is what each key of view v's keys is given, as QUERY KEY
+// shows it: a function's name, or COMMAND or KEYDEF and its text.
 func keyBindings(v *editor.View) map[string]string {
     t := map[string]string{}
     for k, f := range screen.KeymapOf(v).Fn {
@@ -1244,6 +1248,7 @@ func keyBindings(v *editor.View) map[string]string {
     return t
 }
 
+// padKey is key name k blanked out to w columns, if it is shorter.
 func padKey(k string, w int) string {
     if len(k) < w {
         return utils.Left(k, w)

@@ -364,7 +364,11 @@ type capNode struct {
 // mfun is a matcher: it tries each way to match at position p of s
 // (1-based) in turn, calling k with where each ends and the captures so
 // far, until k returns true.
-type mfun func(mc *synMatch, s string, p int, caps *capNode, k func(int, *capNode) bool) bool
+type mfun func(mc *synMatch, s string, p int, caps *capNode, k mcont) bool
+
+// mcont is a matcher's continuation: told where a match ends and the
+// captures so far, true to stop (the whole match has succeeded).
+type mcont = func(int, *capNode) bool
 
 // synMatch is what one line's lexing keeps as it matches (each synLine
 // its own, so a compiled grammar is not changed by matching): the
@@ -406,207 +410,272 @@ func synLineTrace(syn *Syntax, text, state string,
     trace func(p0, end int, r *SynRule, caps *capNode, state string)) ([]editor.Run, string, []string) {
     // (active and deferred made when first wanted: most grammars want
     // neither)
-    mc := &synMatch{budget: synMaxSteps, trace: trace}
-    runs := []editor.Run{}
-    top := Top(state)
-    if _, ok := syn.Erules[top]; !ok {
-        state, top = "INIT", "INIT"
+    lx := &synLexer{syn: syn, text: text, n: len(text), runs: []editor.Run{},
+        mc: &synMatch{budget: synMaxSteps, trace: trace}}
+    if _, ok := syn.Erules[Top(state)]; !ok {
+        state = "INIT"
     }
-    rules := syn.Erules[top]
-    starts, hasStarts := syn.estarts[top]
-    moved := false
-    empties := 0                   // state changes in a row that matched nothing
-    var lineVars map[string]string // (set by rules that stay in their state)
-    var branches []*synBranch      // the branch points on this line
-    vals := func() {
-        mc.vals = StateVars(state)
-        if len(lineVars) > 0 {
-            if mc.vals == nil {
-                mc.vals = map[string]string{}
-            }
-            for k, x := range lineVars {
-                mc.vals[k] = x
-            }
+    lx.setState(state)
+    lx.vals()
+    lx.scan()
+    lx.endPops()
+    if !lx.moved && syn.oneline[lx.top] {
+        lx.state = Next(lx.state, "-")
+    }
+    // (states that end with the line)
+    for i := 0; i < SYN_DEPTH && syn.eol[Top(lx.state)] && lx.state != "INIT"; i++ {
+        lx.state = Next(lx.state, "-")
+    }
+    runs, state, notes := synCheck(lx.mc, syn, text, lx.runs, lx.state)
+    if lx.mc.budget <= 0 {
+        notes = append(notes, "Coloring stopped on this line: the grammar took too many steps")
+    }
+    return runs, state, notes
+}
+
+// synLexer is synLineTrace's work on one line.
+type synLexer struct {
+    syn       *Syntax
+    text      string
+    n         int // len(text)
+    mc        *synMatch
+    runs      []editor.Run
+    state     string // the state stack
+    top       string // its state in effect, and that state's rules:
+    rules     []*SynRule
+    starts    utils.Cset // (the bytes they can start at, if hasStarts)
+    hasStarts bool
+    moved     bool              // the state changed on this line
+    empties   int               // state changes in a row that matched nothing
+    lineVars  map[string]string // (set by rules that stay in their state)
+    branches  []*synBranch      // the branch points on this line
+    p         int               // where the next match is looked for
+    endTried  bool              // a fail at the line's end was tried
+}
+
+// setState makes s the state, its rules those tried.
+func (lx *synLexer) setState(s string) {
+    lx.state, lx.top = s, Top(s)
+    lx.rules = lx.syn.Erules[lx.top]
+    lx.starts, lx.hasStarts = lx.syn.estarts[lx.top]
+}
+
+// vals sets the variables the rules see: the state's, then the line's.
+func (lx *synLexer) vals() {
+    mc := lx.mc
+    mc.vals = StateVars(lx.state)
+    if len(lx.lineVars) > 0 {
+        if mc.vals == nil {
+            mc.vals = map[string]string{}
+        }
+        for k, x := range lx.lineVars {
+            mc.vals[k] = x
         }
     }
-    vals()
-    p := 1
-    n := len(text)
-    endTried := false
-    // fail: back to branch point name, to try its next state; false if
-    // there is none (one left on an earlier line is gone)
-    fail := func(name string) bool {
-        k := synBranchFind(branches, name)
-        if k < 0 || branches[k].idx+1 >= len(branches[k].alts) {
-            return false
-        }
-        bp := branches[k]
-        branches = branches[:k+1]
-        bp.idx++
-        runs = runs[:bp.nruns]
-        if bp.nruns > 0 {
-            runs[bp.nruns-1] = bp.last // (it may have grown since)
-        }
-        state, lineVars = bp.state, synCopyVars(bp.vars)
-        top = Top(state)
-        rules = syn.Erules[top]
-        starts, hasStarts = syn.estarts[top]
-        vals()
-        p, empties = bp.p, 0
-        endTried = false
-        return true
+}
+
+// fail goes back to branch point name, to try its next state; false if
+// there is none (one left on an earlier line is gone).
+func (lx *synLexer) fail(name string) bool {
+    k := synBranchFind(lx.branches, name)
+    if k < 0 || lx.branches[k].idx+1 >= len(lx.branches[k].alts) {
+        return false
     }
-    for {
-        if mc.budget <= 0 {
-            break // (out of steps: the rest of the line is left as it is)
-        }
-        if p > n {
-            // (at the end of the line, a fail rule that matches there --
-            // rpos(0) -> fail P -- goes back, once)
-            if endTried || len(branches) == 0 {
-                break
-            }
-            endTried = true
-            back := false
-            for _, r := range rules {
-                if r.nxt == "" || r.nxt[0] != '!' || r.pos != 0 && r.pos != n+1 {
-                    continue
-                }
-                if _, _, ok := matchFirst(mc, r.m, text, n+1); ok && fail(r.nxt[1:]) {
-                    back = true
-                    break
-                }
-            }
-            if !back {
-                break
+    bp := lx.branches[k]
+    lx.branches = lx.branches[:k+1]
+    bp.idx++
+    lx.runs = lx.runs[:bp.nruns]
+    if bp.nruns > 0 {
+        lx.runs[bp.nruns-1] = bp.last // (it may have grown since)
+    }
+    lx.lineVars = synCopyVars(bp.vars)
+    lx.setState(bp.state)
+    lx.vals()
+    lx.p, lx.empties = bp.p, 0
+    lx.endTried = false
+    return true
+}
+
+// scan matches the rules along the line, coloring what they match and
+// changing state as they say.
+func (lx *synLexer) scan() {
+    text, n := lx.text, lx.n
+    lx.p = 1
+    for lx.mc.budget > 0 { // (out of steps: the rest of the line is left as it is)
+        if lx.p > n {
+            if !lx.endFail() {
+                return
             }
             continue
         }
-        if p > 1 && hasStarts {
-            for p <= n && !starts.Has(text[p-1]) {
-                p++
+        p0 := lx.p
+        if p0 > 1 && lx.hasStarts {
+            for p0 <= n && !lx.starts.Has(text[p0-1]) {
+                p0++
             }
         }
-        if p > n {
-            break
+        if p0 > n {
+            return
         }
-        p0 := p
-        var m *SynRule
-        var end int
-        var caps *capNode
-        for _, r := range rules {
-            if r.first != nil && !r.first.Has(text[p0-1]) {
-                continue
-            }
-            if r.pos != 0 && p0 != r.pos {
-                continue
-            }
-            e, c, ok := matchFirst(mc, r.m, text, p0)
-            // (a match of nothing counts only if the rule changes state:
-            // the next state's rules are tried at the same place -- but
-            // not without end)
-            if ok && (e > p0 || r.nxt != "" && empties < SYN_EMPTIES) {
-                m, end, caps = r, e, c
-                break
-            }
-        }
+        lx.p = p0
+        m, end, caps := lx.match(p0)
         if m == nil {
-            p++
-            empties = 0
+            lx.p++
+            lx.empties = 0
             continue
         }
         if end == p0 {
-            empties++
+            lx.empties++
         } else {
-            empties = 0
+            lx.empties = 0
         }
         nxt := m.nxt
         if nxt != "" && nxt[0] == '!' {
             // (with no branch point to go back to, the fail is a plain
             // match)
-            if fail(nxt[1:]) {
+            if lx.fail(nxt[1:]) {
                 continue
             }
             nxt = ""
         }
         if nxt != "" && nxt[0] == '?' {
-            // branch: the first of its states, or the one a fail left
-            name, alts, _ := strings.Cut(nxt[1:], "=")
-            k := synBranchFind(branches, name)
-            if k < 0 || branches[k].p != p0 || branches[k].state != state {
-                bp := &synBranch{name: name, alts: strings.Split(alts, "+"), p: p0,
-                    state: state, nruns: len(runs), vars: synCopyVars(lineVars)}
-                if len(runs) > 0 {
-                    bp.last = runs[len(runs)-1]
-                }
-                branches = append(branches, bp)
-                k = len(branches) - 1
-            }
-            nxt = "+" + branches[k].alts[branches[k].idx]
+            nxt = lx.branch(nxt, p0)
         }
-        if mc.trace != nil {
-            mc.trace(p0, end, m, caps, state)
+        if lx.mc.trace != nil {
+            lx.mc.trace(p0, end, m, caps, lx.state)
         }
-        if c := synClsOf(m.cls, text[p0-1:end-1]); c != "" && end > p0 {
-            if k := len(runs) - 1; k >= 0 && runs[k].Attr == c && runs[k].Off+runs[k].N == p0 {
-                runs[k].N += end - p0
-            } else {
-                runs = append(runs, editor.Run{Off: p0, N: end - p0, Attr: c})
-            }
-        }
-        if m.caps {
-            var l []*capNode
-            for x := caps; x != nil; x = x.next {
-                l = append(l, x)
-            }
-            for i := len(l) - 1; i >= 0; i-- {
-                x := l[i]
-                if x.n > 0 {
-                    if c := synClsOf(x.cls, utils.Subn(text, x.col, x.n)); c != "" {
-                        runs = append(runs, editor.Run{Off: x.col, N: x.n, Attr: c})
-                    }
-                }
-            }
-        }
-        b := synBindings(caps, text)
-        if len(b) > 0 && (nxt == "" || nxt[0] == '-') {
-            if lineVars == nil {
-                lineVars = map[string]string{}
-            }
-            for _, x := range b {
-                lineVars[x[0]] = x[1]
-            }
-        }
-        if nxt != "" {
-            state = Next(state, nxt)
-            if len(b) > 0 && nxt[0] != '-' {
-                state = Attach(state, b)
-            }
-            top = Top(state)
-            rules = syn.Erules[top]
-            starts, hasStarts = syn.estarts[top]
-            moved = true
-        }
-        if len(b) > 0 || nxt != "" {
-            vals()
-        }
-        p = end
+        lx.color(m, caps, p0, end)
+        lx.follow(nxt, synBindings(caps, text))
+        lx.p = end
     }
-    // at the end of the line, the state changes that match nothing there
-    // (a pop at the end of a statement: what a Sublime Text grammar does
-    // by matching the new line, which the editor's lines do not have)
+}
+
+// endFail: at the end of the line, a fail rule that matches there --
+// rpos(0) -> fail P -- goes back, once; false if none does.
+func (lx *synLexer) endFail() bool {
+    if lx.endTried || len(lx.branches) == 0 {
+        return false
+    }
+    lx.endTried = true
+    n := lx.n
+    for _, r := range lx.rules {
+        if r.nxt == "" || r.nxt[0] != '!' || r.pos != 0 && r.pos != n+1 {
+            continue
+        }
+        if _, _, ok := matchFirst(lx.mc, r.m, lx.text, n+1); ok && lx.fail(r.nxt[1:]) {
+            return true
+        }
+    }
+    return false
+}
+
+// match is the first rule that matches at p0, where its match ends, and
+// its captures; nil if none does.
+func (lx *synLexer) match(p0 int) (*SynRule, int, *capNode) {
+    text, b := lx.text, lx.text[p0-1]
+    for _, r := range lx.rules {
+        if r.first != nil && !r.first.Has(b) {
+            continue
+        }
+        if r.pos != 0 && p0 != r.pos {
+            continue
+        }
+        e, c, ok := matchFirst(lx.mc, r.m, text, p0)
+        // (a match of nothing counts only if the rule changes state:
+        // the next state's rules are tried at the same place -- but
+        // not without end)
+        if ok && (e > p0 || r.nxt != "" && lx.empties < SYN_EMPTIES) {
+            return r, e, c
+        }
+    }
+    return nil, 0, nil
+}
+
+// branch is where branch rule ?name=a+b+... (matched at p0) goes: the
+// first of its states, or the next after a fail came back to it.
+func (lx *synLexer) branch(nxt string, p0 int) string {
+    name, alts, _ := strings.Cut(nxt[1:], "=")
+    k := synBranchFind(lx.branches, name)
+    if k < 0 || lx.branches[k].p != p0 || lx.branches[k].state != lx.state {
+        bp := &synBranch{name: name, alts: strings.Split(alts, "+"), p: p0,
+            state: lx.state, nruns: len(lx.runs), vars: synCopyVars(lx.lineVars)}
+        if len(lx.runs) > 0 {
+            bp.last = lx.runs[len(lx.runs)-1]
+        }
+        lx.branches = append(lx.branches, bp)
+        k = len(lx.branches) - 1
+    }
+    return "+" + lx.branches[k].alts[lx.branches[k].idx]
+}
+
+// color colors what rule m matched (p0 to end), and its captures.
+func (lx *synLexer) color(m *SynRule, caps *capNode, p0, end int) {
+    text := lx.text
+    if c := synClsOf(m.cls, text[p0-1:end-1]); c != "" && end > p0 {
+        if k := len(lx.runs) - 1; k >= 0 && lx.runs[k].Attr == c && lx.runs[k].Off+lx.runs[k].N == p0 {
+            lx.runs[k].N += end - p0
+        } else {
+            lx.runs = append(lx.runs, editor.Run{Off: p0, N: end - p0, Attr: c})
+        }
+    }
+    if !m.caps {
+        return
+    }
+    var l []*capNode
+    for x := caps; x != nil; x = x.next {
+        l = append(l, x)
+    }
+    for i := len(l) - 1; i >= 0; i-- {
+        if x := l[i]; x.n > 0 {
+            if c := synClsOf(x.cls, utils.Subn(text, x.col, x.n)); c != "" {
+                lx.runs = append(lx.runs, editor.Run{Off: x.col, N: x.n, Attr: c})
+            }
+        }
+    }
+}
+
+// follow does what a match says next: nxt, the state to go to ("" to
+// stay), and b, the variables it bound -- kept for the line if it stays
+// in its state or pops, else given to the state it goes to.
+func (lx *synLexer) follow(nxt string, b [][2]string) {
+    if len(b) > 0 && (nxt == "" || nxt[0] == '-') {
+        if lx.lineVars == nil {
+            lx.lineVars = map[string]string{}
+        }
+        for _, x := range b {
+            lx.lineVars[x[0]] = x[1]
+        }
+    }
+    if nxt != "" {
+        state := Next(lx.state, nxt)
+        if len(b) > 0 && nxt[0] != '-' {
+            state = Attach(state, b)
+        }
+        lx.setState(state)
+        lx.moved = true
+    }
+    if len(b) > 0 || nxt != "" {
+        lx.vals()
+    }
+}
+
+// endPops: at the end of the line, the state changes that match nothing
+// there (a pop at the end of a statement: what a Sublime Text grammar
+// does by matching the new line, which the editor's lines do not have).
+func (lx *synLexer) endPops() {
+    text, n := lx.text, lx.n
     for k := 0; k < SYN_EMPTIES; k++ {
         var m *SynRule
         var caps *capNode
-        for _, r := range rules {
+        for _, r := range lx.rules {
             if r.nxt == "" || r.nxt[0] == '!' || r.first != nil || r.pos != 0 && r.pos != n+1 {
                 continue
             }
-            if e, c, ok := matchFirst(mc, r.m, text, n+1); ok && e == n+1 {
+            if e, c, ok := matchFirst(lx.mc, r.m, text, n+1); ok && e == n+1 {
                 // (only a rule that matches nothing because the line
                 // ends: one that would take text if there were any --
                 // rem, say -- is for the next line)
-                if e2, _, ok2 := matchFirst(mc, r.m, text+"\n", n+1); ok2 && e2 > n+1 {
+                if e2, _, ok2 := matchFirst(lx.mc, r.m, text+"\n", n+1); ok2 && e2 > n+1 {
                     continue
                 }
                 m, caps = r, c
@@ -614,33 +683,20 @@ func synLineTrace(syn *Syntax, text, state string,
             }
         }
         if m == nil {
-            break
+            return
         }
-        if mc.trace != nil {
-            mc.trace(n+1, n+1, m, caps, state)
+        if lx.mc.trace != nil {
+            lx.mc.trace(n+1, n+1, m, caps, lx.state)
         }
         b := synBindings(caps, text)
-        state = Next(state, m.nxt)
+        state := Next(lx.state, m.nxt)
         if len(b) > 0 && m.nxt[0] != '-' {
             state = Attach(state, b)
         }
-        top = Top(state)
-        rules = syn.Erules[top]
-        moved = true
-        vals()
+        lx.setState(state)
+        lx.moved = true
+        lx.vals()
     }
-    if !moved && syn.oneline[top] {
-        state = Next(state, "-")
-    }
-    // (states that end with the line)
-    for i := 0; i < SYN_DEPTH && syn.eol[Top(state)] && state != "INIT"; i++ {
-        state = Next(state, "-")
-    }
-    runs, state, notes := synCheck(mc, syn, text, runs, state)
-    if mc.budget <= 0 {
-        notes = append(notes, "Coloring stopped on this line: the grammar took too many steps")
-    }
-    return runs, state, notes
 }
 
 // Top is the state in effect in state stack s: its last name.
@@ -796,9 +852,6 @@ func synCheck(mc *synMatch, syn *Syntax, text string, runs []editor.Run, state s
             }
             if !matched {
                 p = p0 + 1
-                if p0 > n {
-                    break
-                }
             }
             if c.pos != 0 {
                 break

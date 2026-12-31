@@ -63,6 +63,7 @@ func lspPath(name string) string {
     return name
 }
 
+// Tbl is a JSON object from its keys and values in turn: tbl("a", 1).
 func Tbl(kv ...interface{}) utils.JObj {
     o := utils.JObj{}
     for i := 0; i+1 < len(kv); i += 2 {
@@ -71,6 +72,7 @@ func Tbl(kv ...interface{}) utils.JObj {
     return o
 }
 
+// strArr is a JSON array of strings s.
 func strArr(s ...string) utils.JArr {
     a := utils.JArr{}
     for _, x := range s {

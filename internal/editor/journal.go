@@ -460,92 +460,7 @@ func JournalRecover(v *View, j *JInfo) (string, bool) {
     if len(lines) < 4 || lines[0] != "IEDIT JOURNAL 1" {
         return EmsgUTF8(v, "Not a journal: "+j.Recover)
     }
-    i := 4
-    next := func() (string, bool) {
-        if i >= len(lines) {
-            return "", false
-        }
-        i++
-        return lines[i-1], true
-    }
-    done := 0
-loop:
-    for {
-        l, ok := next()
-        if !ok {
-            break
-        }
-        w := WordList(l)
-        k0 := ""
-        if len(w) > 0 {
-            k0 = w[0]
-        }
-        switch k0 {
-        case "R":
-            l, ok := next()
-            if !ok {
-                break loop
-            }
-            // (a line that is not there: the journal is damaged -- the
-            // changes after it would go to the wrong lines)
-            k, ok := 0, len(w) > 1
-            if ok {
-                k, ok = utils.Integer(w[1])
-            }
-            if !ok || k < 1 || k > v.Nl() {
-                break loop
-            }
-            ReplaceLine(v, k, DecodeOr(v.Codec, l))
-        case "I", "Z":
-            idx := 1
-            if k0 == "I" {
-                idx = 2
-            }
-            if idx >= len(w) {
-                break loop
-            }
-            n, ok := utils.Integer(w[idx])
-            if !ok || n < 0 {
-                break loop
-            }
-            var nw []string
-            for c := 0; c < n; c++ {
-                l, ok := next()
-                if !ok {
-                    break
-                }
-                nw = append(nw, DecodeOr(v.Codec, l))
-            }
-            if len(nw) < n {
-                break loop
-            }
-            if k0 == "Z" {
-                DeleteLines(v, 1, v.Nl())
-                InsertLines(v, 0, nw, nil)
-            } else {
-                // (a journal is read from a file: its numbers are not
-                // trusted past the lines there are)
-                a, ok := utils.Integer(w[1])
-                if !ok {
-                    break loop
-                }
-                InsertLines(v, utils.Imax(0, utils.Imin(a, v.Nl())), nw, nil)
-            }
-        case "D":
-            if len(w) < 3 {
-                break loop
-            }
-            a, ok1 := utils.Integer(w[1])
-            b, ok2 := utils.Integer(w[2])
-            if !ok1 || !ok2 || a < 1 || a > v.Nl() || b <= 0 {
-                break loop
-            }
-            DeleteLines(v, a, b)
-        default:
-            break loop
-        }
-        done++
-    }
+    done := journalReplay(v, &jReader{lines: lines, i: 4})
     if done == 0 {
         return EmsgUTF8(v, "No changes could be recovered from "+j.Recover+"; it is kept (JOURNAL DISCARD forgets it)")
     }
@@ -562,6 +477,118 @@ loop:
     Msg(v, utils.Itoa(done)+" change(s) recovered")
     JournalOffer(v, j)
     return Succeed()
+}
+
+// jReader reads a journal's lines in turn.
+type jReader struct {
+    lines []string
+    i     int // (the next, from 0)
+}
+
+// next is the journal's next line; false at its end.
+func (r *jReader) next() (string, bool) {
+    if r.i >= len(r.lines) {
+        return "", false
+    }
+    r.i++
+    return r.lines[r.i-1], true
+}
+
+// nextN is the journal's next n lines, decoded into the file's
+// characters; false if there are not that many.
+func (r *jReader) nextN(v *View, n int) ([]string, bool) {
+    var nw []string
+    for c := 0; c < n; c++ {
+        l, ok := r.next()
+        if !ok {
+            return nil, false
+        }
+        nw = append(nw, DecodeOr(v.Codec, l))
+    }
+    return nw, true
+}
+
+// journalReplay makes the changes the journal's records say, in order,
+// until its end or a record that is damaged (the changes after it would
+// go to the wrong lines): how many it made.
+func journalReplay(v *View, r *jReader) int {
+    done := 0
+    for {
+        l, ok := r.next()
+        if !ok || !journalRecord(v, WordList(l), r) {
+            return done
+        }
+        done++
+    }
+}
+
+// journalRecord makes the change of one record, its header's words w
+// (its text lines read from r): R n (line n replaced), I n k (k lines
+// inserted after line n), Z k (the file's lines all replaced by k), D n
+// k (k lines deleted from line n); false if it is damaged.  A journal
+// is read from a file: its numbers are not trusted past the lines there
+// are.
+func journalRecord(v *View, w []string, r *jReader) bool {
+    num := func(i int) (int, bool) {
+        if i >= len(w) {
+            return 0, false
+        }
+        return utils.Integer(w[i])
+    }
+    k0 := ""
+    if len(w) > 0 {
+        k0 = w[0]
+    }
+    switch k0 {
+    case "R":
+        l, ok := r.next()
+        if !ok {
+            return false
+        }
+        k, ok := num(1)
+        if !ok || k < 1 || k > v.Nl() {
+            return false
+        }
+        ReplaceLine(v, k, DecodeOr(v.Codec, l))
+    case "Z":
+        n, ok := num(1)
+        if !ok || n < 0 {
+            return false
+        }
+        nw, ok := r.nextN(v, n)
+        if !ok {
+            return false
+        }
+        DeleteLines(v, 1, v.Nl())
+        InsertLines(v, 0, nw, nil)
+    case "I":
+        n, ok := num(2)
+        if !ok || n < 0 {
+            return false
+        }
+        nw, ok := r.nextN(v, n)
+        if !ok {
+            return false
+        }
+        a, ok := num(1)
+        if !ok {
+            return false
+        }
+        InsertLines(v, utils.Imax(0, utils.Imin(a, v.Nl())), nw, nil)
+    case "D":
+        if len(w) < 3 {
+            return false
+        }
+        a, ok1 := num(1)
+        b, ok2 := num(2)
+        if !ok1 || !ok2 || a < 1 || a > v.Nl() || b <= 0 {
+            return false
+        }
+        DeleteLines(v, a, b)
+    default:
+        return false
+    }
+    return true
 }
 
 // jfile is a journal there is.

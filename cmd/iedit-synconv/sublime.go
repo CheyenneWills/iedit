@@ -39,7 +39,6 @@ type Context struct {
     ProtoName   string   // its grammar's prototype ("": prototype)
     WithProtos  []string // with_prototype contexts its rules come after
     Items       []*Item
-    Anon        bool // given inline, in a push or set
 }
 
 // Item is one entry of a context: a match, or an include.
@@ -105,7 +104,7 @@ func readSublime(data []byte, where string, load Loader) (*Grammar, error) {
         return s
     }
     for _, name := range raw.ctxNames {
-        if _, err := g.readContext(name, raw.contexts[name], subst, false); err != nil {
+        if _, err := g.readContext(name, raw.contexts[name], subst); err != nil {
             return nil, err
         }
     }
@@ -258,11 +257,11 @@ func (g *rawGrammar) merge(b *rawGrammar) {
 }
 
 // readContext reads context name (a sequence of items).
-func (g *Grammar) readContext(name string, n *yaml.Node, subst func(string) string, anon bool) (*Context, error) {
+func (g *Grammar) readContext(name string, n *yaml.Node, subst func(string) string) (*Context, error) {
     if n.Kind != yaml.SequenceNode {
         return nil, fmt.Errorf("line %d: context %s is not a list", n.Line, name)
     }
-    c := &Context{Name: name, Prototype: true, Anon: anon}
+    c := &Context{Name: name, Prototype: true}
     g.Contexts[name] = c
     g.Order = append(g.Order, name)
     for _, it := range n.Content {
@@ -343,7 +342,7 @@ func (g *Grammar) readContext(name string, n *yaml.Node, subst func(string) stri
                 // they push): a context of them, applied by withProtos
                 g.anon++
                 wp := fmt.Sprintf("%s-wp%d", name, g.anon)
-                if _, err := g.readContext(wp, v, subst, true); err != nil {
+                if _, err := g.readContext(wp, v, subst); err != nil {
                     return nil, err
                 }
                 item.WithProto = wp
@@ -362,7 +361,7 @@ func (g *Grammar) readContext(name string, n *yaml.Node, subst func(string) stri
                 if embedWhat != "" {
                     items = append(items, &Item{Include: embedWhat, Line: it.Line, Embedded: true})
                 }
-                g.Contexts[en] = &Context{Name: en, Meta: embedScope, Anon: true, Prototype: false,
+                g.Contexts[en] = &Context{Name: en, Meta: embedScope, Prototype: false,
                     Items: items}
                 g.Order = append(g.Order, en)
                 item.Push = []string{en}
@@ -386,7 +385,7 @@ func (g *Grammar) targets(in string, v *yaml.Node, subst func(string) string) ([
             // one context, inline
             g.anon++
             name := fmt.Sprintf("%s-%d", in, g.anon)
-            if _, err := g.readContext(name, v, subst, true); err != nil {
+            if _, err := g.readContext(name, v, subst); err != nil {
                 return nil, err
             }
             return []string{name}, nil
@@ -398,7 +397,7 @@ func (g *Grammar) targets(in string, v *yaml.Node, subst func(string) string) ([
             } else if x.Kind == yaml.SequenceNode {
                 g.anon++
                 name := fmt.Sprintf("%s-%d", in, g.anon)
-                if _, err := g.readContext(name, x, subst, true); err != nil {
+                if _, err := g.readContext(name, x, subst); err != nil {
                     return nil, err
                 }
                 names = append(names, name)
@@ -457,7 +456,7 @@ func (g *Grammar) withProtos() {
             return name
         }
         c := *orig
-        c.Name, c.Anon = key, true
+        c.Name = key
         c.WithProtos = append(append([]string(nil), wps...), orig.WithProtos...)
         g.Contexts[key] = &c
         copied[key] = true

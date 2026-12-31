@@ -26,7 +26,7 @@ type rnode struct {
     ahead    bool // look: ahead (else behind)
     neg      bool // look
     ref      int  // backref
-    fold     bool // lit, class: case does not matter
+    fold     bool // lit: case does not matter
 }
 
 // cset is a set of bytes.
@@ -267,7 +267,7 @@ func (p *rparser) atom() (*rnode, error) {
         if err != nil {
             return nil, err
         }
-        return &rnode{op: "class", set: set, fold: p.fold}, nil
+        return &rnode{op: "class", set: set}, nil
     case '.':
         p.i++
         return &rnode{op: "any"}, nil
@@ -412,7 +412,7 @@ func (p *rparser) escape() (*rnode, error) {
         return nil, err
     }
     if set != nil {
-        return &rnode{op: "class", set: set, fold: p.fold}, nil
+        return &rnode{op: "class", set: set}, nil
     }
     // (\n: the editor's lines have none -- it is the end of the line)
     if len(b) == 1 && b[0] == '\n' {

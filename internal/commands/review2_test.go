@@ -8,6 +8,7 @@ import (
 
     "iedit/internal/commands"
     "iedit/internal/editor"
+    "iedit/internal/fuzzy"
     "iedit/internal/git"
     "iedit/internal/lsp"
     "iedit/internal/macro"
@@ -542,4 +543,20 @@ func TestMacroCmdExtract(t *testing.T) {
         rep, _ := m.Request("CMD", c)
         testkit.Check(t, c, strings.Join(rep.Lines(), "|"), "VAR size.0 1|VAR size.1 1|RC 0")
     }
+}
+
+// JSON strings, for the macros (bytes not UTF-8 as \udcXX) and the
+// language servers (as they are).
+func TestJSONQuote(t *testing.T) {
+    s := "a\"\\\n\t\x01\x7f é\xff"
+    testkit.Check(t, "macros", macro.JStr(s), `"a\"\\\n\t\u0001\u007f é\udcff"`)
+    testkit.Check(t, "LSP", utils.JsonString(s), "\"a\\\"\\\\\\n\\t\\u0001\\u007f é\xff\"")
+    x, ok := utils.JsonDecodeB(macro.JStr(s), true)
+    testkit.Check(t, "back", fmt.Sprint(ok, " ", x == s), "true true")
+}
+
+// The fuzzy file list's order: by each part of the path in turn.
+func TestFuzzyPathSort(t *testing.T) {
+    l := fuzzy.PathSort([]string{"a.b/c", "a/b", "a", "a/b/c", "b", "a-x", "a/a"})
+    testkit.Check(t, "order", strings.Join(l, " "), "a a/a a/b a/b/c a-x a.b/c b")
 }

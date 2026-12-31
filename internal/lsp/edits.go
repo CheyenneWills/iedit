@@ -222,6 +222,10 @@ func lspSnippetBody(sc *utils.Scanner) string {
     return sc.S[start-1:]
 }
 
+// Snippet is snippet s (a completion's, in the language server
+// protocol's snippet syntax) as plain text -- placeholders as their
+// default text, choices as their first -- and where the cursor goes in
+// it: tab stop 1 (the first numbered), else $0, else the end.
 func Snippet(s string) (string, int) {
     var out strings.Builder
     first, zero := -1, -1

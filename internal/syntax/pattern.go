@@ -105,140 +105,161 @@ func (ld *synLoader) synItem() (*sTree, bool) {
     case 'S':
         return strT(t.s), true
     case 'P':
-        switch t.s {
-        case "(":
-            a, ok := ld.synExpr()
-            if !ok || !ld.synWant(")") {
-                return nil, false
-            }
-            return a, true
-        case "[":
-            a, ok := ld.synExpr()
-            if !ok || !ld.synWant("]") {
-                return nil, false
-            }
-            return &sTree{op: "OPT", a: a}, true
-        case "*":
-            // *name: the variable's value, as text to match
-            x, ok := ld.synTokAt(ld.ti)
-            if !ok || x.k != 'N' {
-                ld.synErr("expected a variable after *, found " + ld.synTokimage())
-                return nil, false
-            }
-            ld.ti++
-            return &sTree{op: "VAR", s: x.s}, true
-        case "&", "~":
-            if !ld.synWant("(") {
-                return nil, false
-            }
-            a, ok := ld.synExpr()
-            if !ok || !ld.synWant(")") {
-                return nil, false
-            }
-            return &sTree{op: "LOOK", a: a, neg: t.s == "~"}, true
-        }
-        ld.synErr("unexpected " + iconImage(t.s))
-        return nil, false
+        return ld.synPunctItem(t.s)
     case 'I':
         ld.synErr("unexpected number " + utils.Itoa(t.n))
         return nil, false
     }
-    n := t.s
-    csFn := func(op string) (*sTree, bool) {
-        if v, ok := ld.synDeferArg(); ok {
-            return &sTree{op: op, v: v}, true
+    return ld.synNamedItem(t.s)
+}
+
+// synPunctItem is the pattern punctuation p starts: ( ... ), [ ... ]
+// (optional), *name (a variable's value), &( ... ) and ~( ... ) (looking
+// ahead).
+func (ld *synLoader) synPunctItem(p string) (*sTree, bool) {
+    switch p {
+    case "(":
+        a, ok := ld.synExpr()
+        if !ok || !ld.synWant(")") {
+            return nil, false
         }
-        c, ok := ld.synCsetArg()
+        return a, true
+    case "[":
+        a, ok := ld.synExpr()
+        if !ok || !ld.synWant("]") {
+            return nil, false
+        }
+        return &sTree{op: "OPT", a: a}, true
+    case "*":
+        x, ok := ld.synTokAt(ld.ti)
+        if !ok || x.k != 'N' {
+            ld.synErr("expected a variable after *, found " + ld.synTokimage())
+            return nil, false
+        }
+        ld.ti++
+        return &sTree{op: "VAR", s: x.s}, true
+    case "&", "~":
+        a, ok := ld.synParenExpr()
         if !ok {
             return nil, false
         }
-        return &sTree{op: op, cs: c}, true
+        return &sTree{op: "LOOK", a: a, neg: p == "~"}, true
     }
-    intFn := func(op string) (*sTree, bool) {
-        if v, ok := ld.synDeferArg(); ok {
-            return &sTree{op: op, v: v}, true
-        }
-        k, ok := ld.synIntArg()
-        if !ok {
-            return nil, false
-        }
-        return &sTree{op: op, n: k}, true
+    ld.synErr("unexpected " + iconImage(p))
+    return nil, false
+}
+
+// synParenExpr is a pattern in parentheses: arbno( ... ), &( ... ).
+func (ld *synLoader) synParenExpr() (*sTree, bool) {
+    if !ld.synWant("(") {
+        return nil, false
     }
+    a, ok := ld.synExpr()
+    if !ok || !ld.synWant(")") {
+        return nil, false
+    }
+    return a, true
+}
+
+// synNamedItem is the pattern name n stands for: one of SNOBOL's (rem,
+// arb, any(cs), len(n) ...), quoted(q) or doubled(q), else a production
+// of the grammar's.
+func (ld *synLoader) synNamedItem(n string) (*sTree, bool) {
     switch n {
     case "rem":
         return &sTree{op: "REM"}, true
     case "arb":
         return &sTree{op: "ARB"}, true
-    case "any":
-        return csFn("ANY")
-    case "notany":
-        return csFn("NOTANY")
-    case "span":
-        return csFn("SPAN")
-    case "break":
-        return csFn("BREAK")
-    case "breakx":
-        return csFn("BREAKX")
-    case "len":
-        return intFn("LEN")
-    case "pos":
-        return intFn("POS")
-    case "rpos":
-        return intFn("RPOS")
-    case "tab":
-        return intFn("TAB")
-    case "rtab":
-        return intFn("RTAB")
+    case "any", "notany", "span", "break", "breakx":
+        return ld.synCsetPrim(utils.Upper(n))
+    case "len", "pos", "rpos", "tab", "rtab":
+        return ld.synIntPrim(utils.Upper(n))
     case "bal":
-        // bal, bal() or bal("([{}])"): openers, then their closers in
-        // mirror order; ( and ) without one
-        pairs, bare := "()", true
-        if ld.synAt("(") {
-            bare = false
-            if t, ok := ld.synTokAt(ld.ti + 1); ok && t.k == 'P' && t.s == ")" {
-                ld.ti += 2
-            } else {
-                q, ok := ld.synStrArg()
-                if !ok {
-                    return nil, false
-                }
-                if why := balCheck(q); why != "" {
-                    ld.synErr("bal: " + why)
-                    return nil, false
-                }
-                pairs = q
-            }
-        }
-        return &sTree{op: "BAL", s: pairs, bare: bare, n: ld.lineno}, true
+        return ld.synBalItem()
     case "arbno":
-        if !ld.synWant("(") {
-            return nil, false
-        }
-        a, ok := ld.synExpr()
-        if !ok || !ld.synWant(")") {
+        a, ok := ld.synParenExpr()
+        if !ok {
             return nil, false
         }
         return &sTree{op: "ARBNO", a: a}, true
-    case "quoted":
+    case "quoted", "doubled":
         q, ok := ld.synStrArg()
         if !ok {
             return nil, false
         }
-        body := &sTree{op: "ARBNO", a: altT(&sTree{op: "SPAN", cs: utils.Cs(q + "\\").Not()},
-            seqT(strT("\\"), &sTree{op: "LEN", n: 1}))}
-        return seqT(strT(q), seqT(body, altT(strT(q), &sTree{op: "RPOS", n: 0}))), true
-    case "doubled":
-        q, ok := ld.synStrArg()
-        if !ok {
-            return nil, false
+        if n == "quoted" {
+            return quotedT(q), true
         }
-        // (the closing quote is one not doubled: ARBNO is shortest first,
-        // and would otherwise end 'it''s' at the first ' of '')
-        body := &sTree{op: "ARBNO", a: altT(&sTree{op: "SPAN", cs: utils.Cs(q).Not()}, strT(q+q))}
-        end := seqT(strT(q), &sTree{op: "LOOK", neg: true, a: strT(q)})
-        return seqT(strT(q), seqT(body, altT(end, &sTree{op: "RPOS", n: 0}))), true
+        return doubledT(q), true
     }
     return &sTree{op: "REF", s: n, n: ld.lineno}, true
+}
+
+// synCsetPrim is primitive op (ANY, SPAN ...) and its character set, or
+// a variable to be read for it when the line is matched.
+func (ld *synLoader) synCsetPrim(op string) (*sTree, bool) {
+    if v, ok := ld.synDeferArg(); ok {
+        return &sTree{op: op, v: v}, true
+    }
+    c, ok := ld.synCsetArg()
+    if !ok {
+        return nil, false
+    }
+    return &sTree{op: op, cs: c}, true
+}
+
+// synIntPrim is primitive op (LEN, POS ...) and its number, or a
+// variable to be read for it when the line is matched.
+func (ld *synLoader) synIntPrim(op string) (*sTree, bool) {
+    if v, ok := ld.synDeferArg(); ok {
+        return &sTree{op: op, v: v}, true
+    }
+    k, ok := ld.synIntArg()
+    if !ok {
+        return nil, false
+    }
+    return &sTree{op: op, n: k}, true
+}
+
+// synBalItem is bal, bal() or bal("([{}])"): openers, then their closers
+// in mirror order; ( and ) without one.
+func (ld *synLoader) synBalItem() (*sTree, bool) {
+    pairs, bare := "()", true
+    if ld.synAt("(") {
+        bare = false
+        if t, ok := ld.synTokAt(ld.ti + 1); ok && t.k == 'P' && t.s == ")" {
+            ld.ti += 2
+        } else {
+            q, ok := ld.synStrArg()
+            if !ok {
+                return nil, false
+            }
+            if why := balCheck(q); why != "" {
+                ld.synErr("bal: " + why)
+                return nil, false
+            }
+            pairs = q
+        }
+    }
+    return &sTree{op: "BAL", s: pairs, bare: bare, n: ld.lineno}, true
+}
+
+// quotedT is quoted(q): a string in quotes q, a backslash escaping the
+// next character, to the closing quote or the end of the line.
+func quotedT(q string) *sTree {
+    body := &sTree{op: "ARBNO", a: altT(&sTree{op: "SPAN", cs: utils.Cs(q + "\\").Not()},
+        seqT(strT("\\"), &sTree{op: "LEN", n: 1}))}
+    return seqT(strT(q), seqT(body, altT(strT(q), &sTree{op: "RPOS", n: 0})))
+}
+
+// doubledT is doubled(q): a string in quotes q, a quote in it written
+// twice, to the closing quote or the end of the line.  (The closing
+// quote is one not doubled: ARBNO is shortest first, and would otherwise
+// end 'it”s' at the first ' of ”.)
+func doubledT(q string) *sTree {
+    body := &sTree{op: "ARBNO", a: altT(&sTree{op: "SPAN", cs: utils.Cs(q).Not()}, strT(q+q))}
+    end := seqT(strT(q), &sTree{op: "LOOK", neg: true, a: strT(q)})
+    return seqT(strT(q), seqT(body, altT(end, &sTree{op: "RPOS", n: 0})))
 }
 
 // synDeferArg: an argument "(*name)", the variable's value when the

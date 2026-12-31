@@ -53,6 +53,8 @@ func ReadFileStat(name string) (*FileStat, bool) {
     return toStat(fi), true
 }
 
+// toStat is what is kept of a file's status (fi) to tell later whether
+// it has changed.
 func toStat(fi os.FileInfo) *FileStat {
     st := &FileStat{mtime: fi.ModTime().Unix(), MtimeNs: fi.ModTime().UnixNano(), Size: fi.Size(),
         mode: fi.Mode(), dir: fi.IsDir()}

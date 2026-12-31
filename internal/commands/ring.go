@@ -216,14 +216,6 @@ func RingRemove(v *editor.View) (*editor.View, bool) {
     BlockForget(v.Fd)
     i := editor.RingIndex(v)
     if i < 0 {
-        for k, w := range editor.Ring {
-            if w.Fd == v.Fd {
-                i = k
-                break
-            }
-        }
-    }
-    if i < 0 {
         i = len(editor.Ring)
     } else {
         editor.Ring = append(editor.Ring[:i:i], editor.Ring[i+1:]...)

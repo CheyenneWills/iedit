@@ -559,6 +559,7 @@ func (p *OutParser) escape(b []byte) (int, bool) {
 // OutMaxCol is the furthest column ESC [ n G goes to.
 const OutMaxCol = 4096
 
+// cut is r, no more than its first n.
 func cut(r []rune, n int) []rune {
     if n < len(r) {
         return r[:n]
@@ -566,6 +567,7 @@ func cut(r []rune, n int) []rune {
     return r
 }
 
+// cutS is s, no more than its first n.
 func cutS(s []string, n int) []string {
     if n < len(s) {
         return s[:n]

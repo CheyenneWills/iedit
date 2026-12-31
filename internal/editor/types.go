@@ -369,6 +369,7 @@ func NewColor(name, ext string, high bool, bg ...string) *Color {
     return c
 }
 
+// Copy is a copy of color c.
 func (c *Color) Copy() *Color { d := *c; return &d }
 
 // PfDef is a PF key's definition.
@@ -455,6 +456,7 @@ func (km *KeyMap) CmdMode(k string) string {
     return "ONLY"
 }
 
+// Copy is a copy of key map km, its tables its own.
 func (km *KeyMap) Copy() *KeyMap {
     c := func(t map[string]string) map[string]string {
         n := map[string]string{}

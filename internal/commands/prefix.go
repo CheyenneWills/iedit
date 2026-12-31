@@ -417,13 +417,9 @@ func prefixCopymove(v *editor.View, src []*PCmd, d *PCmd) bool {
     }
     if s1 <= editor.Tofl(v) || s2 >= editor.Eofl(v) || s1 > s2 {
         // (M or C alone on Top or End of File -- a span of no lines --
-        // ignored)
+        // ignored; a CC or MM pair's span is within the file's lines)
         done()
-        if other == nil {
-            return true
-        }
-        editor.Emsg(v, "Invalid prefix subcommand on Top or End of File")
-        return false
+        return true
     }
     l, _ := pline(v, d)
     after := l - 1
@@ -480,186 +476,31 @@ func ShiftLine(v *editor.View, line string, n int, dir string) string {
 // prefixDo runs one prefix command.
 func prefixDo(v *editor.View, op []*PCmd) bool {
     e := op[0]
-    allDone := func() {
-        for _, x := range op {
-            prefixDone(v, x)
-        }
-    }
     l, ok := pline(v, e)
     if !ok {
-        allDone()
+        prefixAllDone(v, op)
         return true
     }
-    n := 1
-    if e.hasN {
-        n = e.n
+    if ok, done := prefixDoCheck(v, op, l); done {
+        return ok
     }
-    // (DD, XX, "", << and >> may start or end on Top or End of
-    // File -- the block is the file's lines between; D, X, ", < and >
-    // alone there are ignored)
-    switch e.name {
-    case "A", "I", "/", ".", "SCALE", "S", "DD", "XX", "\"\"", "<<", ">>":
-    default:
-        for _, x := range op {
-            if xl, ok := pline(v, x); ok && (xl == editor.Tofl(v) || xl >= editor.Eofl(v)) {
-                allDone()
-                if len(op) == 1 {
-                    return true // (ignored)
-                }
-                editor.Emsg(v, "Invalid prefix subcommand on Top or End of File: "+x.text)
-                return false
-            }
-        }
-    }
-    // (a count of 0 does nothing: A0, D0, "0, <0)
-    if e.hasN && e.n == 0 && len(op) == 1 {
-        prefixDone(v, e)
-        return true
-    }
-    for _, x := range op {
-        if x.shadow && e.name != "S" {
-            allDone()
-            editor.Emsg(v, "Only S can be used on a shadow line")
-            return false
-        }
-    }
-    opN := func() int {
-        if e.hasN {
-            return e.n
-        }
-        if len(op) > 1 && op[1].hasN {
-            return op[1].n
-        }
-        return 1
-    }
+    ok = true
     switch e.name {
     case "A", "I":
-        if l >= editor.Eofl(v) {
-            prefixDone(v, e)
-            editor.Emsg(v, "Cannot add after End of File")
-            return false
-        }
-        if n > editor.MAX_ADD {
-            n = editor.MAX_ADD
-        }
-        nw := make([]string, n)
-        t := editor.MaskText(v, "")
-        for i := range nw {
-            nw[i] = t
-        }
-        editor.InsertLines(v, l, nw, nil)
-        v.Fd.Alt++
-        v.Cursor = syntax.IndentCursor(v, l+1)
+        ok = prefixAdd(v, e, l)
     case "D", "DD":
-        a, b, ok := prefixSpan(v, op)
-        if !ok {
-            allDone()
-            return true
-        }
-        editor.DeleteSaved(v, a, b-a+1)
-        v.Fd.Alt++
-    case "\"", "\"\"":
-        a, b := l, l
-        if len(op) > 1 {
-            if a, b, ok = prefixSpan(v, op); !ok {
-                allDone()
-                return true
-            }
-        }
-        // (no more lines added than A adds: MAX_ADD)
-        n = utils.Imin(opN(), utils.Imax(1, editor.MAX_ADD/(b-a+1)))
-        if n == 0 {
-            allDone()
-            return true
-        }
-        // (all the copies put in at once)
-        texts, sels := editor.LineTexts(v, a, b), editor.LineSels(v, a, b)
-        var all []string
-        var allSels []int
-        for i := 0; i < n; i++ {
-            all = append(all, texts...)
-            allSels = append(allSels, sels...)
-        }
-        editor.InsertLines(v, b, all, allSels)
-        v.Fd.Alt++
-        v.Cursor = editor.FieldCursor(editor.FidL(editor.FkData, b+1), 1)
-    case "<", "<<", ">", ">>":
-        a, b := l, l
-        if len(op) > 1 {
-            if a, b, ok = prefixSpan(v, op); !ok {
-                allDone()
-                return true
-            }
-        }
-        n = opN()
-        changed, cut := false, false
-        for i := a; i <= b; i++ {
-            if editor.InScope(v, i) {
-                chg, k, c := editor.FitLine(v, i, ShiftLine(v, v.Lt(i), n, e.name[:1]))
-                changed = changed || chg
-                i += k
-                b += k
-                cut = cut || c
-            }
-        }
-        if cut {
-            editor.Msg(v, "Truncated")
-        }
-        if changed {
+        if a, b, ok := prefixSpan(v, op); ok {
+            editor.DeleteSaved(v, a, b-a+1)
             v.Fd.Alt++
         }
-        v.Cursor = editor.FieldCursor(editor.FidL(editor.FkData, a), 1)
+    case "\"", "\"\"":
+        prefixDup(v, op, l)
+    case "<", "<<", ">", ">>":
+        prefixShift(v, op, l)
     case "X", "XX":
-        newsel := 0
-        has := false
-        if v.DispLo > 0 {
-            newsel, has = v.DispLo-1, true
-        } else if v.DispHi >= 0 {
-            newsel, has = v.DispHi+1, true
-        }
-        if !has {
-            allDone()
-            editor.Emsg(v, "Lines cannot be excluded with DISPLAY "+utils.Itoa(v.DispLo)+" *")
-            return false
-        }
-        a, b, ok := prefixSpan(v, op)
-        if !ok {
-            allDone()
-            return true
-        }
-        for i := a; i <= b; i++ {
-            v.Ln(i).Sel = newsel
-        }
-        k := b + 1
-        for k <= editor.Lastl(v) && !editor.InDisplay(v, k) {
-            k++
-        }
-        if k <= editor.Lastl(v) {
-            v.Cursor = editor.FieldCursor(editor.FidL(editor.FkData, k), 1)
-        }
+        ok = prefixExclude(v, op)
     case "S":
-        if !e.shadow {
-            prefixDone(v, e)
-            editor.Emsg(v, "S can only be used on a shadow line")
-            return false
-        }
-        first := l
-        k := l
-        for k <= editor.Lastl(v) && !editor.InDisplay(v, k) {
-            k++
-        }
-        lo, hi := first, k-1
-        if e.hasN {
-            if e.sign == "-" {
-                lo = utils.Imax(first, hi-e.n+1)
-            } else {
-                hi = utils.Imin(hi, first+e.n-1)
-            }
-        }
-        for i := lo; i <= hi; i++ {
-            v.Ln(i).Sel = v.DispLo
-        }
-        v.Cursor = editor.FieldCursor(editor.FidL(editor.FkData, lo), 1)
+        ok = prefixShow(v, e, l)
     case "/":
         v.Cur = l
         v.Cursor = editor.FieldCursor(editor.FidL(editor.FkData, l), 1)
@@ -676,10 +517,217 @@ func prefixDo(v *editor.View, op []*PCmd) bool {
             v.TablinePos = v.Tabline
         }
     }
+    if !ok {
+        return false
+    }
     prefixDone(v, e)
     if len(op) == 2 {
         prefixDone(v, op[1])
     }
+    return true
+}
+
+// prefixAllDone forgets the prefix commands of op: done, or not to be.
+func prefixAllDone(v *editor.View, op []*PCmd) {
+    for _, x := range op {
+        prefixDone(v, x)
+    }
+}
+
+// prefixDoCheck: may prefix command op (its first on line l) be done?
+// done true if not -- it is ignored (ok) or refused (not ok, said why)
+// -- or if it is a count of 0, which does nothing.
+func prefixDoCheck(v *editor.View, op []*PCmd, l int) (ok, done bool) {
+    e := op[0]
+    // (DD, XX, "", << and >> may start or end on Top or End of
+    // File -- the block is the file's lines between; D, X, ", < and >
+    // alone there are ignored)
+    switch e.name {
+    case "A", "I", "/", ".", "SCALE", "S", "DD", "XX", "\"\"", "<<", ">>":
+    default:
+        for _, x := range op {
+            if xl, ok := pline(v, x); ok && (xl == editor.Tofl(v) || xl >= editor.Eofl(v)) {
+                prefixAllDone(v, op)
+                if len(op) == 1 {
+                    return true, true // (ignored)
+                }
+                editor.Emsg(v, "Invalid prefix subcommand on Top or End of File: "+x.text)
+                return false, true
+            }
+        }
+    }
+    // (a count of 0 does nothing: A0, D0, "0, <0)
+    if e.hasN && e.n == 0 && len(op) == 1 {
+        prefixDone(v, e)
+        return true, true
+    }
+    for _, x := range op {
+        if x.shadow && e.name != "S" {
+            prefixAllDone(v, op)
+            editor.Emsg(v, "Only S can be used on a shadow line")
+            return false, true
+        }
+    }
+    return true, false
+}
+
+// prefixCount is the count of prefix command op: its first's, else its
+// second's (a block's end), else 1.
+func prefixCount(op []*PCmd) int {
+    if op[0].hasN {
+        return op[0].n
+    }
+    if len(op) > 1 && op[1].hasN {
+        return op[1].n
+    }
+    return 1
+}
+
+// prefixBlock is the lines prefix command op covers: line l, or a
+// block's; false (op forgotten) if a block's end has gone.
+func prefixBlock(v *editor.View, op []*PCmd, l int) (int, int, bool) {
+    if len(op) == 1 {
+        return l, l, true
+    }
+    a, b, ok := prefixSpan(v, op)
+    if !ok {
+        prefixAllDone(v, op)
+    }
+    return a, b, ok
+}
+
+// prefixAdd: A or I on line l -- n new lines after it (as SET MASK has
+// them), no more than MAX_ADD.
+func prefixAdd(v *editor.View, e *PCmd, l int) bool {
+    if l >= editor.Eofl(v) {
+        prefixDone(v, e)
+        editor.Emsg(v, "Cannot add after End of File")
+        return false
+    }
+    n := 1
+    if e.hasN {
+        n = utils.Imin(e.n, editor.MAX_ADD)
+    }
+    nw := make([]string, n)
+    t := editor.MaskText(v, "")
+    for i := range nw {
+        nw[i] = t
+    }
+    editor.InsertLines(v, l, nw, nil)
+    v.Fd.Alt++
+    v.Cursor = syntax.IndentCursor(v, l+1)
+    return true
+}
+
+// prefixDup: " or "" -- the line (or block) repeated n times after it,
+// all at once; no more lines added than A adds (MAX_ADD).
+func prefixDup(v *editor.View, op []*PCmd, l int) {
+    a, b, ok := prefixBlock(v, op, l)
+    if !ok {
+        return
+    }
+    n := utils.Imin(prefixCount(op), utils.Imax(1, editor.MAX_ADD/(b-a+1)))
+    if n == 0 {
+        prefixAllDone(v, op)
+        return
+    }
+    texts, sels := editor.LineTexts(v, a, b), editor.LineSels(v, a, b)
+    var all []string
+    var allSels []int
+    for i := 0; i < n; i++ {
+        all = append(all, texts...)
+        allSels = append(allSels, sels...)
+    }
+    editor.InsertLines(v, b, all, allSels)
+    v.Fd.Alt++
+    v.Cursor = editor.FieldCursor(editor.FidL(editor.FkData, b+1), 1)
+}
+
+// prefixShift: <, <<, > or >> -- the line (or block) shifted n columns,
+// the lines in the scope.
+func prefixShift(v *editor.View, op []*PCmd, l int) {
+    a, b, ok := prefixBlock(v, op, l)
+    if !ok {
+        return
+    }
+    n, dir := prefixCount(op), op[0].name[:1]
+    changed, cut := false, false
+    for i := a; i <= b; i++ {
+        if editor.InScope(v, i) {
+            chg, k, c := editor.FitLine(v, i, ShiftLine(v, v.Lt(i), n, dir))
+            changed = changed || chg
+            i += k
+            b += k
+            cut = cut || c
+        }
+    }
+    if cut {
+        editor.Msg(v, "Truncated")
+    }
+    if changed {
+        v.Fd.Alt++
+    }
+    v.Cursor = editor.FieldCursor(editor.FidL(editor.FkData, a), 1)
+}
+
+// prefixExclude: X or XX -- the line (or block) excluded from the
+// display (a selection level outside SET DISPLAY's), the cursor to the
+// next line shown.
+func prefixExclude(v *editor.View, op []*PCmd) bool {
+    newsel := 0
+    has := false
+    if v.DispLo > 0 {
+        newsel, has = v.DispLo-1, true
+    } else if v.DispHi >= 0 {
+        newsel, has = v.DispHi+1, true
+    }
+    if !has {
+        prefixAllDone(v, op)
+        editor.Emsg(v, "Lines cannot be excluded with DISPLAY "+utils.Itoa(v.DispLo)+" *")
+        return false
+    }
+    a, b, ok := prefixSpan(v, op)
+    if !ok {
+        prefixAllDone(v, op)
+        return true
+    }
+    for i := a; i <= b; i++ {
+        v.Ln(i).Sel = newsel
+    }
+    k := b + 1
+    for k <= editor.Lastl(v) && !editor.InDisplay(v, k) {
+        k++
+    }
+    if k <= editor.Lastl(v) {
+        v.Cursor = editor.FieldCursor(editor.FidL(editor.FkData, k), 1)
+    }
+    return true
+}
+
+// prefixShow: S on a shadow line (line l, the first of those it stands
+// for) -- them shown again; Sn the first n, S-n the last n.
+func prefixShow(v *editor.View, e *PCmd, l int) bool {
+    if !e.shadow {
+        prefixDone(v, e)
+        editor.Emsg(v, "S can only be used on a shadow line")
+        return false
+    }
+    k := l
+    for k <= editor.Lastl(v) && !editor.InDisplay(v, k) {
+        k++
+    }
+    lo, hi := l, k-1
+    if e.hasN {
+        if e.sign == "-" {
+            lo = utils.Imax(l, hi-e.n+1)
+        } else {
+            hi = utils.Imin(hi, l+e.n-1)
+        }
+    }
+    for i := lo; i <= hi; i++ {
+        v.Ln(i).Sel = v.DispLo
+    }
+    v.Cursor = editor.FieldCursor(editor.FidL(editor.FkData, lo), 1)
     return true
 }
 
@@ -769,36 +817,63 @@ func QPending(v *editor.View, a string) (*editor.QRes, bool) {
             return nil, false
         }
     }
-    l1 := editor.Tofl(v)
-    l2 := editor.Eofl(v)
-    if t1 != nil {
-        ok1, ok2 := true, true
-        cur0 := v.Cur
-        v.Cur = editor.Tofl(v)
-        r := editor.FindTarget(v, t1)
-        if r.Rc != 2 {
-            l1 = r.Line
-            v.Cur = l1
-            if t2 != nil {
-                r2 := editor.FindTarget(v, t2)
-                if r2.Rc != 2 {
-                    l2 = r2.Line
-                } else {
-                    ok2 = false
-                }
-            }
-        } else {
-            ok1 = false
-        }
-        v.Cur = cur0
-        if !ok1 || !ok2 {
-            editor.Emsg(v, "Target not found")
-            return nil, false
-        }
-        if l1 > l2 {
-            l1, l2 = l2, l1
-        }
+    l1, l2, ok := pendingRange(v, t1, t2)
+    if !ok {
+        editor.Emsg(v, "Target not found")
+        return nil, false
     }
+    best := pendingFind(v, name, block, old, l1, l2)
+    if best == "" {
+        return &editor.QRes{Title: "PENDING", Vals: []string{}}, true
+    }
+    p := v.Pending[best]
+    ops := pendingOps(p.Text)
+    word := prefixWordOr(p.Text)
+    syn := word
+    if s, ok := PrefixSyns[word]; ok {
+        syn = s
+    }
+    b := ""
+    if p.Kind == "BLOCK" {
+        b = "BLOCK"
+    }
+    return &editor.QRes{Title: "PENDING", Vals: []string{utils.Itoa(v.Marks[best]), word, syn, b, ops[0], ops[1], ops[2]}}, true
+}
+
+// pendingRange is the lines QUERY PENDING looks in: the whole file, or
+// from target t1 (from Top of File) to t2 (from there), either way
+// round; false if one is not found.
+func pendingRange(v *editor.View, t1, t2 *editor.Target) (int, int, bool) {
+    l1, l2 := editor.Tofl(v), editor.Eofl(v)
+    if t1 == nil {
+        return l1, l2, true
+    }
+    cur0 := v.Cur
+    defer func() { v.Cur = cur0 }()
+    v.Cur = editor.Tofl(v)
+    r := editor.FindTarget(v, t1)
+    if r.Rc == 2 {
+        return 0, 0, false
+    }
+    l1 = r.Line
+    if t2 != nil {
+        v.Cur = l1
+        r2 := editor.FindTarget(v, t2)
+        if r2.Rc == 2 {
+            return 0, 0, false
+        }
+        l2 = r2.Line
+    }
+    if l1 > l2 {
+        l1, l2 = l2, l1
+    }
+    return l1, l2, true
+}
+
+// pendingFind is the key of the first pending prefix command in lines
+// l1 to l2 called name (* any; by its old name, with old; a block's
+// only, with block), not one in error; "" if there is none.
+func pendingFind(v *editor.View, name string, block, old bool, l1, l2 int) string {
     best := ""
     for _, k := range screen.SortedPendKeys(v) {
         m, ok := v.Marks[k]
@@ -806,20 +881,12 @@ func QPending(v *editor.View, a string) (*editor.QRes, bool) {
             continue
         }
         p := v.Pending[k]
-        if p.Kind == "ERROR" {
+        if p.Kind == "ERROR" || block && p.Kind != "BLOCK" {
             continue
         }
-        if block && p.Kind != "BLOCK" {
-            continue
-        }
-        word := prefixWordOr(p.Text)
-        oldname := word
-        if s, ok := PrefixSyns[word]; ok {
-            oldname = s
-        }
-        cmp := word
-        if old {
-            cmp = oldname
+        cmp := prefixWordOr(p.Text)
+        if s, ok := PrefixSyns[cmp]; ok && old {
+            cmp = s
         }
         if name != "*" && name != cmp {
             continue
@@ -828,13 +895,14 @@ func QPending(v *editor.View, a string) (*editor.QRes, bool) {
             best = k
         }
     }
-    if best == "" {
-        return &editor.QRes{Title: "PENDING", Vals: []string{}}, true
-    }
-    text := v.Pending[best].Text
-    sc = utils.Scan(text)
-    // (the operands as XEDIT gives them: a number before the name first,
-    // then what follows it -- 3WW57: 3 and 57)
+    return best
+}
+
+// pendingOps is the three operands of prefix command text, as XEDIT
+// gives them: a number before the name first, then what follows it --
+// 3WW57: 3 and 57 ("" for those not there).
+func pendingOps(text string) []string {
+    sc := utils.Scan(text)
     n, hasN := sc.Many(utils.CsDigits)
     sc.Many(utils.CsDigits.Union(utils.Cs("+-*")).Not())
     var ops []string
@@ -845,14 +913,5 @@ func QPending(v *editor.View, a string) (*editor.QRes, bool) {
     for len(ops) < 3 {
         ops = append(ops, "")
     }
-    word := prefixWordOr(text)
-    syn := word
-    if s, ok := PrefixSyns[word]; ok {
-        syn = s
-    }
-    b := ""
-    if v.Pending[best].Kind == "BLOCK" {
-        b = "BLOCK"
-    }
-    return &editor.QRes{Title: "PENDING", Vals: []string{utils.Itoa(v.Marks[best]), word, syn, b, ops[0], ops[1], ops[2]}}, true
+    return ops
 }

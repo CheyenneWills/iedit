@@ -20,34 +20,9 @@ func CmdSort(v *editor.View, s string) (string, bool) {
         }
         return editor.Emsg(v, editor.TgtError)
     }
-    w := editor.WordList(sc.TabEnd())
-    desc := false
-    if len(w) > 0 {
-        if u := utils.Upper(w[0]); u == "A" || u == "D" {
-            desc = u == "D"
-            w = w[1:]
-        }
-    }
-    if len(w)%2 == 1 {
-        return editor.Emsg(v, "Columns must be given in pairs")
-    }
-    var cols []int
-    for len(w) > 0 {
-        a, ok := editor.Number(w[0])
-        w = w[1:]
-        if !ok || a <= 0 {
-            return editor.Emsg(v, "Invalid operand")
-        }
-        cols = append(cols, a)
-        b, ok := editor.Number(w[0])
-        w = w[1:]
-        if !ok || b < a {
-            return editor.Emsg(v, "Invalid operand")
-        }
-        cols = append(cols, b)
-    }
-    if len(cols) == 0 {
-        return editor.Emsg(v, "No sort list given")
+    desc, cols, why := sortOperands(editor.WordList(sc.TabEnd()))
+    if why != "" {
+        return editor.Emsg(v, why)
     }
     if len(v.Pending) > 0 {
         return editor.Emsg(v, "Prefix subcommand waiting...")
@@ -63,48 +38,8 @@ func CmdSort(v *editor.View, s string) (string, bool) {
     if rg.Last-rg.First < 1 {
         return editor.Succeed()
     }
-    type sk struct {
-        key string
-        l   int
-    }
-    // (columns past the longest line are as its end: a key is not padded
-    // out to them)
-    longest := 0
-    for l := rg.First; l <= rg.Last; l++ {
-        longest = utils.Imax(longest, len(v.Lt(l)))
-    }
-    for i := 1; i < len(cols); i += 2 {
-        cols[i] = utils.Imin(cols[i], utils.Imax(cols[i-1], longest))
-    }
-    var keys []sk
-    for l := rg.First; l <= rg.Last; l++ {
-        // (a tab sorts as the blanks it shows as, not its filler bytes)
-        t := editor.UntabAll(v, v.Lt(l))
-        if v.CaseIgnore {
-            t = utils.Upper(t)
-        }
-        keys = append(keys, sk{sortKey(t, cols), l})
-    }
-    order := append([]sk(nil), keys...)
-    sort.SliceStable(order, func(i, j int) bool {
-        if order[i].key != order[j].key {
-            return order[i].key < order[j].key
-        }
-        return order[i].l < order[j].l
-    })
-    if desc {
-        var out []sk
-        i := len(order) - 1
-        for i >= 0 {
-            j := i
-            for j > 0 && order[j-1].key == order[i].key {
-                j--
-            }
-            out = append(out, order[j:i+1]...)
-            i = j - 1
-        }
-        order = out
-    }
+    keys := sortKeys(v, rg, cols)
+    order := sortOrder(keys, desc)
     // (refused as a change is: the levels and tags below are not text,
     // and would be sorted for lines that are not)
     if v.Fd.Readonly {
@@ -132,6 +67,90 @@ func CmdSort(v *editor.View, s string) (string, bool) {
     }
     editor.Msg(v, utils.Itoa(len(keys))+" line(s) sorted")
     return editor.Succeed()
+}
+
+// sortOperands is SORT's operands after its target: descending (D) or
+// not (A, the default), and the column pairs; why not, if they are
+// wrong.
+func sortOperands(w []string) (bool, []int, string) {
+    desc := false
+    if len(w) > 0 {
+        if u := utils.Upper(w[0]); u == "A" || u == "D" {
+            desc = u == "D"
+            w = w[1:]
+        }
+    }
+    if len(w)%2 == 1 {
+        return false, nil, "Columns must be given in pairs"
+    }
+    var cols []int
+    for ; len(w) > 0; w = w[2:] {
+        a, ok1 := editor.Number(w[0])
+        b, ok2 := editor.Number(w[1])
+        if !ok1 || a <= 0 || !ok2 || b < a {
+            return false, nil, "Invalid operand"
+        }
+        cols = append(cols, a, b)
+    }
+    if len(cols) == 0 {
+        return false, nil, "No sort list given"
+    }
+    return desc, cols, ""
+}
+
+// sortLine is a line SORT sorts: its key, and its line number.
+type sortLine struct {
+    key string
+    l   int
+}
+
+// sortKeys is the lines of rg with their keys from column pairs cols:
+// a tab as the blanks it shows as, not its filler bytes; upper case with
+// CASE IGNORE; columns past the longest line as its end (a key is not
+// padded out to them).
+func sortKeys(v *editor.View, rg *editor.TRange, cols []int) []sortLine {
+    longest := 0
+    for l := rg.First; l <= rg.Last; l++ {
+        longest = utils.Imax(longest, len(v.Lt(l)))
+    }
+    for i := 1; i < len(cols); i += 2 {
+        cols[i] = utils.Imin(cols[i], utils.Imax(cols[i-1], longest))
+    }
+    var keys []sortLine
+    for l := rg.First; l <= rg.Last; l++ {
+        t := editor.UntabAll(v, v.Lt(l))
+        if v.CaseIgnore {
+            t = utils.Upper(t)
+        }
+        keys = append(keys, sortLine{sortKey(t, cols), l})
+    }
+    return keys
+}
+
+// sortOrder is keys sorted, ascending or descending (desc); lines with
+// the same key keep their order either way.
+func sortOrder(keys []sortLine, desc bool) []sortLine {
+    order := append([]sortLine(nil), keys...)
+    sort.SliceStable(order, func(i, j int) bool {
+        if order[i].key != order[j].key {
+            return order[i].key < order[j].key
+        }
+        return order[i].l < order[j].l
+    })
+    if !desc {
+        return order
+    }
+    // (runs of the same key, last run first, each in its own order)
+    var out []sortLine
+    for i := len(order) - 1; i >= 0; {
+        j := i
+        for j > 0 && order[j-1].key == order[i].key {
+            j--
+        }
+        out = append(out, order[j:i+1]...)
+        i = j - 1
+    }
+    return out
 }
 
 // sortKey is the sort key of line.

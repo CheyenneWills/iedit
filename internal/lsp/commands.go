@@ -394,6 +394,11 @@ func lspReferences(v *editor.View) (string, bool) {
         return editor.Succeed()
     }
     here := utils.DirOf(lspPath(v.Fname)) + "/"
+    // (the ring's files' paths, once: not for each place)
+    ringPaths := make([]string, len(editor.Ring))
+    for i, fv := range editor.Ring {
+        ringPaths[i] = lspPath(fv.Fname)
+    }
     for _, loc := range locs {
         u, _ := jGetStr(loc, "uri")
         path, ok := UriPath(u)
@@ -402,8 +407,8 @@ func lspReferences(v *editor.View) (string, bool) {
         }
         l := jGetInt(loc, "range", "start", "line") + 1
         text := ""
-        for _, fv := range editor.Ring {
-            if lspPath(fv.Fname) == path {
+        for i, fv := range editor.Ring {
+            if ringPaths[i] == path {
                 if l >= 1 && l <= fv.Nl() {
                     text = ": " + utils.TrimCBoth(editor.ToUTF8(fv, fv.Lt(l)), utils.Cs(" \t"))
                 } else {

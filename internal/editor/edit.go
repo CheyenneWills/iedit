@@ -470,23 +470,14 @@ func UndoRedo(v *View, s string, isUndo bool) (string, bool) {
     }
     fd := v.Fd
     from, onto := &fd.Undo, &fd.Redo
-    what, doneWord := "undo", "undone"
+    what, doneWord, dir := "undo", "undone", -1
     if !isUndo {
         from, onto = &fd.Redo, &fd.Undo
-        what, doneWord = "redo", "redone"
+        what, doneWord, dir = "redo", "redone", 1
     }
-    s = utils.TrimBoth(s)
-    var n int
-    if s == "" {
-        n = 1
-    } else if s == "*" {
-        n = len(*from)
-    } else {
-        x, ok := Number(s)
-        if !ok || x <= 0 {
-            return BadOperand(v, s)
-        }
-        n = x
+    n, ok := undoCount(utils.TrimBoth(s), len(*from))
+    if !ok {
+        return BadOperand(v, utils.TrimBoth(s))
     }
     if len(*from) == 0 {
         return Emsg(v, "Nothing to "+what)
@@ -494,13 +485,7 @@ func UndoRedo(v *View, s string, isUndo bool) (string, bool) {
     done := 0
     saved := v.Step
     fd.Brackets = nil
-    // (the first line changed back or again, of the last step)
-    at := -1
-    note := func(l int) {
-        if at < 0 || l < at {
-            at = l
-        }
-    }
+    at := -1 // (the first line changed back or again, of the last step)
     for done < n && len(*from) > 0 {
         step := (*from)[0]
         *from = (*from)[1:]
@@ -509,63 +494,14 @@ func UndoRedo(v *View, s string, isUndo bool) (string, bool) {
             d = 1
         }
         delete(fd.Stepalt, step)
+        // (reversed as a step of its own, which goes on the other list)
         v.Step = &Step{}
-        at = -1
-        for i := len(step.e) - 1; i >= 0; i-- {
-            e := step.e[i]
-            switch e.kind {
-            case "R":
-                note(e.l)
-                v.Step.e = append(v.Step.e, UEntry{kind: "R", l: e.l, text: v.Lt(e.l), tabs: v.Fd.Tabsin != 0})
-                text := e.text
-                if e.tabs && v.Fd.Tabsin == 0 {
-                    text = TabCompress(text)
-                }
-                text = TabNormalize(v, text)
-                v.Ln(e.l).Text = text
-                v.Ln(e.l).alt = true
-                v.Ln(e.l).Chg = true // (changed again: as replaceLine has it)
-                v.Fd.SavedIn = false
-                LineChanged(v, e.l)
-                journalNote(v, []string{"R " + utils.Itoa(e.l), RawText(v, text)})
-            case "I":
-                note(e.l + 1)
-                DeleteLines(v, e.l+1, e.n)
-            case "D":
-                recs := e.recs
-                if e.tabs || v.Fd.Tabsin != 0 {
-                    recs = make([]*Line, len(e.recs))
-                    for i, r := range e.recs {
-                        c := *r
-                        if e.tabs && v.Fd.Tabsin == 0 {
-                            c.Text = TabCompress(c.Text)
-                        } else if v.Fd.Tabsin != 0 {
-                            c.Text = TabNormalize(v, c.Text)
-                        }
-                        recs[i] = &c
-                    }
-                }
-                note(e.l)
-                insertRecs(v, e.l-1, recs)
-                for _, p := range e.pts {
-                    p.t[p.k] = p.p
-                }
-            case "A":
-                note(e.l)
-                SetLineAttrs(v, e.l, e.n, e.tag)
-            case "N":
-                setNames(v, e.pts)
-            }
-        }
+        at = undoStep(v, step)
         *onto = append([]*Step{v.Step}, *onto...)
         fd.Stepalt[v.Step] = d
         for len(*onto) > UNDO_MAX {
             delete(fd.Stepalt, (*onto)[len(*onto)-1])
             *onto = (*onto)[:len(*onto)-1]
-        }
-        dir := 1
-        if isUndo {
-            dir = -1
         }
         undoAlt(fd, d, dir)
         done++
@@ -578,6 +514,87 @@ func UndoRedo(v *View, s string, isUndo bool) (string, bool) {
     }
     Msg(v, utils.Itoa(done)+" change(s) "+doneWord)
     return Succeed()
+}
+
+// undoCount is UNDO's or REDO's operand s as a number of steps: 1 if
+// none, all (has) for *; false if it is not a number above 0.
+func undoCount(s string, has int) (int, bool) {
+    switch s {
+    case "":
+        return 1, true
+    case "*":
+        return has, true
+    }
+    n, ok := Number(s)
+    return n, ok && n > 0
+}
+
+// undoStep reverses step's entries, last first: the first line changed
+// back, or -1.
+func undoStep(v *View, step *Step) int {
+    at := -1
+    for i := len(step.e) - 1; i >= 0; i-- {
+        if l := undoEntry(v, step.e[i]); l > 0 && (at < 0 || l < at) {
+            at = l
+        }
+    }
+    return at
+}
+
+// undoEntry reverses one change e -- a line replaced, lines inserted or
+// deleted, their attributes or names set -- as a change of its own in
+// the step being made: the line it changed back, 0 if none.
+func undoEntry(v *View, e UEntry) int {
+    switch e.kind {
+    case "R":
+        v.Step.e = append(v.Step.e, UEntry{kind: "R", l: e.l, text: v.Lt(e.l), tabs: v.Fd.Tabsin != 0})
+        text := e.text
+        if e.tabs && v.Fd.Tabsin == 0 {
+            text = TabCompress(text)
+        }
+        text = TabNormalize(v, text)
+        ln := v.Ln(e.l)
+        ln.Text, ln.alt = text, true
+        ln.Chg = true // (changed again: as replaceLine has it)
+        v.Fd.SavedIn = false
+        LineChanged(v, e.l)
+        journalNote(v, []string{"R " + utils.Itoa(e.l), RawText(v, text)})
+        return e.l
+    case "I":
+        DeleteLines(v, e.l+1, e.n)
+        return e.l + 1
+    case "D":
+        insertRecs(v, e.l-1, undoRecs(v, e))
+        for _, p := range e.pts {
+            p.t[p.k] = p.p
+        }
+        return e.l
+    case "A":
+        SetLineAttrs(v, e.l, e.n, e.tag)
+        return e.l
+    case "N":
+        setNames(v, e.pts)
+    }
+    return 0
+}
+
+// undoRecs is the lines deletion e took, to put back: their tabs as the
+// file has them now (TABSIN set or not since).
+func undoRecs(v *View, e UEntry) []*Line {
+    if !e.tabs && v.Fd.Tabsin == 0 {
+        return e.recs
+    }
+    recs := make([]*Line, len(e.recs))
+    for i, r := range e.recs {
+        c := *r
+        if e.tabs && v.Fd.Tabsin == 0 {
+            c.Text = TabCompress(c.Text)
+        } else if v.Fd.Tabsin != 0 {
+            c.Text = TabNormalize(v, c.Text)
+        }
+        recs[i] = &c
+    }
+    return recs
 }
 
 // undoAlt: ALT after a step that added d to it is undone (dir -1) or

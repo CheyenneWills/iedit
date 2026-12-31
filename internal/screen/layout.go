@@ -654,98 +654,111 @@ func (p *layoutState) textField(r, l, k int, a string) {
 // bandFields makes the fields of the band between the prefix area and
 // the text: the gap, the gutter, and its git and fold markers.
 func (p *layoutState) bandFields() {
-    v := p.v
-    if p.gapcol != 0 && editor.ColorsOf(v)["GAP"] != nil {
-        a := editor.AreaAttr(v, "GAP", true)
-        for _, f := range append([]*editor.Field(nil), p.fl...) {
-            if f.Id.Kind == editor.FkPrefix {
-                p.fl = append(p.fl, editor.NewField(editor.Fid(editor.FkGap), f.Row, p.gapcol, 1, true, a, " "))
-            }
-        }
-    }
+    p.gapFill()
+    p.gutterFill()
+    p.bandMarks()
+}
 
-    rowsOf := func(m map[int]int) []int {
-        var k []int
-        for r := range m {
-            k = append(k, r)
-        }
-        sort.Ints(k)
-        return k
+// gapFill fills the gap's column on each row with a prefix area, if SET
+// COLOR GAP gives it a color.
+func (p *layoutState) gapFill() {
+    v := p.v
+    if p.gapcol == 0 || editor.ColorsOf(v)["GAP"] == nil {
+        return
     }
-    // (with SET GUTTER ON, its columns filled on every row, in its
-    // color, as the gap is -- when that color has a background)
-    if p.gs != "" {
-        if c := editor.ColorsOf(v)["GUTTER"]; c != nil && c.Bg != "" {
-            a := editor.AreaAttr(v, "GUTTER", true)
-            done := map[[2]int]bool{} // (each place once: a row has a prefix and text)
-            for _, f := range append([]*editor.Field(nil), p.fl...) {
-                if f.Id.Kind == editor.FkPrefix || f.Id.Kind == editor.FkData && f.Col == p.dcol {
-                    for _, col := range []int{p.diagcol, p.gitcol, p.foldcol} {
-                        // (the diagnostics' column is the gutter's only
-                        // when it is not the gap's)
-                        if col >= 1 && col <= p.C && !(col == p.diagcol && col == p.gapcol) && !done[[2]int{f.Row, col}] {
-                            done[[2]int{f.Row, col}] = true
-                            p.fl = append(p.fl, editor.NewField(editor.Fid(editor.FkGutter), f.Row, col, 1, true, a, " "))
-                        }
-                    }
-                }
+    a := editor.AreaAttr(v, "GAP", true)
+    for _, f := range append([]*editor.Field(nil), p.fl...) {
+        if f.Id.Kind == editor.FkPrefix {
+            p.fl = append(p.fl, editor.NewField(editor.Fid(editor.FkGap), f.Row, p.gapcol, 1, true, a, " "))
+        }
+    }
+}
+
+// gutterFill: with SET GUTTER ON, its columns filled on every row, in
+// its color, as the gap is -- when that color has a background.
+func (p *layoutState) gutterFill() {
+    v := p.v
+    c := editor.ColorsOf(v)["GUTTER"]
+    if p.gs == "" || c == nil || c.Bg == "" {
+        return
+    }
+    a := editor.AreaAttr(v, "GUTTER", true)
+    done := map[[2]int]bool{} // (each place once: a row has a prefix and text)
+    for _, f := range append([]*editor.Field(nil), p.fl...) {
+        if f.Id.Kind != editor.FkPrefix && !(f.Id.Kind == editor.FkData && f.Col == p.dcol) {
+            continue
+        }
+        for _, col := range []int{p.diagcol, p.gitcol, p.foldcol} {
+            // (the diagnostics' column is the gutter's only when it is
+            // not the gap's)
+            if col >= 1 && col <= p.C && !(col == p.diagcol && col == p.gapcol) && !done[[2]int{f.Row, col}] {
+                done[[2]int{f.Row, col}] = true
+                p.fl = append(p.fl, editor.NewField(editor.Fid(editor.FkGutter), f.Row, col, 1, true, a, " "))
             }
         }
     }
-    // (a marker keeps the band's background unless its color has one)
+}
+
+// bandMarkAttr is the attributes of a marker in color area: it keeps the
+// band's background unless its color has one.
+func (p *layoutState) bandMarkAttr(area string) string {
+    v := p.v
+    c := editor.ColorsOf(v)[area]
+    if c == nil {
+        return editor.AreaAttr(v, area, true)
+    }
     bandArea := "GAP"
     if p.gs != "" {
         bandArea = "GUTTER"
     }
-    markAttr := func(area string) string {
-        c := editor.ColorsOf(v)[area]
-        if c == nil {
-            return editor.AreaAttr(v, area, true)
-        }
-        if band := editor.ColorsOf(v)[bandArea]; c.Bg == "" && band != nil && band.Bg != "" {
-            c = c.Copy()
-            c.Bg = band.Bg
-        }
-        return editor.ColorAttr(c, true)
+    if band := editor.ColorsOf(v)[bandArea]; c.Bg == "" && band != nil && band.Bg != "" {
+        c = c.Copy()
+        c.Bg = band.Bg
     }
-    // (a language server's mark: E, W, I or H; in the gap, it takes the
-    // place of git's)
+    return editor.ColorAttr(c, true)
+}
+
+// bandMarks puts the markers in the band, on each row that starts a
+// line: a language server's (E, W, I or H; in the gap, it takes the
+// place of git's), git's, and a fold's.
+func (p *layoutState) bandMarks() {
+    v := p.v
+    var rows []int
+    for r := range p.firstrow {
+        rows = append(rows, r)
+    }
+    sort.Ints(rows)
+    mark := func(kind editor.FieldKind, r, col int, g, area string) {
+        x := editor.NewField(editor.Fid(kind), r, col, 1, true, p.bandMarkAttr(area), " ")
+        x.Glyph = g
+        p.fl = append(p.fl, x)
+    }
     diag := map[int]bool{}
     if p.diagcol != 0 {
-        for _, r := range rowsOf(p.firstrow) {
-            g, ar, ok := LspMark(v, p.firstrow[r])
-            if !ok {
-                continue
+        for _, r := range rows {
+            if g, ar, ok := LspMark(v, p.firstrow[r]); ok {
+                diag[r] = true
+                mark(editor.FkDiagmark, r, p.diagcol, g, ar)
             }
-            diag[r] = true
-            x := editor.NewField(editor.Fid(editor.FkDiagmark), r, p.diagcol, 1, true, markAttr(ar), " ")
-            x.Glyph = g
-            p.fl = append(p.fl, x)
         }
     }
     if p.gitcol != 0 && v.Git != "" {
-        for _, r := range rowsOf(p.firstrow) {
-            g, ar, ok := GitMarker(v, p.firstrow[r])
-            if !ok || p.gitcol == p.diagcol && diag[r] {
+        for _, r := range rows {
+            if p.gitcol == p.diagcol && diag[r] {
                 continue
             }
-            x := editor.NewField(editor.Fid(editor.FkGitmark), r, p.gitcol, 1, true, markAttr(ar), " ")
-            x.Glyph = g
-            p.fl = append(p.fl, x)
+            if g, ar, ok := GitMarker(v, p.firstrow[r]); ok {
+                mark(editor.FkGitmark, r, p.gitcol, g, ar)
+            }
         }
     }
     if p.foldcol != 0 {
-        for _, r := range rowsOf(p.firstrow) {
-            g, ok := syntax.FoldMark(v, p.firstrow[r])
-            if !ok {
-                continue
+        for _, r := range rows {
+            if g, ok := syntax.FoldMark(v, p.firstrow[r]); ok {
+                mark(editor.FkFoldmark, r, p.foldcol, g, "GUTTER")
             }
-            x := editor.NewField(editor.Fid(editor.FkFoldmark), r, p.foldcol, 1, true, markAttr("GUTTER"), " ")
-            x.Glyph = g
-            p.fl = append(p.fl, x)
         }
     }
-
 }
 
 // cmdlineFields makes the command line's fields (and notes AUTOINDENT's

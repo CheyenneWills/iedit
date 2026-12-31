@@ -33,7 +33,6 @@ type importer struct {
     used     map[string]bool   // prefixes given
     failed   map[string]string // a grammar that could not be read -> why
     imported int
-    embed    bool // bring in whole languages pushed or embedded too
 }
 
 // isExternal: does reference r name another grammar?
@@ -52,7 +51,7 @@ func isExternal(r string) bool {
 // region to its escape, colored as embed_scope says.
 func (g *Grammar) resolveExternal(where string, load Loader, find ScopeFinder, embed bool) int {
     im := &importer{g: g, load: load, find: find, where: where, prefix: map[string]string{},
-        used: map[string]bool{}, failed: map[string]string{}, embed: embed}
+        used: map[string]bool{}, failed: map[string]string{}}
     whole := func(r string) bool { return !embed && !strings.Contains(r, "#") }
     // (as long as copying in contexts brings in references to more)
     for pass := 0; pass < 20; pass++ {

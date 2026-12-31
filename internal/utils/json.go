@@ -16,6 +16,7 @@ import (
     "sort"
     "strconv"
     "strings"
+    "unicode/utf8"
 )
 
 // JBool is a JSON true or false.
@@ -53,7 +54,7 @@ func JsonEncode(x interface{}) string {
         }
         return f
     case string:
-        return jsonString(t)
+        return JsonString(t)
     case JArr:
         var b strings.Builder
         b.WriteString("[")
@@ -77,7 +78,7 @@ func JsonEncode(x interface{}) string {
             if i > 0 {
                 b.WriteString(",")
             }
-            b.WriteString(jsonString(k) + ":" + JsonEncode(t[k]))
+            b.WriteString(JsonString(k) + ":" + JsonEncode(t[k]))
         }
         b.WriteString("}")
         return b.String()
@@ -85,32 +86,47 @@ func JsonEncode(x interface{}) string {
     panic("json_encode: unknown value")
 }
 
-// jsonString is s as a JSON string (UTF-8 bytes go as they are).
-func jsonString(s string) string {
+// JsonString is s as a JSON string (UTF-8 bytes go as they are).
+func JsonString(s string) string { return JsonQuote(s, false) }
+
+// JsonQuote is s as a JSON string; with bytes, a byte that is not part
+// of UTF-8 as \udc80..\udcff (Python's surrogateescape), else as it is.
+func JsonQuote(s string, bytes bool) string {
     const hex = "0123456789abcdef"
-    var r strings.Builder
-    r.WriteByte('"')
-    for i := 0; i < len(s); i++ {
+    var b strings.Builder
+    b.WriteByte('"')
+    for i := 0; i < len(s); {
         c := s[i]
+        if c >= 0x80 && bytes {
+            if r, n := utf8.DecodeRuneInString(s[i:]); r != utf8.RuneError || n > 1 {
+                b.WriteString(s[i : i+n])
+                i += n
+                continue
+            }
+            b.WriteString(`\udc` + string([]byte{hex[c>>4], hex[c&15]}))
+            i++
+            continue
+        }
         switch {
         case c == '"':
-            r.WriteString("\\\"")
+            b.WriteString(`\"`)
         case c == '\\':
-            r.WriteString("\\\\")
+            b.WriteString(`\\`)
         case c == '\n':
-            r.WriteString("\\n")
+            b.WriteString(`\n`)
         case c == '\r':
-            r.WriteString("\\r")
+            b.WriteString(`\r`)
         case c == '\t':
-            r.WriteString("\\t")
-        case c < 32:
-            r.WriteString("\\u00" + string([]byte{hex[c/16], hex[c%16]}))
+            b.WriteString(`\t`)
+        case c < 32 || c == 127:
+            b.WriteString(`\u00` + string([]byte{hex[c>>4], hex[c&15]}))
         default:
-            r.WriteByte(c)
+            b.WriteByte(c)
         }
+        i++
     }
-    r.WriteByte('"')
-    return r.String()
+    b.WriteByte('"')
+    return b.String()
 }
 
 // JsonDecode is the value JSON text s holds.

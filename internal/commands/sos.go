@@ -74,31 +74,12 @@ func CmdSos(v *editor.View, s string) (string, bool) {
         }
         switch {
         case utils.Abbrev(op, "LINEADD", 5):
-            l = utils.Imin(l, editor.Lastl(v))
-            // (the current line moves down a number wherever the cursor
-            // is, so the lines above the new one scroll up and it comes
-            // in on the cursor's row: XEDIT's behavior, checked on a real one)
-            cur := v.Cur
-            editor.InsertLines(v, l, []string{editor.MaskText(v, "")}, nil) // (as A: SET MASK)
-            v.Cur = utils.Imin(cur+1, editor.Eofl(v))
-            v.Fd.Alt++
-            v.Cursor = syntax.IndentCursor(v, l+1)
+            sosLineadd(v, l)
         case utils.Abbrev(op, "LINEDEL", 5):
             if !(editor.Firstl(v) <= l && l <= editor.Lastl(v)) {
                 return editor.Emsg(v, "There is no line to delete")
             }
-            // (a line above the current line: the current line keeps its
-            // number, so the lines below move up into the gap (XEDIT's
-            // behavior) -- not the lines above (Top of File) down)
-            cur := v.Cur
-            editor.DeleteSaved(v, l, 1)
-            if l < cur {
-                v.Cur = utils.Imin(cur, editor.Eofl(v))
-            }
-            v.Fd.Alt++
-            if v.Aidscr != nil {
-                v.Cursor = editor.AbsCursor(v.Aidscr[0], v.Aidscr[1])
-            }
+            sosLinedel(v, l)
         case utils.Abbrev(op, "MAKECURR", 5):
             v.Cur = l
             if p != nil && p[1] != 0 {
@@ -125,55 +106,13 @@ func CmdSos(v *editor.View, s string) (string, bool) {
                 }
                 return editor.Emsg(v, "The cursor is not on a line of the file")
             }
-            // (INDENT's levels, else the TABS columns: tabTarget)
-            dir := 1
-            if op == "TABB" {
-                dir = -1
-            }
-            c := p[1]
-            // (INDENT's levels go on: no farther than MAX_COLUMN)
-            for k := 0; k < n; k++ {
-                t := editor.TabTarget(v, l, c, dir)
-                if t == 0 || t > editor.MAX_COLUMN {
-                    break
-                }
-                c = t
-            }
-            // (insert mode on: the text pushed to the stop, or pulled
-            // back over the whitespace before it -- not past it)
-            if editor.Scr.Insert && c != p[1] {
-                if op == "TABF" {
-                    editor.TabPush(v, l, p[1], c)
-                } else {
-                    c = editor.TabPull(v, l, p[1], c)
-                }
-            }
-            // (as far as the tab stops go, when there are fewer than n)
-            if c != p[1] && c >= v.VerifyL+v.Hshift {
-                v.Cursor = editor.DataCursor(v, l, c)
-            } else if v.Aidscr != nil {
-                v.Cursor = editor.AbsCursor(v.Aidscr[0], v.Aidscr[1])
-            }
+            sosTab(v, op == "TABF", l, p[1], n)
         case (strings.HasPrefix(op, "PF") && len(op) > 2 && utils.AllIn(utils.CsDigits, op[2:])) ||
             (op[0] == 'F' && len(op) > 1 && utils.AllIn(utils.CsDigits, op[1:])):
             // (SOS F5, or XEDIT's SOS PF5)
-            k, _ := utils.Integer(strings.TrimLeft(op, "PF"))
-            if !(1 <= k && k <= 24) {
-                return editor.Emsg(v, "Invalid function key: "+op)
+            if r, ok := sosPfKey(v, op); !ok {
+                return r, ok
             }
-            d := editor.KeysOf(v)["PF"+utils.Itoa(k)]
-            if d == nil {
-                return editor.Emsg(v, "F"+utils.Itoa(k)+" is undefined")
-            }
-            // (as XEDIT's: the key is pressed -- stacked, last in first
-            // out, and done once this attention's commands are, with its
-            // BEFORE, AFTER, ONLY or IGNORE and what is on the command
-            // line then)
-            t := d.Str
-            if t == "TABKEY" || t == "NULLKEY" || t == "COPYKEY" {
-                continue
-            }
-            ConsoleStack = append(ConsoleStack, "PF"+utils.Itoa(k))
         case utils.Abbrev(op, "PUSH", 2):
             if v.Aidscr != nil {
                 sosStack = append([][]int{v.Aidscr}, sosStack...)
@@ -202,6 +141,89 @@ func CmdSos(v *editor.View, s string) (string, bool) {
         default:
             return editor.Emsg(v, "Invalid SOS subcommand: "+op)
         }
+    }
+    return editor.Succeed()
+}
+
+// sosLineadd: SOS LINEADD -- a new line (as A makes it: SET MASK) after
+// line l.  The current line moves down one wherever the cursor is, so
+// the lines above the new one scroll up and it comes in on the cursor's
+// row (XEDIT's behavior, checked on a real one).
+func sosLineadd(v *editor.View, l int) {
+    l = utils.Imin(l, editor.Lastl(v))
+    cur := v.Cur
+    editor.InsertLines(v, l, []string{editor.MaskText(v, "")}, nil)
+    v.Cur = utils.Imin(cur+1, editor.Eofl(v))
+    v.Fd.Alt++
+    v.Cursor = syntax.IndentCursor(v, l+1)
+}
+
+// sosLinedel: SOS LINEDEL -- line l deleted.  A line above the current
+// line: the current line keeps its number, so the lines below move up
+// into the gap (XEDIT's behavior) -- not the lines above (Top of File)
+// down.
+func sosLinedel(v *editor.View, l int) {
+    cur := v.Cur
+    editor.DeleteSaved(v, l, 1)
+    if l < cur {
+        v.Cur = utils.Imin(cur, editor.Eofl(v))
+    }
+    v.Fd.Alt++
+    if v.Aidscr != nil {
+        v.Cursor = editor.AbsCursor(v.Aidscr[0], v.Aidscr[1])
+    }
+}
+
+// sosTab: SOS TABF (fwd) or TABB n -- the cursor, at column c0 of line
+// l, to the nth stop after or before it: INDENT's levels, else the TABS
+// columns (tabTarget); as far as the stops go, if there are fewer.
+func sosTab(v *editor.View, fwd bool, l, c0, n int) {
+    dir := 1
+    if !fwd {
+        dir = -1
+    }
+    c := c0
+    // (INDENT's levels go on: no farther than MAX_COLUMN)
+    for k := 0; k < n; k++ {
+        t := editor.TabTarget(v, l, c, dir)
+        if t == 0 || t > editor.MAX_COLUMN {
+            break
+        }
+        c = t
+    }
+    // (insert mode on: the text pushed to the stop, or pulled back over
+    // the whitespace before it -- not past it)
+    if editor.Scr.Insert && c != c0 {
+        if fwd {
+            editor.TabPush(v, l, c0, c)
+        } else {
+            c = editor.TabPull(v, l, c0, c)
+        }
+    }
+    if c != c0 && c >= v.VerifyL+v.Hshift {
+        v.Cursor = editor.DataCursor(v, l, c)
+    } else if v.Aidscr != nil {
+        v.Cursor = editor.AbsCursor(v.Aidscr[0], v.Aidscr[1])
+    }
+}
+
+// sosPfKey: SOS Fn (or PFn) -- the function key pressed, as XEDIT's:
+// stacked, last in first out, and done once this attention's commands
+// are, with its BEFORE, AFTER, ONLY or IGNORE and what is on the command
+// line then; false, said why, if there is no such key or it is
+// undefined.
+func sosPfKey(v *editor.View, op string) (string, bool) {
+    k, _ := utils.Integer(strings.TrimLeft(op, "PF"))
+    if !(1 <= k && k <= 24) {
+        return editor.Emsg(v, "Invalid function key: "+op)
+    }
+    d := editor.KeysOf(v)["PF"+utils.Itoa(k)]
+    if d == nil {
+        return editor.Emsg(v, "F"+utils.Itoa(k)+" is undefined")
+    }
+    // (TABKEY, NULLKEY and COPYKEY do nothing as a key pressed)
+    if t := d.Str; t != "TABKEY" && t != "NULLKEY" && t != "COPYKEY" {
+        ConsoleStack = append(ConsoleStack, "PF"+utils.Itoa(k))
     }
     return editor.Succeed()
 }

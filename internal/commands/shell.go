@@ -26,9 +26,9 @@ func CmdShell(v *editor.View, s string) (string, bool) {
             w, _ := sc.Many(utils.CsLetters)
             sc.Blanks()
             switch {
-            case len(w) >= 1 && utils.Abbrev(utils.Upper(w), "TERMINAL", 1):
+            case utils.Abbrev(w, "TERMINAL", 1):
                 return CmdShellTerminal(v, sc.TabEnd())
-            case len(w) >= 2 && utils.Abbrev(utils.Upper(w), "STOP", 2):
+            case utils.Abbrev(w, "STOP", 2):
                 return cmdShellStop(v)
             }
             return editor.Emsg(v, "SHELL: -TERMINAL command, or -STOP")

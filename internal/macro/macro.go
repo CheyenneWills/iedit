@@ -556,7 +556,7 @@ func (m *Run) converse(lines chan macroLine) {
         var verb, rest string
         if m.jsonMode {
             var ok bool
-            verb, rest, _, ok = macroJSONRequest(line)
+            verb, rest, ok = macroJSONRequest(line)
             if !ok {
                 m.write(`{"rc":-1}`)
                 m.w.Flush()
@@ -950,6 +950,8 @@ type TailBuffer struct {
 
 const tailMax = 8192
 
+// Write keeps p, and of all written no more than the last tailMax
+// bytes.
 func (t *TailBuffer) Write(p []byte) (int, error) {
     t.mu.Lock()
     defer t.mu.Unlock()
@@ -1113,8 +1115,6 @@ func QRexx(v *editor.View, a string) (*editor.QRes, bool) {
     }
     return editor.Qr("REXX", rexxName(), h)
 }
-
-var _ = filepath.Base
 
 func init() { editor.MacroFile = File }
 
