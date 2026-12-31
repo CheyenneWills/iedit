@@ -37,13 +37,7 @@ func lspComplete(v *editor.View) (string, bool) {
         editor.Msg(v, "No completions")
         return editor.Succeed()
     }
-    l, c := v.Cur, v.Colptr
-    if v.Aidpos != nil {
-        l = v.Aidpos[0]
-        if v.Aidpos[1] != 0 {
-            c = v.Aidpos[1]
-        }
-    }
+    l, c := LspAt(v)
     text := v.Lt(l)
     ws := c
     wc := utils.CsWord

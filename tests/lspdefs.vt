@@ -1,0 +1,56 @@
+# vt: -a -r 14 -c 60
+# files: lspdefs.fake
+# edit: lspdefs.fake
+# covers: internal/lsp/lsp.go tests/fakelsp.py tests/config/lsp/fake.json
+# LSP DEFINITION where the server gives several places (here lines 1
+# and 3 for "multi", the first twice): the first, and the cursor on
+# it, from the command line too; again, on one of them, the next,
+# round to the first (each place once).  One place: straight there.
+# Typed on the command line, Enter (SET KEY ENTER: the ENTER function
+# in the text too) pressed with the cursor in the text on "alpha", the
+# column pointer on "multi": the word at the cursor.
+text set lsp on
+keys enter
+wait 1.5
+text :4
+keys enter
+text cl /multi/
+keys enter
+text lsp def
+keys enter
+wait 0.5
+screen
+cursor
+keys f12
+text set key f2 command lsp definition
+keys enter
+keys f2
+wait 0.5
+screen
+cursor
+keys f2
+wait 0.5
+screen
+cursor
+keys f12
+text :4
+keys enter
+text cl /alpha/
+keys enter
+text lsp def
+keys enter
+wait 0.5
+screen
+cursor
+keys f12
+text set key enter
+keys enter
+text :4
+keys enter
+text cl /multi/
+keys enter
+text lsp def
+mouse press 5 9
+keys enter
+wait 0.5
+screen

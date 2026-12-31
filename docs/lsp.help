@@ -34,7 +34,11 @@ WHAT IT DOES
   LSP Hover              what the server says about the name at the
                          cursor
   LSP DEFinition         to where it is defined (reading in another
-                         file if need be)
+                         file if need be); where there is more than
+                         one place (a C function declared in a header
+                         and defined in a .c file), the first, and
+                         from one of them, the next, round to the
+                         first
   LSP REFerences         where it is used, as messages
   LSP COMPLete           complete the word before the cursor
                          (Ctrl-Space): a list, narrowed as you type;
@@ -100,11 +104,14 @@ WHERE ELSE A NAME IS
   color of their own (SET COLOR OCCURRENCE YELLOW) to show them in it
   instead; SET OCCURRENCES OFF stops it.
 
-  From the command line, "the cursor" is the current line and column
-  pointer.  From a key -- SET KEY F2 COMMAND LSP DEFINITION -- it is
-  where the cursor is, and the cursor moves to the place.  The changes
-  COMPLETE, FIX, RENAME and FORMAT make are undone with UNDO like any
-  other.
+  "The cursor" is where the cursor is in the text when the key that
+  runs the command is pressed -- Enter with LSP RENAME new on the
+  command line, or F2 with SET KEY F2 COMMAND LSP DEFINITION.  With the
+  cursor on the command line, it is the current line and column
+  pointer.  NEXT, PREV and DEFINITION move the cursor to the place
+  they go to, from the command line too (F12 takes it back there).
+  The changes COMPLETE, FIX, RENAME and FORMAT make are undone with
+  UNDO like any other.
 
 CONFIGURING A SERVER
 

@@ -182,9 +182,7 @@ func Moveto(v *editor.View, l, c int) (string, bool) {
     v.Cur = l
     v.Colptr = c
     editor.ShowSpan(v, c, 1)
-    if v.Bykey && v.Aidpos != nil {
-        v.Cursor = editor.DataCursor(v, l, c)
-    }
+    v.Cursor = editor.DataCursor(v, l, c)
     return editor.Succeed()
 }
 
@@ -200,9 +198,11 @@ func lspListDiags(v *editor.View) (string, bool) {
     return editor.Succeed()
 }
 
-// lspHere is the params of a request about the text at the cursor.
-func lspHere(v *editor.View) (utils.JObj, bool) {
-    lspSync(v)
+// LspAt is "the cursor" for an LSP command: where the cursor was in the
+// text when the key that ran it was pressed (Enter for the command
+// line, or any other); the current line and column pointer if it was on
+// the command line, or for a macro.
+func LspAt(v *editor.View) (int, int) {
     l, c := v.Cur, v.Colptr
     if v.Aidpos != nil {
         l = v.Aidpos[0]
@@ -210,6 +210,13 @@ func lspHere(v *editor.View) (utils.JObj, bool) {
             c = v.Aidpos[1]
         }
     }
+    return l, c
+}
+
+// lspHere is the params of a request about the text at the cursor.
+func lspHere(v *editor.View) (utils.JObj, bool) {
+    lspSync(v)
+    l, c := LspAt(v)
     if !(1 <= l && l <= v.Nl()) || Of(v.Fd) == nil {
         return nil, false
     }
@@ -263,7 +270,10 @@ func lspJoin(l utils.JArr) string {
     return strings.Join(parts, "\n")
 }
 
-// lspDefinition: LSP DEFINITION.
+// lspDefinition: LSP DEFINITION.  Where the server gives more than one
+// place (a C function declared in a header and defined in a .c file),
+// the first; again, with the cursor on one of them, the next, round to
+// the first.
 func lspDefinition(v *editor.View) (string, bool) {
     p, ok := lspHere(v)
     if !ok {
@@ -273,25 +283,74 @@ func lspDefinition(v *editor.View) (string, bool) {
     if !ok {
         return editor.EmsgUTF8(v, "LSP: "+Lsp.lastError)
     }
-    loc := r
-    if a, ok := r.(utils.JArr); ok {
-        if len(a) == 0 {
-            return editor.Emsg(v, "No definition found")
-        }
-        loc = a[0]
-    }
-    if JObj(loc) == nil {
+    locs := Locations(r)
+    if len(locs) == 0 {
         return editor.Emsg(v, "No definition found")
     }
-    uri, ok := jGetStr(loc, "uri")
+    k := 0
+    if i := LocAt(v, locs, jGetInt(p, "position", "line"), jGetInt(p, "position", "character")); i >= 0 {
+        k = (i + 1) % len(locs)
+    }
+    if len(locs) > 1 {
+        editor.Msg(v, "Definition "+utils.Itoa(k+1)+" of "+utils.Itoa(len(locs)))
+    }
+    return lspGoto(v, locs[k].Uri, locs[k].rg)
+}
+
+// LocAt is the index of the place in locs that position line, ch
+// (the server's, from 0) of view v's file is in; -1 if none.
+func LocAt(v *editor.View, locs []lspLoc, line, ch int) int {
+    for i, loc := range locs {
+        if loc.Uri != v.Fd.LspURI || jGetInt(loc.rg, "start", "line") != line {
+            continue
+        }
+        a := jGetInt(loc.rg, "start", "character")
+        b := jGetInt(loc.rg, "end", "character")
+        if jGetInt(loc.rg, "end", "line") != line {
+            b = a
+        }
+        if a <= ch && ch <= b {
+            return i
+        }
+    }
+    return -1
+}
+
+// lspLoc is a place a server gives: a file's URI and a range in it.
+type lspLoc struct {
+    Uri string
+    rg  interface{}
+}
+
+// Locations is the places in a server's answer r -- a Location, or
+// a list of Locations or LocationLinks -- each once.
+func Locations(r interface{}) []lspLoc {
+    a, ok := r.(utils.JArr)
     if !ok {
-        uri, _ = jGetStr(loc, "targetUri")
+        a = utils.JArr{r}
     }
-    rg := JGet(loc, "targetSelectionRange")
-    if rg == nil {
-        rg = JGet(loc, "range")
+    var out []lspLoc
+    seen := map[string]bool{}
+    for _, loc := range a {
+        if JObj(loc) == nil {
+            continue
+        }
+        uri, ok := jGetStr(loc, "uri")
+        if !ok {
+            uri, _ = jGetStr(loc, "targetUri")
+        }
+        rg := JGet(loc, "targetSelectionRange")
+        if rg == nil {
+            rg = JGet(loc, "range")
+        }
+        key := uri + " " + utils.Itoa(jGetInt(rg, "start", "line"))
+        if uri == "" || seen[key] {
+            continue
+        }
+        seen[key] = true
+        out = append(out, lspLoc{uri, rg})
     }
-    return lspGoto(v, uri, rg)
+    return out
 }
 
 // lspGoto goes to range rg of the file at uri.

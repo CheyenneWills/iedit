@@ -3,7 +3,8 @@
 
 Diagnostics: an error on each BAD in a line, a warning on each "warn".
 Hover: the word at the position.  Definition: the first line the word is
-on.  References: every line it is on.  After initialized it asks for its
+on (for a word starting "multi", every line but the last, the use, as
+LocationLinks, the first twice).  References: every line it is on.  After initialized it asks for its
 settings (workspace/configuration) and says what it got (showMessage).
 Positions are UTF-16 (it does not offer UTF-8).
 
@@ -214,8 +215,16 @@ while True:
         uri = params["textDocument"]["uri"]
         w = word_at(uri, params["position"])
         p = places(uri, w) if w else []
-        send({"id": msg["id"], "result":
-              p[:1] if method.endswith("definition") else p})
+        if method.endswith("references"):
+            r = p
+        elif w and w.startswith("multi"):
+            last = len(docs[uri].rstrip("\n").split("\n")) - 1
+            p = [x for x in p if x["range"]["start"]["line"] != last]
+            r = [{"targetUri": x["uri"], "targetRange": x["range"],
+                  "targetSelectionRange": x["range"]} for x in p[:1] + p]
+        else:
+            r = p[:1]
+        send({"id": msg["id"], "result": r})
     elif method == "textDocument/completion":
         uri = params["textDocument"]["uri"]
         pos = params["position"]

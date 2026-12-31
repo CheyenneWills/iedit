@@ -270,3 +270,50 @@ func TestLspApplyEditBadRange(t *testing.T) {
         testkit.Check(t, r+": still lines", v.Nl() >= 1, true)
     }
 }
+
+// A definition answer's places: a Location alone, Locations, or
+// LocationLinks, each place once; which one a position is in.
+func TestLspLocations(t *testing.T) {
+    testkit.Ut(t)
+    dec := func(s string) interface{} {
+        r, ok := utils.JsonDecode(s)
+        if !ok {
+            t.Fatalf("bad JSON %s", s)
+        }
+        return r
+    }
+    rg := func(l, a, b int) string {
+        return fmt.Sprintf(`{"start":{"line":%d,"character":%d},"end":{"line":%d,"character":%d}}`, l, a, l, b)
+    }
+    one := lsp.Locations(dec(`{"uri":"file:///a.c","range":` + rg(4, 2, 5) + `}`))
+    testkit.Check(t, "a Location alone", len(one), 1)
+    testkit.Check(t, "null", len(lsp.Locations(nil)), 0)
+    links := lsp.Locations(dec(`[{"targetUri":"file:///a.h","targetSelectionRange":` + rg(1, 4, 7) +
+        `},{"targetUri":"file:///a.c","targetSelectionRange":` + rg(9, 0, 3) +
+        `},{"targetUri":"file:///a.h","targetSelectionRange":` + rg(1, 4, 7) + `}]`))
+    testkit.Check(t, "links, each once", len(links), 2)
+    testkit.Check(t, "second's file", links[1].Uri, "file:///a.c")
+    v := testkit.Aview(t, []string{"x"})
+    v.Fd.LspURI = "file:///a.c"
+    testkit.Check(t, "on the second", lsp.LocAt(v, links, 9, 2), 1)
+    testkit.Check(t, "at its end", lsp.LocAt(v, links, 9, 3), 1)
+    testkit.Check(t, "past it", lsp.LocAt(v, links, 9, 4), -1)
+    testkit.Check(t, "another file's place", lsp.LocAt(v, links, 1, 5), -1)
+}
+
+// "The cursor" for an LSP command: where the cursor was in the text when
+// the key was pressed; the current line and column pointer if it was on
+// the command line (no place noted).
+func TestLspAt(t *testing.T) {
+    testkit.Ut(t)
+    v := testkit.Aview(t, []string{"one", "two", "three"})
+    v.Cur, v.Colptr = 2, 3
+    l, c := lsp.LspAt(v)
+    testkit.Check(t, "on the command line", fmt.Sprint(l, ",", c), "2,3")
+    v.Aidpos = []int{3, 4}
+    l, c = lsp.LspAt(v)
+    testkit.Check(t, "in the text", fmt.Sprint(l, ",", c), "3,4")
+    v.Aidpos = []int{3, 0}
+    l, c = lsp.LspAt(v)
+    testkit.Check(t, "prefix area: the column pointer", fmt.Sprint(l, ",", c), "3,3")
+}

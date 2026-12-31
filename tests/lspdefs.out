@@ -1,0 +1,228 @@
++------------------------------------------------------------+
+| lspdefs.fake  Size=4 Line=1 Col=1 Alt=0                    |
+|Definition 1 of 2                                           |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== multi one                                             |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== alpha                                                 |
+|===== multi two                                             |
+|===== beta multi alpha                                      |
+|===== * * * End of File * * *                               |
+|====>                                                       |
+|1,1                                       I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+bbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+aaaaacdddddddddddddddddddddddddddddddddddddddddddddddddddddd
+aaaaaaaaaaaaaaaaaaccccccccccccccccccccccccaaaaaaaaaaaaaaaaac
+  a = B,b0,f7
+  b = B,b0,f1
+  c = b0
+  d = b0,f2
+  e = b232,f4
+  f = b0,f4
+cursor 7,7
++------------------------------------------------------------+
+| lspdefs.fake  Size=4 Line=3 Col=1 Alt=0                    |
+|Definition 2 of 2                                           |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== multi one                                             |
+|===== alpha                                                 |
+|===== multi two                                             |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== beta multi alpha                                      |
+|===== * * * End of File * * *                               |
+|                                                            |
+|                                                            |
+|====>                                                       |
+|3,1                                       I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+bbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaacdddddddddddddddddddddddddddddddddddddddddddddddddddddd
+aaaaaaaaaaaaaaaaaaccccccccccccccccccccccccaaaaaaaaaaaaaaaaac
+  a = B,b0,f7
+  b = B,b0,f1
+  c = b0
+  d = b0,f2
+  e = b232,f4
+  f = b0,f4
+cursor 7,7
++------------------------------------------------------------+
+| lspdefs.fake  Size=4 Line=1 Col=1 Alt=0                    |
+|Definition 1 of 2                                           |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== multi one                                             |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== alpha                                                 |
+|===== multi two                                             |
+|===== beta multi alpha                                      |
+|===== * * * End of File * * *                               |
+|====>                                                       |
+|1,1                                       I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+bbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddedddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddeffffffffffffffffffffffffffffffffffffffffffffffffffffff
+aaaaacdddddddddddddddddddddddddddddddddddddddddddddddddddddd
+aaaaaaaaaaaaaaaaaaccccccccccccccccccccccccaaaaaaaaaaaaaaaaac
+  a = B,b0,f7
+  b = B,b0,f1
+  c = b0
+  d = b0,f2
+  e = b232,f4
+  f = b0,f4
+cursor 7,7
++------------------------------------------------------------+
+| lspdefs.fake  Size=4 Line=2 Col=1 Alt=0                    |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== multi one                                             |
+|===== alpha                                                 |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== multi two                                             |
+|===== beta multi alpha                                      |
+|===== * * * End of File * * *                               |
+|                                                            |
+|====>                                                       |
+|2,1                                       I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+fffffdffffffffffffffffffffffffffffffffffffffffffffffffffffff
+bbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b0,f2
+  d = b232,f4
+  e = b0,f4
+  f = B,b0,f1
+cursor 7,7
++------------------------------------------------------------+
+| lspdefs.fake  Size=4 Line=2 Col=1 Alt=0                    |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== multi one                                             |
+|===== alpha                                                 |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== multi two                                             |
+|===== beta multi alpha                                      |
+|===== * * * End of File * * *                               |
+|                                                            |
+|====>                                                       |
+|2,1                                       I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+fffffdffffffffffffffffffffffffffffffffffffffffffffffffffffff
+bbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b0,f2
+  d = b232,f4
+  e = b0,f4
+  f = B,b0,f1
++------------------------------------------------------------+
+| lspdefs.fake  Size=4 Line=2 Col=1 Alt=0                    |
+|                                                            |
+|                                                            |
+|                                                            |
+|===== * * * Top of File * * *                               |
+|===== multi one                                             |
+|===== alpha                                                 |
+|      |...+....1....+....2....+....3....+....4....+....5....|
+|===== multi two                                             |
+|===== beta multi alpha                                      |
+|===== * * * End of File * * *                               |
+|                                                            |
+|====>                                                       |
+|2,1                                       I E D I T  1 File |
++------------------------------------------------------------+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+fffffdgggggfffffffffffffffffffffffffffffffffffffffffffffffff
+bbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+cccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccdccccccccccchhhhhcccccccccccccccccccccccccccccccccccccc
+cccccdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaab
+  a = B,b0,f7
+  b = b0
+  c = b0,f2
+  d = b232,f4
+  e = b0,f4
+  f = B,b0,f1
+  g = B,b238,f1
+  h = b238,f2
+cursor 7,7
+---- lspdefs.fake after the run:
+multi one
+alpha
+multi two
+beta multi alpha

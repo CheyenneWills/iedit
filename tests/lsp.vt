@@ -8,7 +8,8 @@
 # column for them) and color their text; the current line's show as messages.  HOVER after
 # a non-ASCII character (UTF-16 positions); DEFINITION; REFERENCES; NEXT
 # and PREV (which move as LOCATE does: the current line and column
-# pointer); DEFINITION from a key puts the cursor there; after a change
+# pointer, and put the cursor there; a click takes it back to the
+# command line); DEFINITION from a key puts the cursor there; after a change
 # the marks follow by themselves.
 text set lsp on
 keys enter
@@ -26,6 +27,7 @@ keys enter
 screen
 text lsp def
 keys enter
+mouse press 13 7
 text lsp ref
 keys enter
 screen
@@ -33,17 +35,22 @@ text :1
 keys enter
 text lsp next
 keys enter
+mouse press 13 7
 text lsp n
 keys enter
+mouse press 13 7
 text query line
 keys enter
 screen
 text lsp prev
 keys enter
+mouse press 13 7
 text lsp next
 keys enter
+mouse press 13 7
 text lsp next
 keys enter
+mouse press 13 7
 screen
 text set key f2 command lsp definition
 keys enter
