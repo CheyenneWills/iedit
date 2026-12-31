@@ -23,8 +23,10 @@ PLACE = re.compile(r'File "([^"]+)", line (\d+)()|([^\s:\'"(),\[\]<>]+):(\d+)(?:
 
 command = iedit.args.strip()
 
-v = iedit.extract("/fname/fmode/")
-in_output = v and v["fmode"][0] in ("./", "") and v["fname"][0].startswith("!")
+# (the output kept in memory, not a file on disk called !something)
+v = iedit.extract("/fname/fmode/memory/")
+in_output = (v and v["fmode"][0] in ("./", "") and v["fname"][0].startswith("!")
+             and v["memory"][0] == "ON")
 
 if not command:
     if not in_output:

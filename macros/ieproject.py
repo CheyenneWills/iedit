@@ -192,9 +192,11 @@ def show(name, lines):
 
 
 def in_list(name):
-    """Is the current file the one kept in memory called name?"""
-    v = iedit.extract("/fname/fmode/")
-    return v is not None and v["fname"][0] == name and v["fmode"][0] in ("./", "")
+    """Is the current file the one kept in memory called name (not a
+    file on disk called that)?"""
+    v = iedit.extract("/fname/fmode/memory/")
+    return (v is not None and v["fname"][0] == name and v["fmode"][0] in ("./", "")
+            and v["memory"][0] == "ON")
 
 
 def pointed_line():

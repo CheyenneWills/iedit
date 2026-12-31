@@ -1028,6 +1028,9 @@ QUERY AND EXTRACT
       The current line's number.
   LScreen
       The logical screen's size and place.
+  MEMory
+      ON for a file only in memory (IEDIT name (MEMORY, a macro's
+      list), OFF for one read from or saved to disk.
   MOUSE [button|*]
       ON or OFF; with * or a button name (MIDDLE, RIGHT, MOUSE2 ...),
       what SET MOUSE or SET KEY gave it.

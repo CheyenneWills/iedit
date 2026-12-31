@@ -212,7 +212,7 @@ func queryInit() {
         {Name: "LINE", Min: 2, Fn: commands.QLine}, {Name: "LINEND", Min: 5, Fn: commands.QLinend},
         {Name: "REGEX", Min: 3, Fn: commands.QRegex}, {Name: "REXX", Min: 4, Fn: macro.QRexx},
         {Name: "BLOCK", Min: 5, Fn: commands.QBlock}, {Name: "HIGHLIGHT", Min: 4, Fn: commands.QHighlight},
-        {Name: "MOUSE", Min: 5, Fn: commands.QMouse}, {Name: "LSP", Min: 3, Fn: lsp.QLsp}, {Name: "DIAGNOSTICS", Min: 4, Fn: lsp.QDiagnostics},
+        {Name: "MOUSE", Min: 5, Fn: commands.QMouse}, {Name: "MEMORY", Min: 3, Fn: commands.QMemory}, {Name: "LSP", Min: 3, Fn: lsp.QLsp}, {Name: "DIAGNOSTICS", Min: 4, Fn: lsp.QDiagnostics},
         {Name: "IGIT", Min: 4, Fn: git.QGit}, {Name: "JOURNAL", Min: 4, Fn: commands.QJournal},
         {Name: "SPELL", Min: 5, Fn: spell.QSpell}, {Name: "SPELLCLASS", Min: 6, Fn: spell.QSpellclass},
         {Name: "LSCREEN", Min: 2, Fn: commands.QLscreen}, {Name: "MACRO", Min: 5, Fn: commands.QMisc}, {Name: "MACROPATH", Min: 6, Fn: macro.QMacropath},

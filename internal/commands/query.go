@@ -706,6 +706,12 @@ func QFtype(v *editor.View, a string) (*editor.QRes, bool) {
     return editor.Qr("FTYPE", t)
 }
 
+// QMemory: QUERY MEMORY -- is the file only in memory (IEDIT (MEMORY, a
+// macro's list), not one on disk?
+func QMemory(v *editor.View, a string) (*editor.QRes, bool) {
+    return editor.Qr("MEMORY", editor.OnOff(v.Fd.Memory))
+}
+
 func QFmode(v *editor.View, a string) (*editor.QRes, bool) {
     m, _, _ := editor.FileParts(v.Fname)
     return editor.Qr("FMODE", m)

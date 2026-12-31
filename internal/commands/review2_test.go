@@ -335,3 +335,12 @@ func TestSynExtendFailedKeepsKeywords(t *testing.T) {
         }
     }
 }
+
+// QUERY MEMORY: ON for a file only in memory.
+func TestQueryMemory(t *testing.T) {
+    testkit.Ut(t)
+    v := testkit.Aview(t, []string{"a"})
+    testkit.Check(t, "on disk", testkit.Q(v, "memory"), "MEMORY OFF")
+    v.Fd.Memory = true
+    testkit.Check(t, "in memory", testkit.Q(v, "mem"), "MEMORY ON")
+}
