@@ -240,6 +240,8 @@ with open(`+"\""+log+"\""+`, "a") as f:
     f.write(os.getcwd() + " | " + " ".join(sys.argv[1:]) + "\n")
 p = os.environ.get("IEDIT_WAIT")
 if p:
+    with open(`+"\""+log+".wait\""+`, "w") as f:
+        f.write(p)
     s = socket.socket(socket.AF_UNIX)
     s.connect(p)
     s.sendall(b"DONE\n")
@@ -264,6 +266,8 @@ if p:
     testkit.Check(t, "--wait: until the editor says DONE", screen.RemoteTerminal(co, specs), 0)
     ms, _ := filepath.Glob(d + "/iedit/wait-*")
     testkit.Check(t, "... its socket gone", len(ms), 0)
+    wp, _ := os.ReadFile(log + ".wait")
+    testkit.Check(t, "... not an editor's NAME.sock (--remote asks those)", strings.HasSuffix(string(wp), ".wait"), true)
     screen.TermSpawnTimeout = 300 * time.Millisecond
     t.Cleanup(func() { screen.TermSpawnTimeout = 20 * time.Second })
     os.WriteFile(fake, []byte("#!/bin/sh\nexit 0\n"), 0o755)

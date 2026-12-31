@@ -92,7 +92,11 @@ class VT:
                     s.title = m.group(1)[2:]
                 if m.group(1).startswith('52;'):
                     import base64
-                    s.osc52 = base64.b64decode(m.group(1).split(';', 2)[2]).decode('utf-8', 'replace')
+                    # (one that is not base64, or has no data: noted as such)
+                    try:
+                        s.osc52 = base64.b64decode(m.group(1).split(';', 2)[2]).decode('utf-8', 'replace')
+                    except (IndexError, ValueError):
+                        s.osc52 = '(bad OSC 52: %r)' % m.group(1)
                 i += m.end(); continue
             if ch == '\x1b':
                 m = re.match(r'\x1b\[([?0-9;]*)[ -/]*([@-~])', txt[i:])
@@ -156,10 +160,13 @@ class VT:
                 elif 100 <= n <= 107: a = color('b', '%d' % (n - 92))
                 elif n in (38, 48):              # 256 colors or RGB
                     k = 'f' if n == 38 else 'b'
-                    if codes[i:i + 1] == [5]:
+                    # (cut short: what is there passed over, not a crash)
+                    if codes[i:i + 1] == [5] and len(codes) > i + 1:
                         a = color(k, '%d' % codes[i + 1]); i += 2
-                    elif codes[i:i + 1] == [2]:
+                    elif codes[i:i + 1] == [2] and len(codes) > i + 3:
                         a = color(k, '#%02x%02x%02x' % tuple(codes[i + 1:i + 4])); i += 4
+                    else:
+                        i = len(codes)
             s.attr = ','.join(sorted(a))
     def report(s):
         s.replies.append('\x1b[48;%d;%d;%d;%dt' % (s.rows, s.cols,
@@ -195,6 +202,11 @@ def main():
     fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', o.r, o.c, 0, 0))
     vt = VT(o.r, o.c)
     vt.inband = o.inband
+    def send(b):
+        """Write b to the program; a program that has ended is not a crash
+        (what is left of the script finds it gone)."""
+        try: os.write(fd, b)
+        except OSError: pass
     def pump(t):
         end = time.time() + t
         while True:
@@ -207,7 +219,7 @@ def main():
             if not data: return False
             vt.feed(data)
             while vt.replies:
-                os.write(fd, vt.replies.pop(0).encode())
+                send(vt.replies.pop(0).encode())
         return True
     alive = pump(o.w * 3)
     for line in sys.stdin:
@@ -216,10 +228,10 @@ def main():
         cmd, _, rest = line.strip().partition(' ')
         if cmd == 'keys':
             for k in rest.split():
-                os.write(fd, k[5:].encode() if k.startswith('text:') else KEYS[k.lower()])
+                send(k[5:].encode() if k.startswith('text:') else KEYS[k.lower()])
                 alive = pump(o.w) and alive
         elif cmd == 'text':
-            os.write(fd, rest.encode('utf-8')); alive = pump(o.w) and alive
+            send(rest.encode('utf-8')); alive = pump(o.w) and alive
         elif cmd == 'wait': alive = pump(float(rest)) and alive
         elif cmd == 'screen': print(vt.dump(o.a))
         elif cmd == 'cursor': print('cursor %d,%d' % (vt.r + 1, vt.c + 1))
@@ -235,11 +247,11 @@ def main():
                     'wheelup': (64, 'M'), 'wheeldown': (65, 'M'),
                     'wheelleft': (66, 'M'), 'wheelright': (67, 'M')}[what]
             b += sum({'shift': 4, 'alt': 8, 'ctrl': 16}[m] for m in mod)
-            os.write(fd, ('\x1b[<%d;%s;%s%s' % (b, c, r, f)).encode())
+            send(('\x1b[<%d;%s;%s%s' % (b, c, r, f)).encode())
             alive = pump(o.w) and alive
         elif cmd == 'paste':
             # the terminal's paste, bracketed; \n in the text is a newline
-            os.write(fd, b'\x1b[200~' + rest.replace('\\n', '\r').encode('utf-8') +
+            send(b'\x1b[200~' + rest.replace('\\n', '\r').encode('utf-8') +
                      b'\x1b[201~')
             alive = pump(o.w) and alive
         elif cmd == 'status':
@@ -263,7 +275,7 @@ def main():
             if vt.mode2048:
                 # only the in-band report: the program must use it
                 vt.report()
-                os.write(fd, vt.replies.pop(0).encode())
+                send(vt.replies.pop(0).encode())
             else:
                 fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', r, c, 0, 0))
                 os.kill(pid, signal.SIGWINCH)

@@ -296,7 +296,7 @@ func profileFileMatch(v *editor.View, ps []string) bool {
     full := editor.Canonical(v.Fname)
     path := full
     if wd, err := os.Getwd(); err == nil {
-        if r, err := filepath.Rel(editor.Canonical(wd), full); err == nil && !strings.HasPrefix(r, "..") {
+        if r, err := filepath.Rel(editor.Canonical(wd), full); err == nil && !utils.RelOutside(r) {
             path = r
         }
     }
@@ -381,10 +381,52 @@ func ProfileCommand(line string) (string, bool) {
             line = t
         }
     }
-    if quoted(line) {
+    // (REXX's strings, 'a' 'b'; else one quoted all round, quotes in it
+    // kept: 'SET PF5 C/x/'y/')
+    if s, ok := rexxStrings(line); ok {
+        line = s
+    } else if quoted(line) {
         line = line[1 : len(line)-1]
     }
     return line, true
+}
+
+// rexxStrings is line l as REXX reads a line of quoted strings: 'a' 'b'
+// is "a b" (blanks between them one), 'it”s' is "it's"; false if l is
+// not only quoted strings.
+func rexxStrings(l string) (string, bool) {
+    var b strings.Builder
+    i := 0
+    for n := 0; i < len(l); n++ {
+        q := l[i]
+        if q != '\'' && q != '"' {
+            return "", false
+        }
+        if n > 0 {
+            b.WriteByte(' ')
+        }
+        i++
+        for {
+            if i >= len(l) {
+                return "", false // (not closed)
+            }
+            if l[i] == q {
+                if i+1 < len(l) && l[i+1] == q {
+                    b.WriteByte(q) // (doubled: the quote itself)
+                    i += 2
+                    continue
+                }
+                i++
+                break
+            }
+            b.WriteByte(l[i])
+            i++
+        }
+        for i < len(l) && (l[i] == ' ' || l[i] == '\t') {
+            i++
+        }
+    }
+    return b.String(), i > 0
 }
 
 // confProfile is configuration directory d's profile: profile.iedit, or

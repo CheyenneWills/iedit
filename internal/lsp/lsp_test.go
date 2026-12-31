@@ -255,3 +255,18 @@ func TestJournal(t *testing.T) {
     w = editor.LoadFile(name, false)
     testkit.Check(t, "JOURNAL DISCARD", testkit.CmdOK(w, "journal discard", func() string { return w.Lt(1) }), "first")
 }
+
+// A TextEdit with a range a server got wrong -- a line before the first,
+// an end before its start -- is kept to the file: no run-time error.
+func TestLspApplyEditBadRange(t *testing.T) {
+    testkit.Ut(t)
+    for _, r := range []string{
+        `{"start":{"line":-3,"character":0},"end":{"line":0,"character":1}}`,
+        `{"start":{"line":2,"character":0},"end":{"line":0,"character":0}}`,
+    } {
+        v := testkit.Aview(t, []string{"one", "two", "three"})
+        e, _ := utils.JsonDecode(`{"range":` + r + `,"newText":"X"}`)
+        lsp.ApplyEdit(v, e, "utf-16")
+        testkit.Check(t, r+": still lines", v.Nl() >= 1, true)
+    }
+}

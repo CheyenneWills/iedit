@@ -47,7 +47,8 @@ func ieditArgs(v *editor.View, s string, typed bool) (string, bool) {
     sc.Blanks()
     opts := ""
     if sc.Match("(") {
-        opts = sc.TabEnd()
+        // (a closing parenthesis allowed: IEDIT f (READONLY))
+        opts = strings.TrimSuffix(utils.TrimBoth(sc.TabEnd()), ")")
     } else if !sc.AtEnd() {
         return editor.BadOperand(v, sc.TabEnd())
     }
@@ -86,19 +87,27 @@ func ieditArgs(v *editor.View, s string, typed bool) (string, bool) {
     if !pick && !mem && name != "" {
         pos = screen.SplitFileLineCol(name)
     }
+    RoOpen = ro
     r, ok := IeditOpenSpec(v, pos, utils.TrimBoth(s), prof, rest, np, ns, mem, pick)
-    // ((READONLY: the file opened, or switched to, not to be changed)
+    // ((READONLY: the file opened, or switched to, not to be changed --
+    // one picked too)
     if ok && ro && screen.RingSwitch != nil {
         screen.RingSwitch.Fd.Readonly = true
     }
     return r, ok
 }
 
+// RoOpen: the file IEDIT opens is READONLY (before its profile runs: it
+// sees, and keeps to, that).
+var RoOpen bool
+
 // IeditOpenSpec opens file pos (its name, and the line and column to go
 // to) into the ring for IEDIT: orig is the name as given, prof the
 // profile; np NOPROFILE, ns NOSYS, mem MEMORY (a file only in memory),
 // pick the pick list instead.
 func IeditOpenSpec(v *editor.View, pos editor.FileSpec, orig, prof string, rest []string, np, ns, mem, pick bool) (string, bool) {
+    ro := RoOpen
+    RoOpen = false // (not for files its profile opens)
     name := pos.Name
     if pick {
         if mem {
@@ -135,6 +144,9 @@ func IeditOpenSpec(v *editor.View, pos editor.FileSpec, orig, prof string, rest 
         return editor.Succeed()
     }
     nv = editor.LoadFile(name, mem)
+    if ro {
+        nv.Fd.Readonly = true
+    }
     at := len(editor.Ring)
     if i := editor.RingIndex(v); i >= 0 {
         at = i + 1

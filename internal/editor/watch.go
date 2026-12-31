@@ -36,7 +36,7 @@ import (
 // key, and a link seldom changes).
 var Watcher = struct {
     Wake      chan struct{}
-    mu        sync.Mutex
+    Mu        sync.Mutex
     On        bool
     PathCache map[string]FsPaths
 }{Wake: make(chan struct{}, 1), PathCache: map[string]FsPaths{}}
@@ -44,9 +44,9 @@ var Watcher = struct {
 // fsStopped: the watching has ended (an error reading its events): the
 // files are then only polled (diskNews), as where there is no watching.
 func fsStopped() {
-    Watcher.mu.Lock()
+    Watcher.Mu.Lock()
     Watcher.On = false
-    Watcher.mu.Unlock()
+    Watcher.Mu.Unlock()
 }
 
 // FsWakeUp wakes the main loop (from the watching goroutine).
@@ -60,9 +60,9 @@ func FsWakeUp() {
 // FsSync watches what the ring needs now, and stops watching what it does
 // not (before each wait for a key).
 func FsSync() {
-    Watcher.mu.Lock()
+    Watcher.Mu.Lock()
     on := Watcher.On
-    Watcher.mu.Unlock()
+    Watcher.Mu.Unlock()
     if !on {
         return
     }

@@ -197,7 +197,7 @@ func queryInit() {
     commands.QueryItems = []commands.QueryEntry{
         {Name: "ALT", Min: 3, Fn: commands.QAlt}, {Name: "APL", Min: 3, Fn: commands.QMisc},
         {Name: "ARBCHAR", Min: 3, Fn: commands.QArbchar}, {Name: "AUTOSAVE", Min: 2, Fn: commands.QAutosave},
-        {Name: "BACKUP", Min: 4, Fn: commands.QBackup}, {Name: "CASE", Min: 4, Fn: commands.QCase}, {Name: "CLIPBOARD", Min: 4, Fn: commands.QClipboard},
+        {Name: "BACKUP", Min: 5, Fn: commands.QBackup}, {Name: "CASE", Min: 4, Fn: commands.QCase}, {Name: "CLIPBOARD", Min: 4, Fn: commands.QClipboard},
         {Name: "CMDLINE", Min: 3, Fn: commands.QCmdline}, {Name: "COLOR", Min: 5, Fn: commands.QColor},
         {Name: "COLOUR", Min: 6, Fn: commands.QColor}, {Name: "COLUMN", Min: 3, Fn: commands.QColumn},
         {Name: "CURLINE", Min: 4, Fn: commands.QCurline}, {Name: "CURSOR", Min: 4, Fn: commands.QCursor}, {Name: "CURDIR", Min: 4, Fn: commands.QCurdir},
@@ -322,7 +322,7 @@ func setInit() {
         {Name: "TITLE", Min: 3, Fn: commands.SetTitle}, {Name: "STAYOPEN", Min: 8, Fn: commands.SetStayopen},
         {Name: "TRAILING", Min: 5, Fn: commands.SetTrailing},
         {Name: "TRUNC", Min: 2, Fn: commands.SetTrunc},
-        {Name: "BACKUP", Min: 6, Fn: commands.SetBackup},
+        {Name: "BACKUP", Min: 5, Fn: commands.SetBackup},
         {Name: "CASE", Min: 4, Fn: commands.SetCase},
         {Name: "DISPLAY", Min: 4, Fn: commands.SetDisplay},
         {Name: "KEY", Min: 3, Fn: commands.SetKey},

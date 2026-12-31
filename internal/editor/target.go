@@ -270,15 +270,15 @@ func TgtRegex(sc *utils.Scanner) (*RxTerm, bool) {
             s.WriteString(c)
         }
     }
-    if _, ok := rePat(TgtCodec, s.String(), false); !ok {
+    if _, ok := RePat(TgtCodec, s.String(), false); !ok {
         return nil, false
     }
     return &RxTerm{Src: s.String()}, true
 }
 
-// rePat compiles a regular expression written in egrep's syntax with
+// RePat compiles a regular expression written in egrep's syntax with
 // Perl's \w \W \s \S \d \D \b \B (as the IPL's regexp.icn takes it).
-func rePat(cc *Codec, src string, fold bool) (*regexp.Regexp, bool) {
+func RePat(cc *Codec, src string, fold bool) (*regexp.Regexp, bool) {
     var b strings.Builder
     if fold {
         b.WriteString("(?i)")
@@ -316,6 +316,14 @@ func rePat(cc *Codec, src string, fold bool) (*regexp.Regexp, bool) {
             if c == '\\' {
                 b.WriteString("\\\\")
                 continue
+            }
+            // (a class by name, as egrep has them: [[:alpha:]])
+            if c == '[' && i+1 < len(src) && src[i+1] == ':' {
+                if k := strings.Index(src[i+2:], ":]"); k >= 0 {
+                    b.WriteString(src[i : i+2+k+2])
+                    i += 2 + k + 1
+                    continue
+                }
             }
             if c == '[' {
                 b.WriteString("\\[")
@@ -1017,7 +1025,7 @@ func rxPats(v *View, rx *RxTerm) (*regexp.Regexp, *regexp.Regexp) {
         f = 1
     }
     if rx.pats[f][0] == nil {
-        p, ok := rePat(v.Codec, rx.Src, f == 1)
+        p, ok := RePat(v.Codec, rx.Src, f == 1)
         if !ok {
             return nil, nil
         }

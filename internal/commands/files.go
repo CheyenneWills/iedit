@@ -200,7 +200,7 @@ func CmdJournal(v *editor.View, s string) (string, bool) {
     if len(w) > 0 {
         a = utils.Upper(w[0])
     }
-    if utils.Abbrev(a, "CLEAN", 5) && len(w) <= 2 {
+    if utils.Abbrev(a, "CLEAN", 1) && len(w) <= 2 {
         d := ""
         if len(w) == 2 {
             d = w[1]
@@ -210,7 +210,7 @@ func CmdJournal(v *editor.View, s string) (string, bool) {
     if len(w) > 1 {
         return editor.BadOperand(v, w[1])
     }
-    if utils.Abbrev(a, "LIST", 4) {
+    if utils.Abbrev(a, "LIST", 1) {
         return editor.JournalList(v)
     }
     if a == "ON" || a == "OFF" {
@@ -231,6 +231,9 @@ func CmdJournal(v *editor.View, s string) (string, bool) {
         }
         editor.MsgUTF8(v, m)
         return editor.Succeed()
+    }
+    if !utils.Abbrev(a, "DISCARD", 1) && !utils.Abbrev(a, "RECOVER", 1) {
+        return editor.BadOperand(v, s)
     }
     if j.Recover == "" {
         return editor.Emsg(v, "Nothing to recover")
@@ -254,6 +257,11 @@ func SetJournal(v *editor.View, s string) (string, bool) {
     }
     if !v.Fd.JournalOn {
         editor.JournalEnd(v)
+        // (changes not saved: the journal begun again begins with the
+        // whole text, not changes to a file on disk without them)
+        if j := v.Fd.Journal; j != nil && (v.Fd.Alt > 0 || v.Fd.Upos > 0) {
+            j.Gap = true
+        }
     }
     return editor.Succeed()
 }
@@ -308,6 +316,11 @@ func CmdReload(v *editor.View, s string) (string, bool) {
     // without loss
     var nw []string
     same := editor.CodecFor(raws).Kind == v.Codec.Kind
+    // (byte FF in it now, with TABSIN on: as when the file is first read,
+    // a character -- TABSIN OFF -- not a tab's filler to drop)
+    if same && v.Codec.Kind != "UTF8" && fd.Tabsin != 0 && strings.Contains(strings.Join(raws, ""), editor.TAB_FILL) {
+        same = false
+    }
     if same {
         nw, same = editor.ReloadDecode(v, v.Codec, raws)
     }

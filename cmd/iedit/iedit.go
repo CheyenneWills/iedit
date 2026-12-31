@@ -111,7 +111,7 @@ func main() {
         }
         fname, dropped, ok := fuzzy.Start(pats, root, true)
         if !ok {
-            screen.Close()
+            shutdown()
             return
         }
         if len(dropped) > 0 {
@@ -132,11 +132,7 @@ func main() {
     // files are waited for)
     screen.RemoteWaitStart()
     if len(editor.Ring) == 0 && !reopenRing(co.Ro) {
-        lsp.Shutdown()
-        spell.Shutdown()
-        remote.Shutdown()
-        screen.OutShutdown()
-        screen.Close()
+        shutdown()
         quitExit()
         return
     }
@@ -152,6 +148,7 @@ func main() {
         // a read-only file changed there is refused as here)
         snap := editor.RoSnapshot()
         editor.RoRefused = false
+        quitV := v // (the file QUIT is for: another, after stacked keys switched)
         commands.ApplyOtherScreens(a)
         screen.RingSwitch, screen.RingSwitchPos = nil, nil
         screen.ScreenMove = 0
@@ -160,8 +157,8 @@ func main() {
             r, _ := commands.HandleAid(v, a)
             // (what SOS PFn stacked, read as commands)
             if !editor.EndsEditing(r) && len(commands.ConsoleStack) > 0 {
-                if s := commands.ConsoleRun(v); s != "" {
-                    r = s
+                if s, w := commands.ConsoleRun(v); s != "" {
+                    r, quitV = s, w
                 }
             }
             // (a prefix command or the like changing a read-only file)
@@ -196,7 +193,7 @@ func main() {
                 break
             }
         } else if res == "QUIT" {
-            if !quitInScreen(screen.CurScr, v) && !reopenRing(co.Ro) {
+            if !quitInScreen(screen.CurScr, quitV) && !reopenRing(co.Ro) {
                 break
             }
         } else if screen.RingSwitch != nil {
@@ -212,12 +209,19 @@ func main() {
         }
         remote.Publish()
     }
+    shutdown()
+    quitExit()
+}
+
+// shutdown ends what the editor started -- language servers, spellers,
+// the --remote socket, commands still running -- and gives the terminal
+// back.
+func shutdown() {
     lsp.Shutdown()
     spell.Shutdown()
     remote.Shutdown()
     screen.OutShutdown()
     screen.Close()
-    quitExit()
 }
 
 // openSpecs edits the files specs names (a directory: the pick list of

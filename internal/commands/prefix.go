@@ -447,6 +447,12 @@ func prefixCopymove(v *editor.View, src []*PCmd, d *PCmd) bool {
             return false
         }
         done()
+        // (to where they are already -- after their last line, or the
+        // one before them: nothing moved, nothing changed)
+        if after == s2 || after == s1-1 {
+            v.Cursor = editor.FieldCursor(editor.FidL(editor.FkData, s1), 1)
+            return true
+        }
         nw, _ = editor.MoveLines(v, s1, s2, after)
     }
     v.Fd.Alt++

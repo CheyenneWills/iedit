@@ -51,7 +51,7 @@ const (
 
 // KwSet is a grammar's keywords.
 type KwSet struct {
-    words map[string]string // word -> class
+    Words map[string]string // word -> class
     fold  bool              // look words up in lower case
 }
 
@@ -97,7 +97,7 @@ type Syntax struct {
     names   []string
     checks  []*SynChk
     sets    map[string]utils.Cset
-    kw      *KwSet
+    Kw      *KwSet
     extends string
     parents map[string]string
     oneline map[string]bool
@@ -342,7 +342,7 @@ func synClsOf(c *ClsSpec, s string) string {
         if c.kw.fold {
             w = utils.Lower(s)
         }
-        if x, ok := c.kw.words[w]; ok {
+        if x, ok := c.kw.Words[w]; ok {
             return x
         }
         if c.kind == 3 {

@@ -1,0 +1,27 @@
+# vt: -r 16 -c 40
+# files: numbers.txt
+# edit: numbers.txt
+# covers: internal/screen/screen.go
+# TEXTWRAP ON: Backspace at the start of a wrapped line's second row
+# deletes the last character of the row above (the line is one field),
+# pulling the rest of the line back a column
+# (Tab jumping between areas and Enter as Enter, as when this test was
+# written)
+text set key tab areanext
+keys enter
+text set key enter
+keys enter
+text :20
+keys enter
+text textwrap on
+keys enter
+screen
+keys tab down
+cursor
+keys bs
+cursor
+keys enter
+screen
+text file
+
+keys enter

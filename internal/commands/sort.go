@@ -222,6 +222,9 @@ func CmdModify(v *editor.View, s string) (string, bool) {
 
 // CmdMerge: MErge target1 target2 [col].
 func CmdMerge(v *editor.View, s string) (string, bool) {
+    if editor.RefuseReadonly(v) {
+        return editor.Failed()
+    }
     sc := utils.Scan(s)
     t1, t2, ok := editor.TgtTwo(v, sc)
     if !ok {

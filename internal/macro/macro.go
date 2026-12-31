@@ -387,7 +387,7 @@ func RunMacro(v *editor.View, path, name, args string) (string, bool) {
         }
     }()
     nmsgs := len(v.Msgs)
-    m := &macroRun{cv: v, pid: pid, w: bufio.NewWriter(pw)}
+    m := &Run{Cv: v, pid: pid, w: bufio.NewWriter(pw)}
     m.converse(lines)
     pw.Close()
     // (drain what is left, so the child is not blocked writing)
@@ -451,6 +451,9 @@ func macroStart(v *editor.View, c *exec.Cmd, path, host, name string, errs *Tail
     // Cmd.StdoutPipe closes its reader inside Wait
     fromc, childOut, err2 := os.Pipe()
     if err1 != nil || err2 != nil {
+        if err1 == nil {
+            toc.Close()
+        }
         if err2 == nil {
             fromc.Close()
             childOut.Close()
@@ -519,13 +522,13 @@ func macroErrs(v *editor.View, errs *TailBuffer) {
     }
 }
 
-// macroRun is a macro's conversation with the editor: the view its
+// Run is a macro's conversation with the editor: the view its
 // commands are for (another, once it switches files), its process, how
 // many times it has been told to stop, what it ended with (QUIT or
 // CANCEL, and the return code EXIT gave), whether it speaks JSON, and
 // where the replies go.
-type macroRun struct {
-    cv       *editor.View
+type Run struct {
+    Cv       *editor.View
     pid      int
     stops    int
     result   string
@@ -535,11 +538,11 @@ type macroRun struct {
 }
 
 // write sends line s to the macro.
-func (m *macroRun) write(s string) { m.w.WriteString(s + "\n") }
+func (m *Run) write(s string) { m.w.WriteString(s + "\n") }
 
 // converse reads the macro's requests (CMD, EXTRACT, MSG, READ, EXIT,
 // or PROTOCOL JSON) and answers each, until it EXITs or ends.
-func (m *macroRun) converse(lines chan macroLine) {
+func (m *Run) converse(lines chan macroLine) {
     defer m.w.Flush()
     for {
         line, ok, n := macroRead(lines, m.pid, m.stops)
@@ -573,7 +576,7 @@ func (m *macroRun) converse(lines chan macroLine) {
             }
         }
         if screen.RingSwitch != nil {
-            m.cv = screen.RingSwitch
+            m.Cv = screen.RingSwitch
         }
         rep, ok := m.request(verb, rest)
         if !ok {
@@ -595,12 +598,12 @@ func (m *macroRun) converse(lines chan macroLine) {
 
 // request does one of the macro's requests: the reply, false if there
 // is none to send (a READ the macro is stopped for instead).
-func (m *macroRun) request(verb, rest string) (*macroReply, bool) {
-    cv := m.cv
-    rep := &macroReply{}
+func (m *Run) request(verb, rest string) (*Reply, bool) {
+    cv := m.Cv
+    rep := &Reply{}
     switch verb {
     case "CMD":
-        m.cmd(rest, rep)
+        m.Cmd(rest, rep)
     case "EXTRACT":
         l := len(cv.Msgs)
         // (a target in it is in the file's characters, as CMD's is; a
@@ -609,7 +612,7 @@ func (m *macroRun) request(verb, rest string) (*macroReply, bool) {
             rep.vars = r
         } else {
             for _, x := range cv.Msgs[l:] {
-                rep.msgs = append(rep.msgs, editor.EncodeLine(cv.Codec, x))
+                rep.Msgs = append(rep.Msgs, editor.EncodeLine(cv.Codec, x))
             }
             rep.rc = 5
         }
@@ -646,18 +649,23 @@ func (m *macroRun) request(verb, rest string) (*macroReply, bool) {
     return rep, true
 }
 
-// cmd runs a macro's CMD: the command's messages and return code in rep
+// Cmd runs a macro's CMD: the command's messages and return code in rep
 // (the messages not left on the screen, unless SET MSGMODE ON).
-func (m *macroRun) cmd(rest string, rep *macroReply) {
-    cv := m.cv
+func (m *Run) Cmd(rest string, rep *Reply) {
+    cv := m.Cv
     l := len(cv.Msgs)
     macroLastRc = nil
     r, ok := editor.Command(cv, editor.FromUTF8Or(cv, rest), false, "")
     if ok && (r == "QUIT" || r == "CANCEL") {
         m.result = r
     }
+    // (a macro it ran may have READ: the messages shown then are gone,
+    // and those there are all new)
+    if len(cv.Msgs) < l {
+        l = 0
+    }
     for _, x := range cv.Msgs[l:] {
-        rep.msgs = append(rep.msgs, editor.EncodeLine(cv.Codec, x))
+        rep.Msgs = append(rep.Msgs, editor.EncodeLine(cv.Codec, x))
     }
     if ok {
         rep.rc = macroRc(cv, l, true)

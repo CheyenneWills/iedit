@@ -31,10 +31,10 @@ import (
     "iedit/internal/utils"
 )
 
-// macroReply is the editor's answer to one request.
-type macroReply struct {
+// Reply is the editor's answer to one request.
+type Reply struct {
     rc        int
-    msgs      []string
+    Msgs      []string
     vars      []*editor.QRes
     read      bool // READ: key and line are set
     key, line string
@@ -42,9 +42,9 @@ type macroReply struct {
 }
 
 // Lines is the reply in the line protocol.
-func (r *macroReply) Lines() []string {
+func (r *Reply) Lines() []string {
     var l []string
-    for _, m := range r.msgs {
+    for _, m := range r.Msgs {
         l = append(l, "MSG "+m)
     }
     for _, e := range r.vars {
@@ -61,7 +61,7 @@ func (r *macroReply) Lines() []string {
 }
 
 // json is the reply as one line of JSON.
-func (r *macroReply) json() string {
+func (r *Reply) json() string {
     var b strings.Builder
     b.WriteString(`{"rc":` + utils.Itoa(r.rc))
     list := func(l []string) {
@@ -74,9 +74,9 @@ func (r *macroReply) json() string {
         }
         b.WriteString("]")
     }
-    if len(r.msgs) > 0 {
+    if len(r.Msgs) > 0 {
         b.WriteString(`,"msgs":`)
-        list(r.msgs)
+        list(r.Msgs)
     }
     if r.vars != nil {
         b.WriteString(`,"vars":{`)

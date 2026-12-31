@@ -295,11 +295,18 @@ func Command(v *View, cmd string, fromCmdline bool, nosyn string) (string, bool)
     was := RoRefused
     RoRefused = false
     nmsgs := len(v.Msgs)
+    cur := v.Cur
     r, ok := commandRun(v, cmd, fromCmdline, nosyn)
     if RoRefused {
         // (a change to a read-only file: nothing was changed; the counts
-        // put back, what it said of its changes dropped, and it fails)
+        // and the current line put back, what it said of its changes
+        // dropped, and it fails -- dealt with here: not again by the
+        // command it was run from, or the attention)
         RoRestore(snap)
+        if v.Fd.Readonly {
+            v.Cur = utils.Imin(cur, Eofl(v))
+        }
+        RoRefused = was
         if len(v.Msgs) > nmsgs {
             v.Msgs = v.Msgs[:nmsgs]
         }
@@ -529,6 +536,16 @@ func CountArg(v *View, s string) (int, bool) {
     return 0, false
 }
 
+// ColCountArg is a count of columns, n (1 if none): LEFT, RIGHT and
+// RGTLEFT take no * (all the lines is not a number of columns).
+func ColCountArg(v *View, s string) (int, bool) {
+    if utils.TrimBoth(s) == "*" {
+        BadOperand(v, utils.TrimBoth(s))
+        return 0, false
+    }
+    return CountArg(v, s)
+}
+
 // MoveBy moves n lines (signed), counting only lines in scope.
 func MoveBy(v *View, n int) (string, bool) {
     l, rc := StepLines(v, v.Cur, n)
@@ -563,8 +580,7 @@ func nextInDisplay(v *View, l, dir int) int {
     }
 }
 
-// targetColumn is the column where a found target begins.
-// targetColumns is the columns of the first and last character target
+// TargetColumns is the columns of the first and last character target
 // t found in line l (QUERY TARGET): those of the last string term found
 // (for a target with &); else, for a line number or name, the
 // column pointer twice.

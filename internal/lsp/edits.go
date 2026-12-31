@@ -17,7 +17,7 @@ import (
 
 // lspComplete: LSP COMPLETE.
 func lspComplete(v *editor.View) (string, bool) {
-    if Of(v.Fd).Caps["completionProvider"] == nil {
+    if !Has(Of(v.Fd).Caps["completionProvider"]) {
         return editor.Emsg(v, "The language server does not complete words")
     }
     p, ok := lspHere(v)
@@ -158,7 +158,7 @@ func lspCompleteWith(v *editor.View, it utils.JObj, l, ws, c int) (string, bool)
     }
     text, cur := nw, len(nw)
     if n, ok := utils.JInt(it["insertTextFormat"]); ok && n == 2 {
-        text, cur = lspSnippet(nw)
+        text, cur = Snippet(nw)
     }
     if cur == len(text) && strings.HasSuffix(text, "()") {
         cur--
@@ -196,7 +196,7 @@ func lspCompleteWith(v *editor.View, it utils.JObj, l, ws, c int) (string, bool)
         v.Cur = a
         v.Colptr = col
     }
-    if strings.Contains(text, "(") && Of(v.Fd).Caps["signatureHelpProvider"] != nil {
+    if strings.Contains(text, "(") && Has(Of(v.Fd).Caps["signatureHelpProvider"]) {
         lspSignature(v, []int{a, col}, true)
     }
     return editor.Succeed()
@@ -204,7 +204,31 @@ func lspCompleteWith(v *editor.View, it utils.JObj, l, ws, c int) (string, bool)
 
 // lspSnippet is the text of snippet s, and the offset of its first tab
 // stop (else the end).
-func lspSnippet(s string) (string, int) {
+// lspSnippetBody is a placeholder's text from sc, up to the } that ends
+// it (not one of a placeholder in it, nor one after a \), left at it.
+func lspSnippetBody(sc *utils.Scanner) string {
+    start := sc.Pos
+    depth := 0
+    for !sc.AtEnd() {
+        switch {
+        case sc.Match("\\"):
+            sc.Move(1)
+        case sc.Match("${"):
+            depth++
+        case sc.Peek() == '}':
+            if depth == 0 {
+                return sc.S[start-1 : sc.Pos-1]
+            }
+            depth--
+            sc.Move(1)
+        default:
+            sc.Move(1)
+        }
+    }
+    return sc.S[start-1:]
+}
+
+func Snippet(s string) (string, int) {
     var out strings.Builder
     first, zero := -1, -1
     sc := utils.Scan(s)
@@ -227,7 +251,9 @@ func lspSnippet(s string) (string, int) {
                     first = out.Len()
                 }
                 if sc.Match(":") {
-                    out.WriteString(sc.UptoOrEnd(utils.Cs("}")))
+                    // (placeholders in it too: ${1:f(${2:x})} is f(x))
+                    t, _ := Snippet(lspSnippetBody(sc))
+                    out.WriteString(t)
                 } else if sc.Match("|") {
                     out.WriteString(sc.UptoOrEnd(utils.Cs(",|")))
                     sc.UptoOrEnd(utils.Cs("}"))
@@ -259,7 +285,7 @@ func lspSnippet(s string) (string, int) {
 
 // lspFix: LSP FIX.
 func lspFix(v *editor.View) (string, bool) {
-    if Of(v.Fd).Caps["codeActionProvider"] == nil {
+    if !Has(Of(v.Fd).Caps["codeActionProvider"]) {
         return editor.Emsg(v, "The language server has no fixes")
     }
     p, ok := lspHere(v)
@@ -375,7 +401,7 @@ func lspDoAction(v *editor.View, a utils.JObj) (string, bool) {
 
 // lspSignature: LSP SIGNATURE.
 func lspSignature(v *editor.View, here []int, quiet bool) (string, bool) {
-    if Of(v.Fd).Caps["signatureHelpProvider"] == nil {
+    if !Has(Of(v.Fd).Caps["signatureHelpProvider"]) {
         return editor.Emsg(v, "The language server does not give signatures")
     }
     p, ok := lspHere(v)
@@ -441,8 +467,6 @@ func lspSignature(v *editor.View, here []int, quiet bool) (string, bool) {
     return editor.Succeed()
 }
 
-// lspSigLabel is the label of signature s, with parameter ap between >>
-// and <<.
 // lspUnitsToByte is offset n in UTF-8 text l, counted as encoding enc
 // counts (UTF-16 units, or bytes for "utf-8"), as a byte offset.
 func lspUnitsToByte(l string, n int, enc string) int {
@@ -531,7 +555,7 @@ func lspDocLines(d interface{}) []string {
 
 // lspRename: LSP RENAME newname.
 func lspRename(v *editor.View, name string) (string, bool) {
-    if Of(v.Fd).Caps["renameProvider"] == nil {
+    if !Has(Of(v.Fd).Caps["renameProvider"]) {
         return editor.Emsg(v, "The language server does not rename")
     }
     p, ok := lspHere(v)
@@ -584,12 +608,12 @@ func lspFormat(v *editor.View, s string) (string, bool) {
             editor.Msg(v, "No lines to format")
             return editor.Succeed()
         }
-        if caps["documentRangeFormattingProvider"] == nil {
+        if !Has(caps["documentRangeFormattingProvider"]) {
             return editor.Emsg(v, "The language server does not format part of a file")
         }
         meth = "textDocument/rangeFormatting"
     } else {
-        if caps["documentFormattingProvider"] == nil {
+        if !Has(caps["documentFormattingProvider"]) {
             return editor.Emsg(v, "The language server does not format")
         }
         meth = "textDocument/formatting"

@@ -40,7 +40,7 @@ func SemResult(s *Server, fd *editor.FData, x utils.JObj) {
     fd.SemReq = nil
     data := jArr(JGet(x, "result", "data"))
     leg := JObj(JGet(s.Caps, "semanticTokensProvider", "legend"))
-    if !fd.LspDirty && ver == fd.LspVer && x["error"] == nil && data != nil && leg != nil {
+    if !fd.LspDirty && ver == fd.LspVer && x["error"] == nil && data != nil && leg != nil && len(fd.Views) > 0 {
         types := jArr(leg["tokenTypes"])
         mods := jArr(leg["tokenModifiers"])
         v := fd.Views[0]
@@ -128,7 +128,7 @@ func lspSemClear(fd *editor.FData) {
 
 // Inactive: server s says which parts of file fd #if leaves out.
 func Inactive(s *Server, fd *editor.FData, regions utils.JArr) {
-    if fd.LspDirty {
+    if fd.LspDirty || len(fd.Views) == 0 {
         return
     }
     v := fd.Views[0]

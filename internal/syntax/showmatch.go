@@ -27,8 +27,14 @@ func MatchRuns(v *editor.View, l, col, ln int) []editor.Run {
         }
         for from, k := 1, 0; from <= len(line)+1 && k < 1000; k++ {
             r, ok := editor.StrFind(v, line, t.Needle, from)
-            if !ok || r.N == 0 {
+            if !ok {
                 break
+            }
+            // (an empty match shows nothing: on past it -- a* matches
+            // nothing before the aaa further on)
+            if r.N == 0 {
+                from = r.Col + 1
+                continue
             }
             a, b := utils.Imax(r.Col, col), utils.Imin(r.Col+r.N, col+ln)
             if a < b {

@@ -388,7 +388,7 @@ func ApplyEdits(v *editor.View, edits utils.JArr, enc string) int {
         return a.i < b.i
     })
     for i := len(ks) - 1; i >= 0; i-- {
-        lspApplyEdit(v, ks[i].e, enc)
+        ApplyEdit(v, ks[i].e, enc)
     }
     if len(ks) > 0 {
         v.Fd.Alt++
@@ -396,12 +396,14 @@ func ApplyEdits(v *editor.View, edits utils.JArr, enc string) int {
     return len(ks)
 }
 
-// lspApplyEdit applies one TextEdit e to view v's file.
-func lspApplyEdit(v *editor.View, e interface{}, enc string) int {
+// ApplyEdit applies one TextEdit e to view v's file.
+func ApplyEdit(v *editor.View, e interface{}, enc string) int {
     r := JGet(e, "range")
     n := v.Nl()
-    a := utils.Imin(jGetInt(r, "start", "line")+1, n+1)
-    b := utils.Imin(jGetInt(r, "end", "line")+1, n+1)
+    // (a range a server gets wrong -- a line before the first, an end
+    // before its start -- kept to the file)
+    a := utils.Imax(1, utils.Imin(jGetInt(r, "start", "line")+1, n+1))
+    b := utils.Imax(a, utils.Imin(jGetInt(r, "end", "line")+1, n+1))
     pre, post := "", ""
     if a <= n {
         t := v.Lt(a)

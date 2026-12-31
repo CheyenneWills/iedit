@@ -31,10 +31,14 @@ type Codec struct {
     Enc   map[string]byte // UTF8: UTF-8 string -> internal byte
     Nextb int             // UTF8: the next internal byte to give out
     Ff    bool            // byte FF is a character (TABSIN OFF), not a tab's filler
+    Id    int             // which codec it is, for the screen (codecID)
 }
 
+var codecs int // codecs made: each one's id
+
 func NewCodec(kind string) *Codec {
-    return &Codec{Kind: kind, Dec: map[byte]string{}, Enc: map[string]byte{}, Nextb: 128}
+    codecs++
+    return &Codec{Kind: kind, Dec: map[byte]string{}, Enc: map[string]byte{}, Nextb: 128, Id: codecs}
 }
 
 // CodecFor chooses the codec for a file whose lines (raw bytes) are raws.

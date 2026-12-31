@@ -171,7 +171,8 @@ def run(cmd, root):
     except OSError as e:
         iedit.msg("cannot run %s: %s" % (cmd[0], e))
         iedit.exit(3)
-    if r.returncode > 1:
+    # (killed by a signal, < 0, is not "nothing found" either)
+    if r.returncode > 1 or r.returncode < 0:
         why = (r.stderr.strip().splitlines() or ["exit %d" % r.returncode])[0]
         iedit.msg("%s: %s" % (cmd[0] if cmd[0] != "git" else "git grep", why))
         iedit.exit(5)

@@ -189,5 +189,6 @@ func lspClose(s *Server, fd *editor.FData, uri string) {
     fd.LspOpen = false
     fd.LspTried = false
     fd.Diags = nil
+    fd.LspVer++ // (answers to what was asked before are not taken)
     lspSemClear(fd)
 }

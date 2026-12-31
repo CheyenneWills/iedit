@@ -61,11 +61,13 @@ func Open() {
     keysInit()
     editor.Scr.Bg = "40"
     ScrKeysInit()
-    Getsize()
     editor.Scr.Fields = nil
     editor.Scr.Crow, editor.Scr.Ccol = 1, 1
     TitleSave()
-    Writes("\x1b[?1049h\x1b[0;", editor.Scr.Bg, "m\x1b[2J")
+    // (the screen cleared once on the alternate screen: the shell's is
+    // kept, shown again at the end)
+    Writes("\x1b[?1049h")
+    Getsize()
     Writes("\x1b[?2004h")
     SetMouse(true)
     Flush()

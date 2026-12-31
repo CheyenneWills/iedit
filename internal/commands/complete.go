@@ -121,6 +121,9 @@ func completePad(text string, off int) string {
 // Complete: the COMPLETE attention -- complete the file name before the
 // cursor on view v's command line (text, the cursor on character off).
 func Complete(v *editor.View, text string, off int) {
+    if off < 1 {
+        return
+    }
     // (worked on in UTF-8, as the file names are; the line is in the
     // file's own character set)
     text = completePad(text, off)

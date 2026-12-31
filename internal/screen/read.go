@@ -335,15 +335,13 @@ func scrOtherKey(k string) string {
     // (ESC or an unknown or typed character)
     switch {
     case k == "ESC": // (fixed)
-        // on the command line: clear it (a step Ctrl-Z takes back);
-        // in the file area: RESET ALL
+        // on the command line: clear it (Ctrl-Z takes back only the
+        // file area's typing); in the file area: RESET ALL
         if f, _, ok := scrInputField(); ok && f.Id.Kind == editor.FkCmd && f.Scroll {
             if f.Val != "" {
-                u := scrUndoBegin("")
                 f.Val = ""
                 f.Mdt = true
                 scrScrollTo(f, 1)
-                scrUndoEnd(u)
             }
         } else if h := scrCursorArea(); h != nil && (h.Area == "TEXT" || h.Area == "PREFIX") {
             return "RESETALL"

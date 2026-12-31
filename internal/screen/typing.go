@@ -365,8 +365,18 @@ func scrBackspace() {
         }
         return
     }
-    if _, off, ok := scrInputField(); ok && off > 1 {
+    f, off, ok := scrInputField()
+    var p *editor.Field
+    if ok && off == 1 && !f.Fixed {
+        p = scrChainPrev(f)
+    }
+    if ok && off > 1 {
         editor.Scr.Ccol--
+        scrDelete()
+    } else if p != nil {
+        // (at the start of a line's next row: the character before it,
+        // at the end of the row above)
+        editor.Scr.Crow, editor.Scr.Ccol = p.Row, p.Col+p.Len-1
         scrDelete()
     } else {
         scrMove(0, -1)

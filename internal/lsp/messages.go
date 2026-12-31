@@ -84,11 +84,13 @@ func lspRequest(s *Server, meth string, params interface{}, ms int) (interface{}
             return r["result"], true
         }
         if s.State == "dead" {
+            Lsp.lastError = s.Conf.Name + " has stopped"
             return nil, false
         }
         left := int64(ms) - (screen.KeysMsnow() - t0)
         if left <= 0 {
             Lsp.lastError = "no answer from " + s.Conf.Name
+            lspGiveUp(s, id)
             return nil, false
         }
         if s.peek != nil || s.eof {
@@ -116,6 +118,7 @@ func lspRequest(s *Server, meth string, params interface{}, ms int) (interface{}
                 if screen.IsPa1Key(k) {
                     t.Stop()
                     Lsp.lastError = "interrupted"
+                    lspGiveUp(s, id)
                     return nil, false
                 }
                 screen.Kbd.Typeahead = append(screen.Kbd.Typeahead, k)
@@ -180,10 +183,19 @@ func lspReceive(s *Server) bool {
     } else if o, ok := s.Occreqs[id]; isInt && ok {
         delete(s.Occreqs, id)
         OccResult(s, o.fd, o.ver, x)
+    } else if isInt && Lsp.gaveUp[AnsKey{s, id}] {
+        delete(Lsp.gaveUp, AnsKey{s, id}) // (not waited for now)
     } else if isInt {
         Lsp.Answers[AnsKey{s, id}] = x
     }
     return true
+}
+
+// lspGiveUp: request id to server s is no longer waited for -- the
+// server asked to stop, its answer let go when it comes.
+func lspGiveUp(s *Server, id int) {
+    Lsp.gaveUp[AnsKey{s, id}] = true
+    lspSendNote(s, "$/cancelRequest", Tbl("id", id))
 }
 
 // AnsKey is an answer's server and request number.
@@ -353,6 +365,9 @@ func lspFirstPara(s string) string {
 
 // Diags is the diagnostics ds for file fd, sorted by line.
 func Diags(s *Server, fd *editor.FData, ds utils.JArr) []*editor.LDiag {
+    if len(fd.Views) == 0 {
+        return nil
+    }
     v := fd.Views[0]
     var out []*editor.LDiag
     for _, d := range ds {

@@ -25,6 +25,9 @@ var IndentCol func(v *View, l int) int
 // IndentStep is syntax.IndentStep.
 var IndentStep func(v *View, l int) int
 
+// OutShutdown is screen.OutShutdown.
+var OutShutdown func()
+
 // LspRenamed is lsp.Renamed.
 var LspRenamed func(fd *FData)
 
@@ -36,3 +39,6 @@ var LspSaved func(v *View)
 
 // SetSyntax is commands.SetSyntax.
 var SetSyntax func(v *View, s string) (string, bool)
+
+// RemoteShutdown is remote.Shutdown.
+var RemoteShutdown func()

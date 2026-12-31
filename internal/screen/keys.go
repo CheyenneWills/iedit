@@ -481,6 +481,10 @@ func ReadkeyTty() string {
                 p := 0
                 if sc.Match("M") {
                     p = 1
+                } else if !sc.Match("m") || x < 1 || y < 1 {
+                    // (cut short: no event at row 0, column 0)
+                    Kbd.Unknown = "\x1b" + seq
+                    return "UNKNOWN"
                 }
                 Kbd.Mouse = [4]int{b, x, y, p}
                 return "MOUSE"
@@ -515,6 +519,12 @@ func ReadkeyTty() string {
         if c == "\r" || c == "\n" {
             return "A-ENTER"
         }
+        if c[0] >= 0x80 {
+            // (Alt with a character not ASCII: no key's name -- its other
+            // bytes read, not typed)
+            Kbd.Unknown = "\x1b" + utf8Rest(c)
+            return "UNKNOWN"
+        }
         return "A-" + utils.Upper(c)
     }
     if c == "\x00" {
@@ -523,6 +533,12 @@ func ReadkeyTty() string {
     if c[0] < 32 {
         return "C-" + string([]byte{c[0] + 64})
     }
+    return utf8Rest(c)
+}
+
+// utf8Rest is character c, the lead byte read, with the rest of its bytes
+// as they come (those that do).
+func utf8Rest(c string) string {
     if c[0] >= 0xC2 && c[0] <= 0xF4 {
         n := 1
         if c[0] >= 0xF0 {

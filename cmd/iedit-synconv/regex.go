@@ -503,6 +503,9 @@ func (p *rparser) escChar() (*cset, []byte, error) {
         for j < len(p.s) && j < p.i+2 && hexSet[p.s[j]] {
             j++
         }
+        if j == p.i {
+            return nil, nil, unsupported("\\x with no digits") // (not a NUL)
+        }
         n, _ := strconv.ParseUint(p.s[p.i:j], 16, 8)
         p.i = j
         if n > 127 {

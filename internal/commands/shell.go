@@ -201,8 +201,10 @@ func KeyMeaning(v *editor.View, k string) string {
             return "as " + p + ": " + KeyMeaning(v, p)
         }
     }
+    // (in the order a key press looks: a function given it, a command,
+    // then its own function)
     f, ok := screen.KeymapOf(v).Fn[k]
-    if !ok {
+    if _, c := screen.KeymapOf(v).Cmd[k]; !ok && !c {
         f, ok = screen.KeyBuiltin[k] // (its own)
     }
     if ok {

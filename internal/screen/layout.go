@@ -677,12 +677,14 @@ func (p *layoutState) bandFields() {
     if p.gs != "" {
         if c := editor.ColorsOf(v)["GUTTER"]; c != nil && c.Bg != "" {
             a := editor.AreaAttr(v, "GUTTER", true)
+            done := map[[2]int]bool{} // (each place once: a row has a prefix and text)
             for _, f := range append([]*editor.Field(nil), p.fl...) {
                 if f.Id.Kind == editor.FkPrefix || f.Id.Kind == editor.FkData && f.Col == p.dcol {
                     for _, col := range []int{p.diagcol, p.gitcol, p.foldcol} {
                         // (the diagnostics' column is the gutter's only
                         // when it is not the gap's)
-                        if col >= 1 && col <= p.C && !(col == p.diagcol && col == p.gapcol) {
+                        if col >= 1 && col <= p.C && !(col == p.diagcol && col == p.gapcol) && !done[[2]int{f.Row, col}] {
+                            done[[2]int{f.Row, col}] = true
                             p.fl = append(p.fl, editor.NewField(editor.Fid(editor.FkGutter), f.Row, col, 1, true, a, " "))
                         }
                     }
@@ -848,7 +850,12 @@ func (p *layoutState) statusFields() {
                 t = "Macro ... > " + strings.Join(names, " > ")
             }
             if len(t) > w && w > 3 {
-                t = "..." + t[len(t)-(w-3):]
+                // (cut at a character's start: the names are UTF-8)
+                i := len(t) - (w - 3)
+                for i < len(t) && t[i]&0xC0 == 0x80 {
+                    i++
+                }
+                t = "..." + t[i:]
             }
             if len(t) <= w {
                 // (the names are UTF-8: shown through the UI's codec)

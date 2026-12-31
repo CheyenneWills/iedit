@@ -70,6 +70,7 @@ func SetMask(v *editor.View, s string) (string, bool) {
         v.Mask = sc.TabEnd()
         return editor.Succeed()
     }
+    sc.Blanks()
     if !sc.AtEnd() {
         return editor.BadOperand(v, utils.TrimBoth(s))
     }
@@ -308,6 +309,9 @@ func SetScope(v *editor.View, s string) (string, bool) {
     return editor.BadOperand(v, s)
 }
 
+// wordEnds: does a word end where rest starts -- at its end, or a blank?
+func wordEnds(rest string) bool { return rest == "" || rest[0] == ' ' || rest[0] == '\t' }
+
 // setKey: KEY name [function] | KEY name COMMAND [mode] text.
 // setKeydef: KEYDEF name [BEFORE|AFTER|ONLY|IGNORE] c commands -- key
 // name runs the commands, separated by character c whatever LINEND is;
@@ -431,7 +435,8 @@ func SetKey(v *editor.View, s string) (string, bool) {
         k := screen.CanonKeyName(utils.Upper(sc.UptoOrEnd(utils.CsBlank)))
         sc.Blanks()
         f, _ := sc.Many(utils.CsLetters)
-        if utils.Upper(f) == "COMMAND" {
+        // (COMMAND a word of its own: COMMAND/x is no function's name)
+        if utils.Upper(f) == "COMMAND" && wordEnds(sc.Rest()) {
             sc.Blanks()
             mode := keyModeWord(sc)
             cmd := sc.TabEnd()
@@ -609,7 +614,7 @@ func SetPrefix(v *editor.View, s string) (string, bool) {
     if utils.Abbrev(a, "NULLS", 1) {
         a = "NULLS"
     }
-    if !(a == "ON" || a == "OFF" || a == "NULLS") || len(w) > 2 {
+    if !(a == "ON" || a == "OFF" || a == "NULLS") || len(w) > 2 || (a == "OFF" && len(w) > 1) {
         return editor.BadOperand(v, s)
     }
     if a == "OFF" {
@@ -807,7 +812,8 @@ func SetLinend(v *editor.View, s string) (string, bool) {
 // SetRegex: REGex ON|OFF [char].
 func SetRegex(v *editor.View, s string) (string, bool) {
     return setOnChar(v, s, &v.Rxchar, "`", func(c string) string {
-        if utils.Cs(" +-:.*~^&|\xAC").Union(utils.CsDigits).Has(c[0]) {
+        // (nor \, the expressions' own escape)
+        if utils.Cs(" +-:.*~^&|\xAC\\").Union(utils.CsDigits).Has(c[0]) {
             return "Invalid regular expression character: " + c
         }
         return ""
@@ -953,7 +959,7 @@ func SetMouse(v *editor.View, s string) (string, bool) {
     rest := sc.TabEnd()
     sr := utils.Scan(rest)
     f, _ := sr.Many(utils.CsLetters)
-    if utils.Upper(f) == "KEYDEF" {
+    if utils.Upper(f) == "KEYDEF" && wordEnds(sr.Rest()) {
         return SetKeydef(v, canon+" "+sr.TabEnd())
     }
     return SetKey(v, canon+" "+rest)
@@ -1303,7 +1309,7 @@ func SetSynonym(v *editor.View, s string) (string, bool) {
     sc.Blanks()
     a, _ := sc.Many(utils.CsLetters)
     a = utils.Upper(a)
-    if sc.AtEnd() && (a == "ON" || a == "OFF") {
+    if utils.Trim(sc.Rest()) == "" && (a == "ON" || a == "OFF") {
         v.SynonymOff = a == "OFF"
         return editor.Succeed()
     }
@@ -1364,7 +1370,7 @@ func SetSynonym(v *editor.View, s string) (string, bool) {
     return editor.Succeed()
 }
 
-// SetBackup: BACKup ON [suffix] | OFF.
+// SetBackup: BACKUp ON [suffix] | OFF.
 func SetBackup(v *editor.View, s string) (string, bool) {
     w := editor.WordList(s)
     if len(w) > 0 {

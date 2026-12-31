@@ -10,6 +10,9 @@ import (
 
 // CmdRecover: RECover [n|*].
 func CmdRecover(v *editor.View, s string) (string, bool) {
+    if editor.RefuseReadonly(v) {
+        return editor.Failed()
+    }
     s = utils.TrimBoth(s)
     var n int
     if s == "" {
@@ -55,7 +58,7 @@ func CmdRedo(v *editor.View, s string) (string, bool) {
 
 // CmdChange: CHANGE /old/new/ [target [n [m]]] -- old changed to new in the
 // target's lines (n times on each, from the m-th; * for all), within the
-// zone, as CASE, ARBCHAR and regular expressions have it.
+// zone, as CASE and ARBCHAR have it.
 func CmdChange(v *editor.View, s string) (string, bool) {
     pc, ok := editor.ParseChange(v, s)
     if !ok {

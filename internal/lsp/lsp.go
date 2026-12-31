@@ -87,23 +87,27 @@ type OccReq struct {
 // lspState is what the language servers' client keeps: SET LSP, the
 // servers running, the answers to requests (by server: each numbers its
 // requests from 1), the view of the last LSP command (where a server's
-// edits go), the completions or fixes being chosen from, SET
-// OCCURRENCES OFF, and the last error (for the next LSP command to say).
+// edits go), the completions or fixes being chosen from, the view whose
+// messages are the current line's diagnostics, SET SEMANTIC and SET
+// OCCURRENCES OFF, and the last error (for the next LSP command to say);
+// the requests no longer waited for, whose answers are let go.
 type lspState struct {
     On        bool
     Servers   []*Server
     Answers   map[AnsKey]utils.JObj
+    gaveUp    map[AnsKey]bool
     View      *editor.View
     Items     utils.JArr
     occOff    bool
     lastError string
 }
 
-var Lsp = lspState{Answers: map[AnsKey]utils.JObj{}}
+var Lsp = lspState{Answers: map[AnsKey]utils.JObj{}, gaveUp: map[AnsKey]bool{}}
 
 func Init() {
     Lsp.Servers = nil
     Lsp.Answers = map[AnsKey]utils.JObj{}
+    Lsp.gaveUp = map[AnsKey]bool{}
     screen.Kbd.Poll = lspPoll
 }
 
@@ -139,6 +143,10 @@ func isTrue(x interface{}) bool { b, ok := x.(utils.JBool); return ok && bool(b)
 
 // isFalse: is x JSON false?
 func isFalse(x interface{}) bool { b, ok := x.(utils.JBool); return ok && !bool(b) }
+
+// Has: does capability x say the server has it -- there, and not
+// false (a server may say "renameProvider": false)?
+func Has(x interface{}) bool { return x != nil && !isFalse(x) }
 
 func init() { screen.LspLineMsgs = LineMsgs }
 

@@ -34,6 +34,7 @@ import (
     "regexp"
     "runtime/debug"
     "strings"
+    "syscall"
 
     "iedit/internal/utils"
 )
@@ -152,14 +153,18 @@ func ConfigPath() []string {
 }
 
 // SysConfDir is the system's configuration directory, /etc/iedit, if it
-// is there -- and only if no one but its owner can write to it: what is
-// in it can run commands, for every user, unasked.  Not with -nosys.
+// is there -- and only if no one but its owner can write to it, and its
+// owner is root (or the user running the editor): what is in it can run
+// commands, for every user, unasked.  Not with -nosys.
 func SysConfDir() (string, bool) {
     if Nosys {
         return "", false
     }
     fi, err := os.Stat(SysConfDirX)
     if err != nil || !fi.IsDir() || fi.Mode().Perm()&0o022 != 0 {
+        return "", false
+    }
+    if st, ok := fi.Sys().(*syscall.Stat_t); !ok || (st.Uid != 0 && int(st.Uid) != os.Getuid()) {
         return "", false
     }
     return SysConfDirX, true

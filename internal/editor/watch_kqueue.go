@@ -30,9 +30,9 @@ type kqOpen struct {
     dev, ino uint64
 }
 
-// fsOS is what kqueue's watcher keeps: its descriptor, the files open
+// FsOS is what kqueue's watcher keeps: its descriptor, the files open
 // for it (by path; a directory's ends in /), and whether it has started.
-var fsOS = struct {
+var FsOS = struct {
     fd      int
     files   map[string]*kqOpen
     started bool
@@ -40,19 +40,19 @@ var fsOS = struct {
 
 // FsStart starts watching (if the system can).
 func FsStart() {
-    if fsOS.started {
+    if FsOS.started {
         return
     }
-    fsOS.started = true
+    FsOS.started = true
     fd, err := unix.Kqueue()
     if err != nil {
         return
     }
     unix.CloseOnExec(fd)
-    fsOS.fd = fd
-    Watcher.mu.Lock()
+    FsOS.fd = fd
+    Watcher.Mu.Lock()
     Watcher.On = true
-    Watcher.mu.Unlock()
+    Watcher.Mu.Unlock()
     go fsReader()
 }
 
@@ -61,7 +61,7 @@ func fsReader() {
     defer CrashGuard()
     events := make([]unix.Kevent_t, 64)
     for {
-        n, err := unix.Kevent(fsOS.fd, nil, events, nil)
+        n, err := unix.Kevent(FsOS.fd, nil, events, nil)
         if err != nil {
             if err == unix.EINTR {
                 continue
@@ -83,7 +83,7 @@ func kqWatch(path string, notes uint32) bool {
         kqForget(path)
         return false
     }
-    if o := fsOS.files[path]; o != nil {
+    if o := FsOS.files[path]; o != nil {
         if o.dev == uint64(st.Dev) && o.ino == uint64(st.Ino) {
             return true
         }
@@ -106,7 +106,7 @@ func kqWatch(path string, notes uint32) bool {
     ev.Fflags = notes
     for {
         // (a signal -- a resize -- can interrupt it: asked again)
-        _, err = unix.Kevent(fsOS.fd, []unix.Kevent_t{ev}, nil, nil)
+        _, err = unix.Kevent(FsOS.fd, []unix.Kevent_t{ev}, nil, nil)
         if err != unix.EINTR {
             break
         }
@@ -115,24 +115,24 @@ func kqWatch(path string, notes uint32) bool {
         unix.Close(fd)
         return false
     }
-    fsOS.files[path] = &kqOpen{fd, uint64(st.Dev), uint64(st.Ino)}
+    FsOS.files[path] = &kqOpen{fd, uint64(st.Dev), uint64(st.Ino)}
     return true
 }
 
 // kqForget stops watching path (closing it takes its event away).
 func kqForget(path string) {
-    if o := fsOS.files[path]; o != nil {
+    if o := FsOS.files[path]; o != nil {
         unix.Close(o.fd)
-        delete(fsOS.files, path)
+        delete(FsOS.files, path)
     }
 }
 
 // FsWatchDirs watches the directories in want, and the names given in
 // them (and no others).
 func FsWatchDirs(want map[string]map[string]bool) {
-    Watcher.mu.Lock()
-    defer Watcher.mu.Unlock()
-    if fsOS.fd < 0 {
+    Watcher.Mu.Lock()
+    defer Watcher.Mu.Unlock()
+    if FsOS.fd < 0 {
         return
     }
     keep := map[string]bool{}
@@ -150,7 +150,7 @@ func FsWatchDirs(want map[string]map[string]bool) {
             }
         }
     }
-    for p := range fsOS.files {
+    for p := range FsOS.files {
         if !keep[p] {
             kqForget(p)
         }

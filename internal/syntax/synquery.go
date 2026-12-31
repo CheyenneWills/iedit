@@ -80,7 +80,7 @@ func RuleAt(v *editor.View, l, c int) []string {
                 if m.r.cls.kw.fold {
                     w = utils.Lower(w)
                 }
-                if _, ok := m.r.cls.kw.words[w]; ok {
+                if _, ok := m.r.cls.kw.Words[w]; ok {
                     how = "a keyword"
                 } else {
                     how = "not a keyword"

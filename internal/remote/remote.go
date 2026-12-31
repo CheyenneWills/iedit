@@ -50,6 +50,7 @@ import (
     "iedit/internal/commands"
     "iedit/internal/editor"
     "iedit/internal/screen"
+    "iedit/internal/utils"
 )
 
 // Dir is the directory of the editors' sockets: created private to
@@ -189,7 +190,7 @@ func Service(v *editor.View) {
         for _, sp := range req.Specs {
             // (shown as the editor's own names would be: relative to
             // where it started, when under it)
-            if rel, err := filepath.Rel(editor.Remote.Start, sp.Name); err == nil && !strings.HasPrefix(rel, "..") {
+            if rel, err := filepath.Rel(editor.Remote.Start, sp.Name); err == nil && !utils.RelOutside(rel) {
                 sp.Name = rel
             }
             specs = append(specs, sp)
@@ -475,3 +476,5 @@ func init() { screen.RemoteDir = Dir }
 func init() { screen.RemoteDone = Done }
 
 func init() { screen.RemoteProject = Project }
+
+func init() { editor.RemoteShutdown = Shutdown }

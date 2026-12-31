@@ -102,14 +102,18 @@ func (g *Grammar) resolveExternal(where string, load Loader, find ScopeFinder, e
                 }
                 for _, l := range [][]string{it.Push, it.Set, it.Branch} {
                     for i, t := range l {
+                        // (skipped: the reference taken out, so the next
+                        // pass does not find it again)
                         if isExternal(t) && whole(t) {
                             it.Skip = "it goes into another language (" + t + "): -embed brings it in"
+                            l[i] = ""
                             changed = true
                             continue
                         }
                         if isExternal(t) {
                             if n, err := im.context(t); err != nil {
                                 it.Skip = t + ": " + err.Error()
+                                l[i] = ""
                             } else {
                                 l[i] = n
                             }

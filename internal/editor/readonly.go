@@ -35,3 +35,14 @@ func RoRestore(m map[*FData][2]int) {
         }
     }
 }
+
+// RefuseReadonly: is view v's file read-only?  Said, if so.  For the
+// commands that would add or move lines and go on with them: they refuse
+// before they start, not part way.
+func RefuseReadonly(v *View) bool {
+    if !v.Fd.Readonly {
+        return false
+    }
+    Emsg(v, RoMessage)
+    return true
+}

@@ -55,7 +55,12 @@ files = ieproject.project_files(root)
 # the patterns: a part of the path, a wildcard, or !either to leave out
 want, drop = [], []
 for w in args.split():
-    (drop if w.startswith("!") else want).append(w.lstrip("!"))
+    # (one ! taken off; ! alone is nothing to leave out, not every file)
+    if w.startswith("!"):
+        if w[1:]:
+            drop.append(w[1:])
+    else:
+        want.append(w)
 
 
 def matches(path, pat):

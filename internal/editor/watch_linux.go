@@ -17,30 +17,30 @@ const fsEvents = syscall.IN_CLOSE_WRITE | syscall.IN_MOVED_TO | syscall.IN_CREAT
     syscall.IN_DELETE | syscall.IN_MOVED_FROM | syscall.IN_ATTRIB |
     syscall.IN_DELETE_SELF | syscall.IN_MOVE_SELF
 
-// fsOS is what inotify's watcher keeps: its descriptor, each directory's
+// FsOS is what inotify's watcher keeps: its descriptor, each directory's
 // watch descriptor, the names wanted in each, and whether it has
 // started.
-var fsOS = struct {
+var FsOS = struct {
     fd      int
-    watch   map[string]int
-    names   map[int]map[string]bool
+    Watch   map[string]int
+    Names   map[int]map[string]bool
     started bool
-}{fd: -1, watch: map[string]int{}, names: map[int]map[string]bool{}}
+}{fd: -1, Watch: map[string]int{}, Names: map[int]map[string]bool{}}
 
 // FsStart starts watching (if the system can).
 func FsStart() {
-    if fsOS.started {
+    if FsOS.started {
         return
     }
-    fsOS.started = true
+    FsOS.started = true
     fd, err := syscall.InotifyInit1(syscall.IN_CLOEXEC)
     if err != nil {
         return
     }
-    fsOS.fd = fd
-    Watcher.mu.Lock()
+    FsOS.fd = fd
+    Watcher.Mu.Lock()
     Watcher.On = true
-    Watcher.mu.Unlock()
+    Watcher.Mu.Unlock()
     go fsReader()
 }
 
@@ -50,7 +50,7 @@ func fsReader() {
     defer CrashGuard()
     buf := make([]byte, 64*1024)
     for {
-        n, err := syscall.Read(fsOS.fd, buf)
+        n, err := syscall.Read(FsOS.fd, buf)
         if err != nil {
             if err == syscall.EINTR {
                 continue
@@ -75,11 +75,11 @@ func fsReader() {
             for len(name) > 0 && name[len(name)-1] == 0 {
                 name = name[:len(name)-1]
             }
-            Watcher.mu.Lock()
-            if fsOS.names[wd][string(name)] {
+            Watcher.Mu.Lock()
+            if FsOS.Names[wd][string(name)] {
                 wake = true
             }
-            Watcher.mu.Unlock()
+            Watcher.Mu.Unlock()
             off += syscall.SizeofInotifyEvent + l
         }
         if wake {
@@ -99,17 +99,22 @@ func fsLost(wd int, mask uint32) bool {
     if mask&(syscall.IN_IGNORED|syscall.IN_DELETE_SELF|syscall.IN_MOVE_SELF) == 0 {
         return false
     }
-    Watcher.mu.Lock()
-    defer Watcher.mu.Unlock()
-    for d, w := range fsOS.watch {
+    Watcher.Mu.Lock()
+    defer Watcher.Mu.Unlock()
+    // (every name the directory is watched by)
+    found := false
+    for d, w := range FsOS.Watch {
         if w == wd {
-            if mask&syscall.IN_IGNORED == 0 {
-                syscall.InotifyRmWatch(fsOS.fd, uint32(wd))
-            }
-            delete(fsOS.watch, d)
-            delete(fsOS.names, wd)
-            return true
+            delete(FsOS.Watch, d)
+            found = true
         }
+    }
+    if found {
+        if mask&syscall.IN_IGNORED == 0 {
+            syscall.InotifyRmWatch(FsOS.fd, uint32(wd))
+        }
+        delete(FsOS.Names, wd)
+        return true
     }
     return mask&syscall.IN_IGNORED == 0
 }
@@ -117,25 +122,40 @@ func fsLost(wd int, mask uint32) bool {
 // FsWatchDirs watches the directories in want for the names given (and
 // no others).
 func FsWatchDirs(want map[string]map[string]bool) {
-    Watcher.mu.Lock()
-    defer Watcher.mu.Unlock()
-    for d, wd := range fsOS.watch {
+    Watcher.Mu.Lock()
+    defer Watcher.Mu.Unlock()
+    // (one directory by two names -- a link, a git directory -- is one
+    // watch: its names merged, and it removed only when neither is left)
+    for d, wd := range FsOS.Watch {
         if want[d] == nil {
-            syscall.InotifyRmWatch(fsOS.fd, uint32(wd))
-            delete(fsOS.watch, d)
-            delete(fsOS.names, wd)
+            delete(FsOS.Watch, d)
+            still := false
+            for _, w := range FsOS.Watch {
+                still = still || w == wd
+            }
+            if !still {
+                syscall.InotifyRmWatch(FsOS.fd, uint32(wd))
+                delete(FsOS.Names, wd)
+            }
         }
     }
+    merged := map[int]map[string]bool{}
     for d, names := range want {
-        wd, ok := fsOS.watch[d]
+        wd, ok := FsOS.Watch[d]
         if !ok {
-            w, err := syscall.InotifyAddWatch(fsOS.fd, d, fsEvents)
+            w, err := syscall.InotifyAddWatch(FsOS.fd, d, fsEvents)
             if err != nil {
                 continue
             }
             wd = w
-            fsOS.watch[d] = wd
+            FsOS.Watch[d] = wd
         }
-        fsOS.names[wd] = names
+        if merged[wd] == nil {
+            merged[wd] = map[string]bool{}
+        }
+        for n := range names {
+            merged[wd][n] = true
+        }
+        FsOS.Names[wd] = merged[wd]
     }
 }

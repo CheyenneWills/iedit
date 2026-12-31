@@ -122,7 +122,11 @@ func putLines(v *editor.View, s string, del bool) (string, bool) {
                 return editor.EmsgUTF8(v, "Error writing '"+name+"'"+editor.ErrnoText(err))
             }
         }
-        f.Close()
+        // (a write that fails only at the close fails: PUTD deletes the
+        // lines after)
+        if err := f.Close(); err != nil {
+            return editor.EmsgUTF8(v, "Error writing '"+name+"'"+editor.ErrnoText(err))
+        }
     } else {
         PutBuffer = []string{}
         for _, l := range lines {
@@ -159,6 +163,9 @@ func putLines(v *editor.View, s string, del bool) (string, bool) {
 
 // CmdGet: GET [fileid [first [count|*]]].
 func CmdGet(v *editor.View, s string) (string, bool) {
+    if editor.RefuseReadonly(v) {
+        return editor.Failed()
+    }
     sc := utils.Scan(s)
     sc.Blanks()
     quoted := !sc.AtEnd() && (sc.Peek() == '\'' || sc.Peek() == '"')

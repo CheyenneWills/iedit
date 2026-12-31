@@ -15,6 +15,7 @@ package fuzzy
 import (
     "bytes"
     "context"
+    "io"
     "os"
     "os/exec"
     "sort"
@@ -315,7 +316,7 @@ func fuzzyChoose(s, root string) (string, []editor.FileSpec, bool) {
         }
         r = Fz.Root + r
         cwd, _ := os.Getwd()
-        cwd += "/"
+        cwd = strings.TrimSuffix(cwd, "/") + "/" // (not // at the root)
         if strings.HasPrefix(r, cwd) {
             return r[len(cwd):], nil, true
         }
@@ -344,7 +345,7 @@ func fuzzyParent(root string) string {
 // directory.
 func fuzzyRel(d string) string {
     cwd, _ := os.Getwd()
-    cwd += "/"
+    cwd = strings.TrimSuffix(cwd, "/") + "/" // (not // at the root)
     if d == cwd {
         return ""
     }
@@ -479,9 +480,7 @@ func fuzzyText(l []string) []string {
             defer wg.Done()
             defer editor.CrashGuard()
             for i := range next {
-                fi, err := os.Stat(Fz.Root + l[i])
-                // (plain files only: opening a FIFO would wait for ever)
-                ok[i] = err == nil && fi.Mode().IsRegular() && !fuzzyBinary(Fz.Root+l[i])
+                ok[i] = !Binary(Fz.Root + l[i])
             }
         }()
     }
@@ -574,15 +573,24 @@ func Pattern(p, path, name string) bool {
     return GlobMatch(p, name)
 }
 
-// fuzzyBinary: does the file at path look binary?
-func fuzzyBinary(path string) bool {
-    f, err := os.Open(path)
+// Binary: does the file at path look binary -- or is it not a plain
+// file, or not readable?
+func Binary(path string) bool {
+    // (opened without waiting, and looked at once open: a FIFO, even one
+    // put there since, would wait for ever)
+    f, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NONBLOCK, 0)
     if err != nil {
         return true
     }
+    defer f.Close()
+    if fi, err := f.Stat(); err != nil || !fi.Mode().IsRegular() {
+        return true
+    }
     b := make([]byte, 1024)
-    n, _ := f.Read(b)
-    f.Close()
+    n, err := f.Read(b)
+    if err != nil && n == 0 && err != io.EOF {
+        return true
+    }
     return bytes.IndexByte(b[:n], 0) >= 0
 }
 
@@ -667,16 +675,40 @@ func fuzzyParentItem() (screen.PickItem, bool) {
 // Wildcards
 
 // GlobMatch: does s match wildcard pattern p?
-func GlobMatch(p, s string) bool { return globScan(p, s, 0) }
+func GlobMatch(p, s string) bool {
+    g := globber{p: p, s: s, seen: map[[2]int]bool{}}
+    return g.scan(0, 0)
+}
 
-// globScan: does wildcard pattern p match all of s[i:]?
-func globScan(p, s string, i int) bool {
+// globber matches wildcard pattern p against s, remembering the places
+// (pattern, string) found not to match: each * tries every place after
+// it, and without that, *a*a*a... would try them all again and again.
+type globber struct {
+    p, s string
+    seen map[[2]int]bool
+}
+
+// scan: does the pattern from k match all of s from i?
+func (g *globber) scan(k, i int) bool {
+    key := [2]int{k, i}
+    if g.seen[key] {
+        return false
+    }
+    ok := g.scan1(k, i)
+    if !ok {
+        g.seen[key] = true
+    }
+    return ok
+}
+
+func (g *globber) scan1(k, i int) bool {
+    p, s := g.p[k:], g.s
     if p == "" {
         return i == len(s)
     }
     if strings.HasPrefix(p, "**") {
         for j := i; j <= len(s); j++ {
-            if globScan(p[2:], s, j) {
+            if g.scan(k+2, j) {
                 return true
             }
         }
@@ -685,33 +717,30 @@ func globScan(p, s string, i int) bool {
     switch p[0] {
     case '*':
         end := len(s)
-        if k := strings.IndexByte(s[i:], '/'); k >= 0 {
-            end = i + k
+        if n := strings.IndexByte(s[i:], '/'); n >= 0 {
+            end = i + n
         }
         for j := i; j <= end; j++ {
-            if globScan(p[1:], s, j) {
+            if g.scan(k+1, j) {
                 return true
             }
         }
         return false
     case '?':
-        if i < len(s) && s[i] != '/' {
-            return globScan(p[1:], s, i+1)
-        }
-        return false
+        return i < len(s) && s[i] != '/' && g.scan(k+1, i+1)
     case '[':
-        if n := utils.Find("]", p, 3); n > 0 {
+        // (a ] first in the set, or after its ! or ^, is one of its
+        // characters; a set matches no /, as ? does not)
+        from := 3
+        if len(p) > 1 && (p[1] == '!' || p[1] == '^') {
+            from = 4
+        }
+        if n := utils.Find("]", p, from); n > 0 {
             set := globSet(p[1 : n-1])
-            if i < len(s) && set.Has(s[i]) {
-                return globScan(p[n:], s, i+1)
-            }
-            return false
+            return i < len(s) && s[i] != '/' && set.Has(s[i]) && g.scan(k+n, i+1)
         }
     }
-    if i < len(s) && s[i] == p[0] {
-        return globScan(p[1:], s, i+1)
-    }
-    return false
+    return i < len(s) && s[i] == p[0] && g.scan(k+1, i+1)
 }
 
 // globSet is the characters of a wildcard [set].

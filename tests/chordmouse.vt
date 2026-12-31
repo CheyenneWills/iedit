@@ -1,0 +1,22 @@
+# vt: -r 12 -c 60
+# covers: internal/screen/keys.go internal/screen/screen.go
+# setup: seq 1 20 > n.txt
+# edit: n.txt
+# Mouse buttons in key chords: A-S then the right button runs A-S,MOUSE3
+# (the button was ignored, the chord left waiting); the right button
+# starts MOUSE3,A-X, which A-X then runs.
+text set key a-s,mouse3 command down 3
+keys enter
+text set key mouse3,a-x command up 1
+keys enter
+keys a-s
+mouse right 5 20
+mouse right-release 5 20
+screen
+mouse right 5 20
+mouse right-release 5 20
+screen
+keys a-x
+screen
+text qquit
+keys enter

@@ -15,7 +15,7 @@ func CmdNfind(v *editor.View, s string) (string, bool)   { return findFamily(v, 
 func CmdNfindup(v *editor.View, s string) (string, bool) { return findFamily(v, s, -1, true) }
 
 // findFamily: FIND, FINDUP, NFIND and NFINDUP -- the next line (dir 1) or
-// the one before (-1) that begins with text at the zone's start (negate:
+// the one before (-1) that begins with text in column 1 (negate:
 // that does not); a blank in text matches any character.
 func findFamily(v *editor.View, text string, dir int, negate bool) (string, bool) {
     if text == "" {
@@ -210,6 +210,9 @@ func SchangeChange(v *editor.View) (string, bool) {
     if !(v.Aidpos != nil && v.Aidpos[0] == p.Line && v.Aidpos[1] == p.Col) {
         v.Sch = nil
         return editor.Emsg(v, "CHANGE not valid after cursor movement")
+    }
+    if v.Fd.Readonly {
+        return editor.Emsg(v, editor.RoMessage)
     }
     line := v.Lt(p.Line)
     r, ok := editor.StrFind(v, line, editor.StrTerm(p.S1), p.Col)

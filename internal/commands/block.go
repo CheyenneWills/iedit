@@ -434,6 +434,9 @@ func Osc52Seq(s string, tmux, screen bool) string {
 
 // BlockDelete deletes the block's text.
 func BlockDelete(v *editor.View, quiet bool) (string, bool) {
+    if editor.RefuseReadonly(v) {
+        return editor.Failed()
+    }
     e, ok := BlockEndsIn(v.Fd)
     if !ok {
         return editor.Emsg(v, "No marked block in this file")
@@ -476,6 +479,9 @@ func BlockDelete(v *editor.View, quiet bool) (string, bool) {
 
 // PasteLines puts lines (UTF-8) into the file at the cursor.
 func PasteLines(v *editor.View, kind string, lines []string, quiet bool) (string, bool) {
+    if editor.RefuseReadonly(v) {
+        return editor.Failed()
+    }
     LastPasted = nil
     var nw []string
     for _, x := range lines {
@@ -553,6 +559,9 @@ func PasteLines(v *editor.View, kind string, lines []string, quiet bool) (string
 
 // PasteBox puts the BOX lines nw in at the cursor.
 func PasteBox(v *editor.View, nw []string, quiet bool) (string, bool) {
+    if editor.RefuseReadonly(v) {
+        return editor.Failed()
+    }
     if len(nw) == 0 {
         return editor.Succeed()
     }
@@ -682,6 +691,9 @@ func BlockOperand(s string) (string, bool) {
 
 // BlockCopy: COPY BLOCK [RESET], MOVE BLOCK [RESET].
 func BlockCopy(v *editor.View, s, which string) (string, bool) {
+    if editor.RefuseReadonly(v) {
+        return editor.Failed()
+    }
     reset := false
     if s == "" {
     } else if utils.Abbrev(utils.Upper(s), "RESET", 5) {
@@ -705,7 +717,7 @@ func BlockCopy(v *editor.View, s, which string) (string, bool) {
     }
     if which == "MOVE" {
         if bv.Fd == v.Fd {
-            d, ok := blockDest(e, kind, v.Aidpos, len(lines))
+            d, ok := BlockDest(e, kind, v.Aidpos, len(lines))
             if !ok {
                 v.Aidpos = at
                 return editor.Emsg(v, "The cursor is in the block")
@@ -739,9 +751,9 @@ func BlockCopy(v *editor.View, s, which string) (string, bool) {
     return editor.Succeed()
 }
 
-// blockDest is where text put in at at goes once the block has been
+// BlockDest is where text put in at at goes once the block has been
 // deleted from the same file, or fails if at is inside the block.
-func blockDest(e [4]int, kind string, at []int, h int) ([]int, bool) {
+func BlockDest(e [4]int, kind string, at []int, h int) ([]int, bool) {
     l, c := at[0], at[1]
     switch kind {
     case "LINE":
@@ -760,6 +772,10 @@ func blockDest(e [4]int, kind string, at []int, h int) ([]int, bool) {
                 l -= e[2] - e[0]
             }
         } else {
+            // (an end at column 0: the whole of its line is the block's)
+            if e[3] == 0 {
+                e[3] = editor.MAX_COLUMN + 1
+            }
             if (l > e[0] || (l == e[0] && c > e[1])) && (l < e[2] || (l == e[2] && c <= e[3])) {
                 return nil, false
             }
@@ -876,6 +892,9 @@ func blockShift(v *editor.View, n int, dir string) (string, bool) {
 
 // CmdOverlaybox: OVERLAYBox.
 func CmdOverlaybox(v *editor.View, s string) (string, bool) {
+    if editor.RefuseReadonly(v) {
+        return editor.Failed()
+    }
     if utils.TrimBoth(s) != "" {
         return editor.BadOperand(v, s)
     }

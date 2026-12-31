@@ -121,7 +121,7 @@ func JsonDecode(s string) (interface{}, bool) { return JsonDecodeB(s, false) }
 // not UTF-8, as Python's surrogateescape does: macro.go).
 func JsonDecodeB(s string, bytes bool) (interface{}, bool) {
     sc := Scan(s)
-    x, ok := jsonValueB(sc, bytes)
+    x, ok := jsonValueB(sc, bytes, 0)
     if !ok {
         return nil, false
     }
@@ -132,11 +132,18 @@ func JsonDecodeB(s string, bytes bool) (interface{}, bool) {
     return x, true
 }
 
+// jsonMaxDepth is how deep JSON values may be nested.
+const jsonMaxDepth = 1000
+
 // jsonValueB scans one JSON value (object, array, string, number, true,
 // false or null) from sc; bytes: strings' \udcXX escapes are kept as the
 // raw bytes they stand for (as a macro sends text not in UTF-8).
-func jsonValueB(sc *Scanner, bytes bool) (interface{}, bool) {
+func jsonValueB(sc *Scanner, bytes bool, depth int) (interface{}, bool) {
     jsonSpace(sc)
+    // (nested so deep it is no message: refused, not a stack overflow)
+    if depth > jsonMaxDepth {
+        return nil, false
+    }
     if sc.Match("{") {
         x := JObj{}
         for {
@@ -152,7 +159,7 @@ func jsonValueB(sc *Scanner, bytes bool) (interface{}, bool) {
             if !sc.Match(":") {
                 return nil, false
             }
-            v, ok := jsonValueB(sc, bytes)
+            v, ok := jsonValueB(sc, bytes, depth+1)
             if !ok {
                 return nil, false
             }
@@ -174,7 +181,7 @@ func jsonValueB(sc *Scanner, bytes bool) (interface{}, bool) {
             if sc.Match("]") {
                 return x, true
             }
-            v, ok := jsonValueB(sc, bytes)
+            v, ok := jsonValueB(sc, bytes, depth+1)
             if !ok {
                 return nil, false
             }

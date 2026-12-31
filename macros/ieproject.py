@@ -223,7 +223,7 @@ def open_files(root):
             continue
         path = os.path.abspath(os.path.expanduser(m.group(1)))
         rel = os.path.relpath(path, root)
-        if not rel.startswith("..") and os.path.isfile(path):
+        if not outside(rel) and os.path.isfile(path):
             out.append((m.group(1), rel))
     return out
 
@@ -266,11 +266,17 @@ def search_open(name, text, ignore=False, regex=False):
     return out
 
 
+def outside(rel):
+    """Is relative path rel outside the directory it is from (.. or
+    ../...)?  A name ..foo is inside."""
+    return rel == os.pardir or rel.startswith(os.pardir + os.sep)
+
+
 def shown(path):
     """path as it is best shown: relative to the current directory if it
     is below it, else with ~ for the home directory."""
     rel = os.path.relpath(path)
-    if not rel.startswith(".."):
+    if not outside(rel):
         return rel
     home = os.path.expanduser("~")
     if path == home or path.startswith(home + os.sep):

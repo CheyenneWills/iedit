@@ -489,8 +489,10 @@ static int reply(int queue, char **line)
       else if (strcmp(key, "line") == 0 && line != NULL) {
          free(*line);
          *line = jstr(&n);
-         if (*line == NULL)
+         if (*line == NULL) {
+            jskip();            /* (not a string: passed over) */
             *line = need(strdup(""));
+         }
       }
       else
          jskip();
@@ -588,7 +590,8 @@ static int regina_probe(void)
    MAKERXSTRING(result, buf, sizeof buf);
    ok = RexxStart(0, NULL, "probe", in, "IEDITPROBE", RXCOMMAND, NULL,
                   &mrc, &result) == 0
-        && result.strlength == 1 && result.strptr[0] == '7';
+        && result.strptr != NULL && result.strlength == 1
+        && result.strptr[0] == '7';
    if (result.strptr != NULL && result.strptr != buf)
       RexxFreeMemory(result.strptr);
    if (in[1].strptr != NULL)
@@ -696,7 +699,8 @@ int main(int argc, char **argv)
    if (nul >= 0) {
       dup2(nul, 0);
       close(nul);
-   }
+   } else
+      close(0);   /* (never the editor's replies: no input at all) */
    dup2(2, 1);
 
    /* (the protocol's JSON form, from here on) */

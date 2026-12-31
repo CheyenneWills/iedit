@@ -447,16 +447,17 @@ func formatDropSpec(sp editor.FileSpec) string {
     return s
 }
 
-// utf8FitTail is the end of UTF-8 text s that fits in w columns (with ...
+// Utf8FitTail is the end of UTF-8 text s that fits in w columns (with ...
 // before it if cut), control characters left out.
-func utf8FitTail(s string, w int) string {
+func Utf8FitTail(s string, w int) string {
     if w <= 0 {
         return ""
     }
     var clean []rune
     for len(s) > 0 {
         r, sz := utf8.DecodeRuneInString(s)
-        if r == utf8.RuneError && sz == 1 || r < 32 || r == 127 {
+        // (C1 controls too: some terminals take U+009B as an escape)
+        if r == utf8.RuneError && sz == 1 || r < 32 || r >= 127 && r < 160 {
             clean = append(clean, '?')
         } else {
             clean = append(clean, r)
@@ -518,7 +519,7 @@ func DropDraw(specs []editor.FileSpec) {
             l = shown[i-1]
         }
         o.WriteString("\x1b[" + utils.Itoa(r0+i) + ";" + utils.Itoa(c0) + "H" + boxVL + " " +
-            utf8FitTail(l, w) + " " + boxVL)
+            Utf8FitTail(l, w) + " " + boxVL)
     }
     o.WriteString("\x1b[" + utils.Itoa(r0+h+1) + ";" + utils.Itoa(c0) + "H" + boxBL +
         OverlayRule(foot, w+2) + boxBR + "\x1b[0m")

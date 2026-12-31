@@ -4,6 +4,7 @@ import (
     "fmt"
     "strings"
     "testing"
+    "time"
 
     "iedit/internal/screen"
     "iedit/internal/testkit"
@@ -69,4 +70,30 @@ func TestOutParser(t *testing.T) {
     testkit.Check(t, "partial overwritten", show(*p.Snapshot()), "99%")
     p.Finish()
     testkit.Check(t, "finished", len(p.Done), 1)
+}
+
+// An escape sequence that never ends is dropped (its ESC and the byte
+// after it), not waited on forever; ESC [ n G goes no further than
+// outMaxCol.
+func TestOutParserUnended(t *testing.T) {
+    done := make(chan string, 1)
+    go func() {
+        p := &screen.OutParser{}
+        p.Feed([]byte("\x1b[" + strings.Repeat("1", 100) + "\n"))
+        p.Feed([]byte("\x1b]" + strings.Repeat("x", 5000) + "\n"))
+        r := ""
+        for _, l := range p.Done {
+            r += fmt.Sprint(len(l.Text), " ")
+        }
+        done <- r
+    }()
+    select {
+    case r := <-done:
+        testkit.Check(t, "unended CSI, OSC: the rest is text", r, "100 5000 ")
+    case <-time.After(2 * time.Second):
+        t.Fatal("feed did not finish")
+    }
+    p := &screen.OutParser{}
+    p.Feed([]byte("\x1b[999999999Gx\n"))
+    testkit.Check(t, "ESC [ n G capped", len(p.Done[0].Text), screen.OutMaxCol)
 }

@@ -6,7 +6,6 @@ package screen
 import (
     "sort"
     "strings"
-    "unsafe"
 
     "iedit/internal/editor"
     "iedit/internal/syntax"
@@ -195,7 +194,11 @@ func codecID(c *editor.Codec) string {
     if c == nil {
         return "&null"
     }
-    return strings.Join([]string{c.Kind, utils.Itoa(c.Nextb), ptrStr(unsafe.Pointer(c))}, ":")
+    // (a number of its own, not its address: a new codec where a freed
+    // one was is another; FF a character or not shows differently)
+    ff := "0"
+    if c.Ff {
+        ff = "1"
+    }
+    return strings.Join([]string{c.Kind, utils.Itoa(c.Nextb), utils.Itoa(c.Id), ff}, ":")
 }
-
-func ptrStr(p unsafe.Pointer) string { return utils.Itoa(int(uintptr(p))) }

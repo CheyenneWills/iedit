@@ -136,6 +136,11 @@ func Canonical(name string) string {
         return s
     }
     s := PathResolve(name)
+    // (kept from growing without end -- a pick list's thousands of names
+    // -- and, started again, a link changed since followed anew)
+    if len(CanonCache) >= 10000 {
+        CanonCache = map[string]string{}
+    }
     CanonCache[name] = s
     return s
 }

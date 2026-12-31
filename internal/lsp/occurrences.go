@@ -22,7 +22,7 @@ func OccAsk(v *editor.View, l, c int) {
         return
     }
     s := Of(fd)
-    if s.State != "ready" || s.Caps["documentHighlightProvider"] == nil || isFalse(s.Caps["documentHighlightProvider"]) {
+    if s.State != "ready" || !Has(s.Caps["documentHighlightProvider"]) {
         return
     }
     for _, f := range editor.Scr.Fields {
@@ -44,7 +44,7 @@ func OccAsk(v *editor.View, l, c int) {
 
 // OccResult: server s's answer: where the name is in file fd.
 func OccResult(s *Server, fd *editor.FData, ver int, x utils.JObj) {
-    if fd.LspDirty || ver != fd.LspVer || x["error"] != nil {
+    if fd.LspDirty || ver != fd.LspVer || x["error"] != nil || len(fd.Views) == 0 {
         return
     }
     v := fd.Views[0]

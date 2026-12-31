@@ -112,6 +112,12 @@ func EmergencyExit(why string, stack []byte) {
         if report != "" {
             fmt.Fprintln(os.Stderr, "iedit: report in "+report)
         }
+        // (the commands still running stopped, the --remote socket gone)
+        func() {
+            defer func() { recover() }()
+            OutShutdown()
+            RemoteShutdown()
+        }()
         os.Exit(2)
     })
 }
@@ -137,12 +143,15 @@ func EmergencyCopy(v *View) string {
     if !config.MakeDirs(d) {
         return ""
     }
+    // (written beside, then renamed: an earlier copy is not lost if
+    // writing this one fails)
     p := d + "/" + PathFileName(Canonical(v.Fname))
-    f, err := os.OpenFile(p, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
+    f, err := os.CreateTemp(d, ".copy-*")
     if err != nil {
         return ""
     }
-    if writeAndClose(v, f) != nil {
+    if writeAndClose(v, f) != nil || os.Rename(f.Name(), p) != nil {
+        os.Remove(f.Name())
         return ""
     }
     return p

@@ -94,7 +94,7 @@ test: iedit
 	tools/runtests.sh
 
 # the other systems make test checks the program builds for
-VET_TARGETS ?= darwin/arm64 darwin/amd64 freebsd/amd64 openbsd/amd64 netbsd/amd64
+VET_TARGETS ?= linux/arm64 linux/s390x darwin/arm64 darwin/amd64 freebsd/amd64 freebsd/arm64 openbsd/amd64 netbsd/amd64
 
 # each fuzz test in turn (make test runs only their seeds)
 FUZZTIME ?= 30s
@@ -144,7 +144,7 @@ uninstall:
 
 # A tree for GOOS/GOARCH -- bin/iedit (static: no C library needed),
 # share/iedit, share/doc/iedit, src/rexx -- in a tarball holding the tree
-# as iedit-VERSION and a link iedit to it: cd /opt; tar -xaf the tarball
+# as iedit-VERSION and a link iedit to it: cd /opt; tar -xzf the tarball
 # gives /opt/iedit-VERSION and /opt/iedit (which a later version's
 # tarball points at its own).  The program finds its files from where it
 # is, so the tree can go anywhere.  The REXX host is a C program: build

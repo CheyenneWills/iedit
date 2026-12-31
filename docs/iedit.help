@@ -473,7 +473,7 @@ SET OPTIONS
       (view) Write a copy after every n changes, in
       ~/.local/state/iedit/autosave (QUERY AUTOSAVE says where); SAVE
       and FILE remove it.
-  BACKup ON [suffix] | OFF
+  BACKUp ON [suffix] | OFF
       (file) On the first save, keep the file as it was first read,
       under its name with suffix added (default: .bak).
   BFSline NL|CRLF|CRNL|/string/

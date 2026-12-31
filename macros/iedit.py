@@ -86,7 +86,9 @@ def _reply():
 
 _out.write("PROTOCOL JSON\n")
 _out.flush()
-_reply()
+if _reply().get("rc") != 0:
+    # (an editor that does not take it: nothing else would work)
+    raise EditorGone("the editor did not take PROTOCOL JSON")
 
 
 def cmd(command):

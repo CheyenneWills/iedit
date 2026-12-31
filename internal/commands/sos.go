@@ -21,8 +21,9 @@ var ConsoleStack []string
 
 // ConsoleRun does the keys stacked, last first, in view v, each as when
 // pressed (pfRun) with what is on the command line; "QUIT" or "CANCEL"
-// if a command gave it (what is left is forgotten).
-func ConsoleRun(v *editor.View) string {
+// if a command gave it (what is left is forgotten), and the view it was
+// done in last (another, after a command switched files).
+func ConsoleRun(v *editor.View) (string, *editor.View) {
     for n := 0; len(ConsoleStack) > 0 && n < 100; n++ {
         k := ConsoleStack[len(ConsoleStack)-1]
         ConsoleStack = ConsoleStack[:len(ConsoleStack)-1]
@@ -37,11 +38,11 @@ func ConsoleRun(v *editor.View) string {
         v.Cmdtext = ""
         if r, _ := pfRun(v, d, cmd); editor.EndsEditing(r) {
             ConsoleStack = nil
-            return r
+            return r, v
         }
     }
     ConsoleStack = nil // (one stacking itself again and again: stopped)
-    return ""
+    return "", v
 }
 
 // CmdSos: SOS subcommand ...
@@ -65,7 +66,7 @@ func CmdSos(v *editor.View, s string) (string, bool) {
         n := 1
         if op == "TABF" || op == "TABB" || op == "TABCMDF" || op == "TABCMDB" {
             if i < len(w) {
-                if k, ok := utils.Integer(w[i]); ok && k > 0 {
+                if k, ok := editor.Number(w[i]); ok && k > 0 {
                     n = k
                     i++
                 }
@@ -130,9 +131,10 @@ func CmdSos(v *editor.View, s string) (string, bool) {
                 dir = -1
             }
             c := p[1]
+            // (INDENT's levels go on: no farther than MAX_COLUMN)
             for k := 0; k < n; k++ {
                 t := editor.TabTarget(v, l, c, dir)
-                if t == 0 {
+                if t == 0 || t > editor.MAX_COLUMN {
                     break
                 }
                 c = t

@@ -115,16 +115,19 @@ func SaveFile(v *View, name string) (string, bool) {
                 os.Remove(tmp)
                 return EmsgUTF8(v, "Unable to write '"+name+"'"+ErrnoText(err))
             }
+            modeOK := true
             if hasSt {
                 // (chown first: it clears setuid and setgid, which chmod
                 // then gives back)
                 if t, ok := ReadFileStat(tmp); ok && t.gid != st.gid {
                     os.Chown(tmp, st.uid, st.gid)
                 }
-                os.Chmod(tmp, modeBits(st.mode))
+                modeOK = os.Chmod(tmp, modeBits(st.mode)) == nil
             }
+            // (a copy that cannot have the file's group and mode is not
+            // put in its place: the file is written in place instead)
             t, _ := ReadFileStat(tmp)
-            if !hasSt || (t != nil && t.gid == st.gid) {
+            if modeOK && (!hasSt || (t != nil && t.gid == st.gid)) {
                 err := os.Rename(tmp, target)
                 if err == nil {
                     syncDir(target)
@@ -392,7 +395,7 @@ func ErrnoText(err error) string {
     if errors.As(err, &en) {
         return ": " + errStr(en)
     }
-    return ""
+    return ": " + err.Error()
 }
 
 // errStr is the C library's text for an errno (as sys_errstr gives it).
@@ -425,7 +428,7 @@ func copyFile(a, b string) bool {
     }
     if err == nil {
         if fi, e := in.Stat(); e == nil {
-            os.Chmod(tmp, modeBits(fi.Mode()))
+            os.Chmod(tmp, fi.Mode().Perm()) // (not setuid or setgid: a copy)
             os.Chtimes(tmp, fi.ModTime(), fi.ModTime())
         }
         err = os.Rename(tmp, b)

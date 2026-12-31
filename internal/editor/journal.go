@@ -34,6 +34,7 @@ import (
     "bufio"
     "crypto/sha256"
     "encoding/hex"
+    "errors"
     "io"
     "os"
     "path/filepath"
@@ -131,14 +132,13 @@ func JournalFlush(v *View) {
     retry := j.Gap && j.File != nil
     if j.File == nil {
         // (locked before it is emptied: another editor may have it)
-        f, err := os.OpenFile(j.Path, os.O_WRONLY|os.O_CREATE, 0600)
+        f, err := JournalOpenLocked(j.Path)
         if err != nil {
             j.Off = true
             MsgUTF8(v, "Unable to write the journal "+j.Path+ErrnoText(err))
             return
         }
-        if syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB) != nil {
-            f.Close()
+        if f == nil {
             j.Off = true
             Msg(v, "This file is being edited in another editor too; no journal is kept for it here")
             return
@@ -221,7 +221,7 @@ func journalCheck(v *View) {
     if !ok {
         return
     }
-    switch journalSetAside(j) {
+    switch JournalSetAside(j) {
     case "LOCKED":
         j.Off = true
         Msg(v, "This file is being edited by process "+JournalHeader(j.Path)["PID"]+" too; no journal is kept for it here")
@@ -231,32 +231,93 @@ func journalCheck(v *View) {
         Msg(v, "Too many earlier sessions' changes are kept for this file (JOURNAL LIST, JOURNAL CLEAN); no journal is kept for it here")
         JournalOffer(v, j)
         return
+    case "FAILED":
+        j.Off = true
+        MsgUTF8(v, "Unable to set aside the journal "+j.Path+"; no journal is kept for this file here")
+        return
     }
     JournalOffer(v, j)
 }
 
-// journalSetAside sets journal j.path, if there is one, aside as an
+// JournalSetAside sets journal j.path, if there is one, aside as an
 // earlier session's changes: "" (done, or none), "LOCKED" (another
 // editor has it) or "FULL" (no slot for it).  It is locked while it is
 // set aside: another editor taking it up between a look and the rename
 // cannot lose it.
-func journalSetAside(j *JInfo) string {
+func JournalSetAside(j *JInfo) string {
     f, err := os.Open(j.Path)
     if err != nil {
         return ""
     }
     defer f.Close()
-    if syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB) != nil {
+    if !journalLock(f) {
         if p, _ := utils.Integer(JournalHeader(j.Path)["PID"]); p != os.Getpid() {
             return "LOCKED"
         }
     }
-    slot, ok := RecoverSlot(j)
-    if !ok {
-        return "FULL"
+    // (another editor set it aside between the open and the lock: not
+    // there now)
+    if !JournalStill(f, j.Path) {
+        return ""
     }
-    os.Rename(j.Path, slot)
-    return ""
+    // (linked, then removed: a slot another editor took at the same time
+    // is not written over)
+    for k := 0; k < 9; k++ {
+        slot, ok := RecoverSlot(j)
+        if !ok {
+            return "FULL"
+        }
+        if err := os.Link(j.Path, slot); err == nil {
+            os.Remove(j.Path)
+            return ""
+        } else if !errors.Is(err, os.ErrExist) {
+            return "FAILED"
+        }
+    }
+    return "FULL"
+}
+
+// journalLock locks journal file f for writing it, waiting a moment if
+// the lock is held briefly (JOURNAL LIST's look); false if another
+// editor holds it.
+func journalLock(f *os.File) bool {
+    for k := 0; ; k++ {
+        if syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB) == nil {
+            return true
+        }
+        if k == 3 {
+            return false
+        }
+        time.Sleep(20 * time.Millisecond)
+    }
+}
+
+// JournalStill: is open file f still the one called path?
+func JournalStill(f *os.File, path string) bool {
+    a, err1 := f.Stat()
+    b, err2 := os.Stat(path)
+    return err1 == nil && err2 == nil && os.SameFile(a, b)
+}
+
+// JournalOpenLocked opens journal path to write it, locked: nil (and no
+// error) if another editor has it locked.  One set aside between the
+// open and the lock is not taken: the path is opened again.
+func JournalOpenLocked(path string) (*os.File, error) {
+    for k := 0; k < 3; k++ {
+        f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE, 0600)
+        if err != nil {
+            return nil, err
+        }
+        if !journalLock(f) {
+            f.Close()
+            return nil, nil
+        }
+        if JournalStill(f, path) {
+            return f, nil
+        }
+        f.Close()
+    }
+    return nil, nil
 }
 
 // JournalOffer says so if an earlier session's changes to v's file are
@@ -425,11 +486,16 @@ loop:
             if !ok {
                 break loop
             }
-            if len(w) > 1 {
-                if k, ok := utils.Integer(w[1]); ok && 1 <= k && k <= v.Nl() {
-                    ReplaceLine(v, k, DecodeOr(v.Codec, l))
-                }
+            // (a line that is not there: the journal is damaged -- the
+            // changes after it would go to the wrong lines)
+            k, ok := 0, len(w) > 1
+            if ok {
+                k, ok = utils.Integer(w[1])
             }
+            if !ok || k < 1 || k > v.Nl() {
+                break loop
+            }
+            ReplaceLine(v, k, DecodeOr(v.Codec, l))
         case "I", "Z":
             idx := 1
             if k0 == "I" {
@@ -459,17 +525,22 @@ loop:
             } else {
                 // (a journal is read from a file: its numbers are not
                 // trusted past the lines there are)
-                a, _ := utils.Integer(w[1])
+                a, ok := utils.Integer(w[1])
+                if !ok {
+                    break loop
+                }
                 InsertLines(v, utils.Imax(0, utils.Imin(a, v.Nl())), nw, nil)
             }
         case "D":
-            if len(w) >= 3 {
-                a, _ := utils.Integer(w[1])
-                b, _ := utils.Integer(w[2])
-                if 1 <= a && a <= v.Nl() && b > 0 {
-                    DeleteLines(v, a, b)
-                }
+            if len(w) < 3 {
+                break loop
             }
+            a, ok1 := utils.Integer(w[1])
+            b, ok2 := utils.Integer(w[2])
+            if !ok1 || !ok2 || a < 1 || a > v.Nl() || b <= 0 {
+                break loop
+            }
+            DeleteLines(v, a, b)
         default:
             break loop
         }
@@ -480,8 +551,13 @@ loop:
     }
     v.Fd.Alt++
     v.Cur = utils.Imin(v.Cur, v.Nl())
-    // (the changes in this session's journal before the old one goes)
+    // (the changes in this session's journal before the old one goes --
+    // kept if they could not be written there)
     JournalFlush(v)
+    if nj := v.Fd.Journal; v.Fd.JournalOn && (nj == nil || nj.Off || nj.File == nil || nj.Gap) {
+        Msg(v, utils.Itoa(done)+" change(s) recovered; the old journal is kept, as this session's could not be written")
+        return Succeed()
+    }
     os.Remove(j.Recover)
     Msg(v, utils.Itoa(done)+" change(s) recovered")
     JournalOffer(v, j)

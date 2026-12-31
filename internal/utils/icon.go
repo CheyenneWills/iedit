@@ -381,8 +381,6 @@ func Imax(a int, b ...int) int {
 
 func Itoa(n int) string { return strconv.Itoa(n) }
 
-// integer is Icon's integer(s): blanks around it allowed, a sign, and
-// radix literals (16rFF); ok false if s is not one.
 // isDecimalReal: is t a real number in decimal, with no sign: digits with
 // a point in them or before them, and an exponent if any (1.5, .5, 2e3).
 func isDecimalReal(t string) bool {

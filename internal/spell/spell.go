@@ -157,6 +157,9 @@ func SpellerFor(lang string) (*Speller, string, bool) {
         if err1 == nil {
             in.Close()
         }
+        if err2 == nil {
+            out.Close()
+        }
         return nil, "the spelling program could not be started", false
     }
     if err := s.Cmd.Start(); err != nil {
@@ -173,6 +176,7 @@ func SpellerFor(lang string) (*Speller, string, bool) {
             s.mu.Lock()
             why := s.why
             s.mu.Unlock()
+            s.Stop() // (one that said something else first may still run)
             return nil, why, false
         }
     case <-time.After(SPELL_WAIT):
@@ -301,10 +305,11 @@ func (s *Speller) lookup(w string) (*SpellWord, bool) {
     return r, r != nil
 }
 
-// Await asks for words and waits (at most until deadline) for the answers.
+// Await asks for words and waits (at most until deadline) for the answers
+// -- asking again while it waits, if they could not all be asked at once.
 func (s *Speller) Await(words []string, deadline time.Time) bool {
-    s.want(words)
     for {
+        s.want(words)
         s.mu.Lock()
         done, dead := true, s.dead
         for _, w := range words {
@@ -952,7 +957,6 @@ func Replace(v *editor.View, l int, x SWord, t string) (string, bool) {
 func spellAdd(v *editor.View, sp *Speller, word string) (string, bool) {
     sp.mu.Lock()
     dead := sp.dead
-    sp.known[word] = &SpellWord{}
     sp.mu.Unlock()
     if dead {
         return editor.Emsg(v, "SPELL: the spelling program has ended")
@@ -964,6 +968,11 @@ func spellAdd(v *editor.View, sp *Speller, word string) (string, bool) {
     default:
         return editor.Emsg(v, "SPELL: the spelling program is busy; try again")
     }
+    // (spelled rightly from now on -- once it is sure to be added)
+    sp.mu.Lock()
+    sp.known[word] = &SpellWord{}
+    delete(sp.pending, word)
+    sp.mu.Unlock()
     editor.MsgUTF8(v, "'"+word+"' is added to your dictionary")
     return editor.Succeed()
 }

@@ -50,12 +50,15 @@ func FilePath(mode, name, typ string) string {
 // clearExistingJournal sets aside or refuses an existing journal at path p
 // for np so a renamed file will not overwrite it.
 func clearExistingJournal(v *View, np, p string) bool {
-    switch journalSetAside(&JInfo{Path: p}) {
+    switch JournalSetAside(&JInfo{Path: p}) {
     case "LOCKED":
         MsgUTF8(v, "File "+np+" is being edited in another editor; no journal is kept for it here")
         return false
     case "FULL":
         MsgUTF8(v, "Too many earlier sessions' changes are kept for "+np+" (JOURNAL LIST, JOURNAL CLEAN); no journal is kept for it here")
+        return false
+    case "FAILED":
+        MsgUTF8(v, "Unable to set aside the journal "+p+"; no journal is kept for "+np+" here")
         return false
     }
     return true

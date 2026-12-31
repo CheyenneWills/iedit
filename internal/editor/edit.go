@@ -359,6 +359,15 @@ func SortedKeys(t map[string]int) []string {
 // normalized.  Saving drops the fillers.  With TABSIN OFF a tab is just
 // one column.
 
+// tabWhite is the bytes that are whitespace in view v's lines: blank, tab
+// and -- unless TABSIN OFF makes it a character -- a tab's filler.
+func tabWhite(v *View) string {
+    if v.Fd.Tabsin == 0 {
+        return " \t"
+    }
+    return " \t\xFF"
+}
+
 func TabCompress(s string) string {
     if !strings.Contains(s, TAB_FILL) {
         return s
@@ -515,6 +524,8 @@ func UndoRedo(v *View, s string, isUndo bool) (string, bool) {
                 text = TabNormalize(v, text)
                 v.Ln(e.l).Text = text
                 v.Ln(e.l).alt = true
+                v.Ln(e.l).Chg = true // (changed again: as replaceLine has it)
+                v.Fd.SavedIn = false
                 LineChanged(v, e.l)
                 journalNote(v, []string{"R " + utils.Itoa(e.l), RawText(v, text)})
             case "I":
@@ -710,11 +721,11 @@ func FitParts(v *View, text string) ([]string, bool) {
 func FitLine(v *View, l int, text string) (bool, int, bool) {
     parts, cut := FitParts(v, text)
     chg := ReplaceLine(v, l, parts[0])
-    if len(parts) > 1 {
-        InsertLines(v, l, parts[1:], nil)
-        chg = true
+    added := 0
+    if len(parts) > 1 && InsertLines(v, l, parts[1:], nil) {
+        chg, added = true, len(parts)-1
     }
-    return chg, len(parts) - 1, cut
+    return chg, added, cut
 }
 
 // TruncFit fits a changed line into TRUNC.
@@ -807,7 +818,7 @@ func InputAdd(v *View, rows map[int]InputRow) bool {
 
 // PowerAdd adds what was typed in power typing.
 func PowerAdd(v *View, s string, width int) bool {
-    if utils.TrimBoth(s) == "" {
+    if utils.TrimBoth(s) == "" || width < 1 {
         return false
     }
     var parts []string
@@ -855,8 +866,11 @@ func PowerAdd(v *View, s string, width int) bool {
         }
         nw = append(nw, line)
     }
-    InsertLines(v, utils.Imin(v.Cur, Lastl(v)), nw, nil)
-    v.Cur = utils.Imin(v.Cur, Lastl(v)) + len(nw)
+    at := utils.Imin(v.Cur, Lastl(v)) // (after the end: after the last line)
+    if !InsertLines(v, at, nw, nil) {
+        return false
+    }
+    v.Cur = at + len(nw)
     return true
 }
 
@@ -889,6 +903,11 @@ func CompressExpand(v *View, s string, comp bool) (string, bool) {
             text = TabCompress(text)
         }
         if comp {
+            // (from the columns as shown: a tab there already the blanks
+            // it shows as, not one byte)
+            if v.Fd.Tabsin != 0 {
+                text = UntabAll(v, v.Lt(l))
+            }
             text = CompressText(text, stops)
             if ReplaceLine(v, l, TabExpand(v, text)) {
                 n++
@@ -1058,7 +1077,7 @@ func TabPull(v *View, l, c, p int) int {
     }
     text := v.Lt(l)
     k := 0
-    for k < c-p && strings.IndexByte(" \t\xFF", utils.Ch(text, c-1-k)) >= 0 {
+    for k < c-p && strings.IndexByte(tabWhite(v), utils.Ch(text, c-1-k)) >= 0 {
         k++
     }
     if k == 0 || c > len(utils.Trim(text)) {
@@ -1104,7 +1123,7 @@ func NewlineAt(v *View, l, c int) (int, bool) {
     col := 1
     if v.Autoindent {
         col = IndentCol(v, l+1)
-        tail = strings.TrimLeft(tail, " \t\xff")
+        tail = strings.TrimLeft(tail, tabWhite(v))
         if tail != "" {
             tail = TabGap(v, 1, col) + tail
         }
@@ -1121,7 +1140,7 @@ func NewlineAt(v *View, l, c int) (int, bool) {
 // was done (not in a read-only file).
 func JoinAt(v *View, l, c int) bool {
     text := v.Lt(l)
-    next := strings.TrimLeft(v.Lt(l+1), " \t\xff")
+    next := strings.TrimLeft(v.Lt(l+1), tabWhite(v))
     nw := utils.Trim(text)
     if next != "" {
         end := len(nw)

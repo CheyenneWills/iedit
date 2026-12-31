@@ -11,8 +11,16 @@ func mouseKeyBound(k string) bool {
     if k == "" {
         return false
     }
+    // (a chord going on: the button its next key, given something or not;
+    // one that starts a chord)
+    if editor.Scr.Chord != "" {
+        return true
+    }
     // (given something where the pointer is)
     k = keyResolve(k)
+    if KeyChordStarts(scrKeys(), k) {
+        return true
+    }
     if _, ok := editor.Scr.Keycmd[k]; ok {
         return true
     }
@@ -106,8 +114,10 @@ func MouseEvent() (string, string) {
         if down != "" {
             useKeysAt(pos[0], pos[1])
             scrKeyPos = &[2]int{pos[0], pos[1]}
+            // (the cursor where the button went down, as what it does is
+            // looked up there)
             if mouseKeyBound(down) {
-                scrClickCursor(y, x)
+                scrClickCursor(pos[0], pos[1])
                 return down, ""
             }
         }

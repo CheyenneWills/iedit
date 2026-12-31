@@ -322,7 +322,6 @@ type View struct {
     Gutter      string // "LEFT", "RIGHT", "PREFIX" or ""
 }
 
-// Reserved is a SET RESERVED line.
 // CtlChar is what a control character (SET CTLCHAR) gives the part of a
 // reserved line after it: protected or not, a color, invisible.
 type CtlChar struct {
@@ -331,6 +330,7 @@ type CtlChar struct {
     Invisible bool
 }
 
+// Reserved is a SET RESERVED line.
 type Reserved struct {
     C    *Color
     Text string

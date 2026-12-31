@@ -399,3 +399,22 @@ SET SPILL ON
     mac(v, "secs")
     testkit.Check(t, "[dir .] in a macro: its own directory", testkit.Q(v, "hex"), "HEX ON")
 }
+
+// A macro's CMD whose command takes away the messages shown (a macro it
+// runs doing READ) gives the messages there are, not a run-time error.
+func TestMacroCmdMessagesGone(t *testing.T) {
+    testkit.Ut(t)
+    old := editor.Commands
+    t.Cleanup(func() { editor.Commands = old })
+    editor.Commands = append(append([]editor.CmdEntry(nil), editor.Commands...), editor.CmdEntry{Name: "ZZCLEAR", Min: 7, Fn: func(v *editor.View, s string) (string, bool) {
+        v.Msgs = nil
+        editor.Msg(v, "after")
+        return editor.Succeed()
+    }})
+    v := testkit.Aview(t, []string{"a"})
+    v.Msgs = []string{"one", "two", "three"}
+    m := &macro.Run{Cv: v}
+    rep := &macro.Reply{}
+    m.Cmd("zzclear", rep)
+    testkit.Check(t, "the messages there are", strings.Join(rep.Msgs, "|"), "after")
+}

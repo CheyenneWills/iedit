@@ -120,7 +120,9 @@ func aidPlace(v *editor.View, a *editor.Aid) {
             if a.Fld.Id.Has < 3 {
                 c = v.VerifyL + v.Hshift
             }
-            v.Aidpos = []int{a.Fld.Id.L, c + a.Off - 1}
+            // (in the blank columns before column 1, LEFT past it: column
+            // 1 -- 0 is the prefix area's)
+            v.Aidpos = []int{a.Fld.Id.L, utils.Imax(1, c+a.Off-1)}
         case editor.FkHex:
             v.Aidpos = []int{a.Fld.Id.L, a.Fld.Id.Col + (a.Off-1)/2}
         case editor.FkPrefix:
@@ -220,7 +222,8 @@ func aidKey(v *editor.View, a *editor.Aid) (string, bool, bool) {
         }
         return r, true, true
     case "ENDLINE":
-        if a.Fld != nil && a.Fld.Id.Kind == editor.FkData {
+        // (not on Top or End of File: no line there to find the end of)
+        if a.Fld != nil && a.Fld.Id.Kind == editor.FkData && a.Fld.Id.L >= 1 && a.Fld.Id.L <= v.Nl() {
             c := len(utils.Trim(v.Lt(a.Fld.Id.L))) + 1
             v.Hshift = utils.Imax(0, c-(v.VerifyL+a.Fld.Len-1))
             v.Cursor = editor.DataCursor(v, a.Fld.Id.L, c)
@@ -548,7 +551,7 @@ func ApplyChanges(v *editor.View, changed []*editor.Field) {
             if k > mx {
                 mx = k
             }
-            anyLen = len(t)
+            anyLen = utils.Imax(anyLen, len(t)) // (the same each time: not map order)
         }
         text := ""
         for k := 1; k <= mx; k++ {
@@ -838,7 +841,7 @@ func CmdBackward(v *editor.View, s string) (string, bool) {
 }
 
 func CmdLeft(v *editor.View, s string) (string, bool) {
-    n, ok := editor.CountArg(v, s)
+    n, ok := editor.ColCountArg(v, s)
     if !ok {
         return editor.Failed()
     }
@@ -851,7 +854,7 @@ func CmdLeft(v *editor.View, s string) (string, bool) {
 }
 
 func CmdRight(v *editor.View, s string) (string, bool) {
-    n, ok := editor.CountArg(v, s)
+    n, ok := editor.ColCountArg(v, s)
     if !ok {
         return editor.Failed()
     }
@@ -869,7 +872,7 @@ func CmdRgtleft(v *editor.View, s string) (string, bool) {
     var n int
     if utils.TrimBoth(s) != "" {
         var ok bool
-        n, ok = editor.CountArg(v, s)
+        n, ok = editor.ColCountArg(v, s)
         if !ok {
             return editor.Failed()
         }
@@ -942,9 +945,6 @@ func CmdSave(v *editor.View, s string, force bool) (string, bool) {
     if s != "" && (v.Fd.Memory || editor.Canonical(s) != editor.Canonical(v.Fname)) && utils.FileExists(s) && !force {
         return editor.EmsgUTF8(v, "'"+s+"' already exists; use FFILE or SSAVE")
     }
-    if force {
-        v.Fd.Forcesave = true
-    }
     if s == "" && v.Fd.Memory {
         return editor.Emsg(v, "This file is only in memory: give a file to save it to (SAVE fileid)")
     }
@@ -954,6 +954,11 @@ func CmdSave(v *editor.View, s string, force bool) (string, bool) {
         if w := editor.RingFind(s); w != nil && w.Fd != v.Fd {
             return editor.EmsgUTF8(v, "File "+s+" is already being edited")
         }
+    }
+    // (only once it is to be saved: a refused SSAVE leaves the next SAVE
+    // its checks)
+    if force {
+        v.Fd.Forcesave = true
     }
     return editor.SaveFile(v, s)
 }

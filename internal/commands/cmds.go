@@ -32,6 +32,9 @@ func CmdMove(v *editor.View, s string) (string, bool) { return copyOrMove(v, s, 
 // target, those in the scope, put after the line of the second; or the
 // marked block (COPY BLOCK, MOVE BLOCK).
 func copyOrMove(v *editor.View, s, which string) (string, bool) {
+    if editor.RefuseReadonly(v) {
+        return editor.Failed()
+    }
     if r, ok := BlockOperand(s); ok {
         return BlockCopy(v, r, which)
     }
@@ -109,6 +112,9 @@ func copyOrMove(v *editor.View, s, which string) (string, bool) {
 
 // CmdDuplicat: DUPlicat [n [target]].
 func CmdDuplicat(v *editor.View, s string) (string, bool) {
+    if editor.RefuseReadonly(v) {
+        return editor.Failed()
+    }
     sc := utils.Scan(s)
     sc.Blanks()
     n := 1
@@ -412,6 +418,9 @@ func joinOps(v *editor.View, l int, ops []sjOp, aligned bool, which string) bool
 
 // CmdSplit: SPlit [ALigned] [Column|CURSOR] or {colno|[B|A]/string/}...
 func CmdSplit(v *editor.View, s string) (string, bool) {
+    if editor.RefuseReadonly(v) {
+        return editor.Failed()
+    }
     a, ok := splitJoinArgs(v, s, false)
     if !ok {
         return editor.Failed()

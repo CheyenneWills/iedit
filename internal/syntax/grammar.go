@@ -210,9 +210,10 @@ func Load(name string, base *Syntax) (*Syntax, bool) {
     }
     // (its colors kept to one side until it has loaded: a grammar with
     // errors leaves none)
-    ld := &synLoader{s: newSyntax(), base: base, kw: &KwSet{words: map[string]string{}},
+    ld := &synLoader{s: newSyntax(), base: base, kw: &KwSet{Words: map[string]string{}},
         colors: map[string]*editor.Color{}, file: name, sets: map[string]utils.Cset{},
         prods: map[string]*synProdT{}, pcache: map[string]mfun{}}
+    kwWords, kwFold := map[string]string{}, false // (the base's, to put back)
     if base != nil {
         for k, x := range base.sets {
             ld.sets[k] = x
@@ -220,9 +221,13 @@ func Load(name string, base *Syntax) (*Syntax, bool) {
         for k, x := range base.prods {
             ld.prods[k] = x
         }
-        ld.kw = base.kw
+        ld.kw = base.Kw
+        kwFold = base.Kw.fold
+        for k, c := range base.Kw.Words {
+            kwWords[k] = c
+        }
     }
-    ld.s.kw = ld.kw
+    ld.s.Kw = ld.kw
     nerr := len(Errors)
     for _, line := range utils.SplitLines(string(data)) {
         ld.lineno++
@@ -231,6 +236,11 @@ func Load(name string, base *Syntax) (*Syntax, bool) {
     ld.compile()
     ld.checkStates()
     if len(Errors) > nerr {
+        // (the base's keywords as they were: they are shared, and a
+        // grammar with errors adds none)
+        if base != nil {
+            base.Kw.Words, base.Kw.fold = kwWords, kwFold
+        }
         return nil, false
     }
     for k, c := range ld.colors {
@@ -321,7 +331,7 @@ func (ld *synLoader) line(line string) {
         }
         cls := utils.Upper(w[0])
         for _, x := range w[1:] {
-            ld.kw.words[x] = cls
+            ld.kw.Words[x] = cls
         }
     case "set", "let":
         ld.setLine(word, rest)

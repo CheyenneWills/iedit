@@ -135,13 +135,18 @@ func ScreensGeometry() {
             }
             return
         }
-        Kind, Sizes, Defs = "H", nil, nil
+    }
+    // (one above the other for now: the definition is kept, for the
+    // terminal made large enough again)
+    kind, given := Kind, Sizes
+    if kind == "D" {
+        kind, given = "H", nil
     }
     total := editor.Scr.Rows
-    if Kind != "H" {
+    if kind != "H" {
         total = editor.Scr.Cols - (n - 1)
     }
-    sizes := append([]int(nil), Sizes...)
+    sizes := append([]int(nil), given...)
     if len(sizes) == 0 {
         each := utils.Imax(1, total/n)
         for i := 0; i < n; i++ {
@@ -167,7 +172,7 @@ func ScreensGeometry() {
     pos := 1
     for i := 0; i < n; i++ {
         s := editor.Screens[i]
-        if Kind == "H" {
+        if kind == "H" {
             s.Top, s.Left, s.Rows, s.Cols = pos, 1, sizes[i], editor.Scr.Cols
             pos += sizes[i]
         } else {
@@ -177,7 +182,7 @@ func ScreensGeometry() {
         // (CMDLINE ON is the last two rows of each screen, as XEDIT has
         // it: the command line and the status area -- but side by side
         // only the last screen has a status area)
-        if i == n-1 || Kind == "H" {
+        if i == n-1 || kind == "H" {
             s.Status = "draw"
         } else {
             s.Status = "space"
@@ -297,6 +302,7 @@ func ShowInScreen(i int, nv *editor.View) {
 // closeScreen closes screen i.
 func closeScreen(i int) {
     old := editor.Screens[i-1].View
+    handoffRing(i, old) // (the ring's view of the file: one still shown)
     editor.Screens = append(editor.Screens[:i-1:i-1], editor.Screens[i:]...)
     if !InRing(old) && !ViewShownElsewhere(old, 0) {
         DropView(old)

@@ -103,6 +103,9 @@ func lspStart(c *Conf, root string) (*Server, bool) {
     in, err1 := cmd.StdinPipe()
     outp, childOut, err2 := os.Pipe()
     if err1 != nil || err2 != nil {
+        if err1 == nil {
+            in.Close()
+        }
         if err2 == nil {
             outp.Close()
             childOut.Close()
@@ -313,13 +316,15 @@ func Stop(s *Server) bool {
     if s.State != "dead" {
         s.State = "dead"
         s.Out.Close()
-        lspReap(s, true)
-        // (what its reader still hands over is let go, so the reader ends)
+        // (what its reader still hands over is let go, so the reader ends
+        // -- before the wait for the server: a reader stuck on a full
+        // channel would keep it from ending)
         go func() {
             defer editor.CrashGuard()
             for range s.Msgs {
             }
         }()
+        lspReap(s, true)
     }
     lspClearDocs(s)
     s.Docs = map[string]*editor.FData{}

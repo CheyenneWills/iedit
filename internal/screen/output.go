@@ -150,9 +150,16 @@ func (j *OutJob) Start() error {
     return nil
 }
 
-// Stop stops the command (its process group): TERM, then KILL.
+// Stop stops the command (its process group): TERM, then KILL -- not
+// once it has ended (its process group's number may be another's then).
 func (j *OutJob) Stop() {
     if j.cmd == nil || j.cmd.Process == nil {
+        return
+    }
+    j.Mu.Lock()
+    ended := j.Ended
+    j.Mu.Unlock()
+    if ended {
         return
     }
     pid := j.cmd.Process.Pid
@@ -177,7 +184,12 @@ func (j *OutJob) read(r *os.File) {
     buf := make([]byte, 8192)
     for {
         n, err := r.Read(buf)
-        if n > 0 {
+        j.Mu.Lock()
+        cut := j.cut
+        j.Mu.Unlock()
+        // (past OUT_MAX lines the output is read, to let the command go
+        // on, and left out)
+        if n > 0 && !cut {
             p.Feed(buf[:n])
             j.Mu.Lock()
             if !j.cut {
@@ -189,6 +201,9 @@ func (j *OutJob) read(r *os.File) {
             }
             p.Done = nil
             j.partial, j.dirty = p.Snapshot(), true
+            if j.cut {
+                j.partial = nil
+            }
             j.Mu.Unlock()
             outPokeSoon()
         }
@@ -290,7 +305,9 @@ func OutService() {
         for _, l := range lines {
             fd.Lines = append(fd.Lines, outRecord(fd, l))
         }
+        j.Mu.Lock()
         j.count += len(lines)
+        j.Mu.Unlock()
         if partial != nil && len(partial.Text) > 0 {
             fd.Lines = append(fd.Lines, outRecord(fd, *partial))
             j.shownPartial = true
@@ -508,9 +525,9 @@ func (p *OutParser) escape(b []byte) (int, bool) {
                     } else if params == "2" {
                         p.cur = OutLine{}
                     }
-                case 'G': // (to a column)
+                case 'G': // (to a column, no further than outMaxCol)
                     if n, err := strconv.Atoi(params); err == nil && n > 0 {
-                        p.col = n - 1
+                        p.col = utils.Imin(n, OutMaxCol) - 1
                     } else {
                         p.col = 0
                     }
@@ -518,7 +535,10 @@ func (p *OutParser) escape(b []byte) (int, bool) {
                 return k + 1, true
             }
         }
-        return 0, len(b) > 64 // (one never ended: dropped)
+        if len(b) > 64 {
+            return 2, true // (one never ended: its ESC [ dropped, the rest text)
+        }
+        return 0, false
     case ']', 'P', '_', '^': // OSC, DCS ...: to BEL or ESC \
         for k := 2; k < len(b); k++ {
             if b[k] == 0x07 {
@@ -528,10 +548,16 @@ func (p *OutParser) escape(b []byte) (int, bool) {
                 return k + 2, true
             }
         }
-        return 0, len(b) > 4096
+        if len(b) > 4096 {
+            return 2, true // (as a CSI never ended)
+        }
+        return 0, false
     }
     return 2, true
 }
+
+// OutMaxCol is the furthest column ESC [ n G goes to.
+const OutMaxCol = 4096
 
 func cut(r []rune, n int) []rune {
     if n < len(r) {
@@ -641,3 +667,5 @@ func (s *sgrState) attr() string {
     }
     return strings.Join(p, ";")
 }
+
+func init() { editor.OutShutdown = OutShutdown }

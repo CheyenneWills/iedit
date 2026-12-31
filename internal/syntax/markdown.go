@@ -20,8 +20,8 @@ import (
     "iedit/internal/editor"
 )
 
-// mdHeading: is line l a heading?  Its level (1-6) and text.
-func mdHeading(l string) (int, string, bool) {
+// MdHeading: is line l a heading?  Its level (1-6) and text.
+func MdHeading(l string) (int, string, bool) {
     n := 0
     for n < len(l) && n < 7 && l[n] == '#' {
         n++
@@ -29,7 +29,12 @@ func mdHeading(l string) (int, string, bool) {
     if n == 0 || n > 6 || n < len(l) && l[n] != ' ' {
         return 0, "", false
     }
-    return n, strings.TrimSpace(strings.TrimRight(strings.TrimSpace(l[n:]), "#")), true
+    // (a closing run of #s after a blank goes: "## C#" is C#)
+    t := strings.TrimSpace(l[n:])
+    if u := strings.TrimRight(t, "#"); u == "" || u[len(u)-1] == ' ' {
+        t = u
+    }
+    return n, strings.TrimSpace(t), true
 }
 
 // MdSection is the part of markdown text md under the first heading
@@ -49,7 +54,7 @@ func MdSection(md string, w []string) (string, bool) {
             if strings.HasPrefix(strings.TrimSpace(l), "```") {
                 fence = !fence
             }
-            lv, h, ok := mdHeading(l)
+            lv, h, ok := MdHeading(l)
             if fence || !ok {
                 continue
             }
@@ -64,7 +69,7 @@ func MdSection(md string, w []string) (string, bool) {
                 if strings.HasPrefix(strings.TrimSpace(x), "```") {
                     f2 = !f2
                 }
-                if l2, _, ok := mdHeading(x); ok && !f2 && l2 <= lv {
+                if l2, _, ok := MdHeading(x); ok && !f2 && l2 <= lv {
                     break
                 }
                 out = append(out, x)
@@ -76,8 +81,9 @@ func MdSection(md string, w []string) (string, bool) {
 }
 
 var (
-    mdLink   = regexp.MustCompile(`\[([^\]]*)\]\(([^)]*)\)`)
-    mdStrong = regexp.MustCompile(`\*\*([^*]+)\*\*|__([^_]+)__`)
+    mdLink = regexp.MustCompile(`\[([^\]]*)\]\(([^)]*)\)`)
+    // (__a__ not inside a word: my__var__name is a name)
+    mdStrong = regexp.MustCompile(`\*\*([^*]+)\*\*|(^|[^\w])__([^_]+)__($|[^\w])`)
     // (*a* or _a_, the markers a pair)
     mdEmph = regexp.MustCompile(`(^|[\s(])(?:\*([^*\s][^*]*)\*|_([^_\s][^_]*)_)([\s).,;:!?]|$)`)
     mdList = regexp.MustCompile(`^(\s*)([-*+]|\d+[.)])\s+(.*)$`)
@@ -94,11 +100,12 @@ const (
     mdMarkHeading = '\x05'
 )
 
-// mdVisLen is the length of s without the marks in it.
-func mdVisLen(s string) int {
+// MdVisLen is the length of s without the marks in it, in characters
+// (the text is UTF-8: a character's other bytes not counted).
+func MdVisLen(s string) int {
     n := len(s)
     for i := 0; i < len(s); i++ {
-        if s[i] >= mdMarkStrong && s[i] <= mdMarkHeading {
+        if s[i] >= mdMarkStrong && s[i] <= mdMarkHeading || s[i]&0xC0 == 0x80 {
             n--
         }
     }
@@ -154,9 +161,9 @@ func mdInlineText(t string, marks bool) string {
         }
         return p[1]
     })
-    strong, emph := "$1$2", "$1$2$3$4"
+    strong, emph := "${2}${1}${3}${4}", "$1$2$3$4"
     if marks {
-        strong = string(mdMarkStrong) + "$1$2" + string(mdMarkEnd)
+        strong = "${2}" + string(mdMarkStrong) + "${1}${3}" + string(mdMarkEnd) + "${4}"
         emph = "$1" + string(mdMarkEmph) + "$2$3" + string(mdMarkEnd) + "$4"
     }
     t = mdStrong.ReplaceAllString(t, strong)
@@ -180,7 +187,7 @@ func mdWrap(t string, w int, first, rest string) []string {
     line := first
     empty := true
     for _, word := range strings.Fields(t) {
-        if !empty && mdVisLen(line)+1+mdVisLen(word) > w {
+        if !empty && MdVisLen(line)+1+MdVisLen(word) > w {
             out = append(out, line)
             line, empty = rest, true
         }
@@ -196,9 +203,9 @@ func mdWrap(t string, w int, first, rest string) []string {
     return out
 }
 
-// mdTable is the rows of a | table in columns, or nil if they would be
+// MdTable is the rows of a | table in columns, or nil if they would be
 // wider than w.
-func mdTable(rows []string, w int) []string {
+func MdTable(rows []string, w int) []string {
     var cells [][]string
     for _, r := range rows {
         r = strings.TrimSpace(r)
@@ -247,7 +254,7 @@ func mdTable(rows []string, w int) []string {
     for _, c := range joined {
         for i, x := range c {
             if i < n-1 {
-                width[i] = max(width[i], len(x))
+                width[i] = max(width[i], MdVisLen(x))
             }
         }
     }
@@ -266,7 +273,7 @@ func mdTable(rows []string, w int) []string {
             if i < len(c) {
                 x = c[i]
             }
-            pre += x + strings.Repeat(" ", width[i]-len(x)+2)
+            pre += x + strings.Repeat(" ", width[i]-MdVisLen(x)+2)
         }
         last := ""
         if len(c) == n {
@@ -316,11 +323,11 @@ func mdRenderM(md string, w int, marks bool) []string {
         case strings.HasPrefix(l, "    ") && len(para) == 0:
             out = append(out, l)
         default:
-            if lv, h, ok := mdHeading(l); ok {
+            if lv, h, ok := MdHeading(l); ok {
                 flush()
                 blank()
                 h = strings.ToUpper(inline(h))
-                n := mdVisLen(h)
+                n := MdVisLen(h)
                 if marks {
                     h = string(mdMarkHeading) + h + string(mdMarkEnd)
                 }
@@ -342,7 +349,7 @@ func mdRenderM(md string, w int, marks bool) []string {
                     rows = append(rows, lines[i])
                 }
                 i--
-                if tb := mdTable(rows, w); tb != nil {
+                if tb := MdTable(rows, w); tb != nil {
                     out = append(out, tb...)
                 } else {
                     for _, r := range rows {

@@ -165,7 +165,8 @@ func RemoteTerminal(co CliOpts, specs []editor.FileSpec) int {
         fmt.Fprintln(os.Stderr, "iedit: no private directory for --wait")
         return 1
     }
-    p := filepath.Join(d, "wait-"+strconv.Itoa(os.Getpid())+".sock")
+    // (not NAME.sock: those are the editors', which --remote asks QUERY)
+    p := filepath.Join(d, "wait-"+strconv.Itoa(os.Getpid())+".wait")
     os.Remove(p)
     old := syscall.Umask(0o077)
     ln, err := net.Listen("unix", p)

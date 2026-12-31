@@ -70,7 +70,9 @@ run_one() {
       target=$(sed -n 's/^# edit: //p' "$t")
       target=${target:-sample.txt}
       setup=$(sed -n 's/^# setup: //p' "$t")
-      [ -n "$setup" ] && sh -c "$setup"
+      if [ -n "$setup" ] && ! sh -c "$setup"; then
+         echo "setup failed: $setup"; exit 1
+      fi
       for e in $(sed -n 's/^# env: //p' "$t"); do
          eval "export $e"
       done
@@ -81,12 +83,19 @@ run_one() {
       cwd=$(sed -n 's/^# cwd: //p' "$t")
       [ -n "$cwd" ] && cd "$cwd"
       $limit "$root/tools/vt.py" $opts -- "${IEDIT_BIN:-$root/iedit}" -nosys ${xopts:--noprof} $target < "$t"
+      rc=$?
       if [ -n "$target" ]; then
          echo "---- $target after the run:"
          cat $target
       fi
+      exit $rc
    ) > "$dir/out" 2>&1
-   if [ -n "$UPDATE" ]; then
+   st=$?
+   # (vt.py or the setup failing: a failure, and never the expected output)
+   if [ $st -ne 0 ]; then
+      { echo "FAIL $name (exit $st$([ -n "$UPDATE" ] && echo ': not updated'))"
+        tail -5 "$dir/out"; } > "$results/$name"
+   elif [ -n "$UPDATE" ]; then
       cp "$dir/out" "$root/tests/$name.out"
       echo "updated $name" > "$results/$name"
    elif diff -u "$root/tests/$name.out" "$dir/out" > "$dir/diff"; then
@@ -117,7 +126,7 @@ wanted() {
    [ "$changed" = "*" ] && return 0
    for f in $covers "tests/$1.vt" "tests/$1.out" tools/vt.py \
             tools/runtests.sh; do
-      echo "$changed" | grep -qx "$f" && return 0
+      echo "$changed" | grep -qxF "$f" && return 0
    done
    return 1
 }
@@ -135,6 +144,8 @@ else
 fi
 
 results=$(mktemp -d)
+trap 'rm -rf "$results"' EXIT        # (interrupted too)
+trap 'exit 130' INT TERM
 export root results UPDATE
 # (none at all: xargs is not run, which would run one with no name)
 [ -n "$names" ] &&
@@ -151,7 +162,7 @@ for name in $names; do
    esac
 done
 rm -rf "$results"
-[ -n "$UPDATE" ] && exit 0
+[ -n "$UPDATE" ] && { [ "$fail" -eq 0 ]; exit; }
 [ -n "$skipped" ] &&
    echo "skipped (nothing they cover changed, or not built):$skipped"
 echo "$pass passed, $fail failed"

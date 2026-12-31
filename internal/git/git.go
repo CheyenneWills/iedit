@@ -16,10 +16,13 @@ package git
 
 import (
     "bytes"
+    "context"
+    "os"
     "os/exec"
     "slices"
     "strconv"
     "strings"
+    "syscall"
     "time"
 
     "iedit/internal/editor"
@@ -29,12 +32,23 @@ import (
 
 const DIFF_MAX = 2000
 
+// Wait is how long a git command may take.
+var Wait = 30 * time.Second
+
 // Lines runs git in directory dir with arguments args (and stdin, if
 // not "", as its standard input), and returns its output lines and exit
 // status; with errors, what it writes on its standard error too.  It is
-// run directly, not through a shell, so nothing needs quoting.
+// run directly, not through a shell, so nothing needs quoting -- in a
+// process group of its own, never asking at the terminal, and stopped
+// (failing) if it takes longer than gitWait: the editor waits for it.
 func Lines(dir, stdin string, errors bool, args ...string) ([]string, int, bool) {
-    c := exec.Command("git", append([]string{"-C", dir}, args...)...)
+    ctx, cancel := context.WithTimeout(context.Background(), Wait)
+    defer cancel()
+    c := exec.CommandContext(ctx, "git", append([]string{"-C", dir}, args...)...)
+    c.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+    c.Cancel = func() error { return syscall.Kill(-c.Process.Pid, syscall.SIGKILL) }
+    c.WaitDelay = time.Second
+    c.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0")
     if stdin != "" {
         c.Stdin = strings.NewReader(stdin)
     }
@@ -46,7 +60,7 @@ func Lines(dir, stdin string, errors bool, args ...string) ([]string, int, bool)
     rc := 0
     if err := c.Run(); err != nil {
         ee, ok := err.(*exec.ExitError)
-        if !ok {
+        if !ok || ctx.Err() != nil {
             return nil, 0, false
         }
         rc = ee.ExitCode()
@@ -488,7 +502,10 @@ func gitReadBlame(v *editor.View, g *editor.GitInfo) []string {
     stdin := ""
     if g.Rev == "INDEX" {
         args = append(args, "--contents", "-")
-        stdin = strings.Join(g.Base, "\n") + "\n"
+        // (an empty file is no lines, not one empty one)
+        if len(g.Base) > 0 {
+            stdin = strings.Join(g.Base, "\n") + "\n"
+        }
     } else {
         args = append(args, "HEAD")
     }

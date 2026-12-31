@@ -715,6 +715,10 @@ func QLength(v *editor.View, a string) (*editor.QRes, bool) {
     if v.Cur >= 1 && v.Cur <= v.Nl() {
         // (in characters, a tab one, as in the file -- not its bytes: é
         // is one)
+        // (TABSIN OFF: byte FF a character, not a tab's filler)
+        if v.Fd.Tabsin == 0 {
+            return editor.Qr("LENGTH", utils.Itoa(len(v.Lt(v.Cur))))
+        }
         return editor.Qr("LENGTH", utils.Itoa(len(editor.TabCompress(v.Lt(v.Cur)))))
     }
     return editor.Qr("LENGTH", "0")
