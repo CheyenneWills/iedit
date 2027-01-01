@@ -2,7 +2,7 @@
 # setup: printf 'A note on speling.\nteh wrold is here\nall good\n' > note.txt
 # edit: note.txt
 # env: IEDIT_SPELLER=$root/tests/fakespell.py
-# covers: cmd/iedit/spell.go
+# covers: internal/spell/spell.go
 # SET SPELL ON marks words spelled wrongly (a fake speller
 # here); SPELL goes to the first, with what it could be in a pick list,
 # and Enter puts the first in its place; again, the next; SPELL NEXT to

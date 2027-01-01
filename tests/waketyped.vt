@@ -2,7 +2,7 @@
 # setup: mkdir -m 700 run && printf 'one\ntwo is here\nthree\nfour\n' > g.txt
 # env: XDG_RUNTIME_DIR=$PWD/run
 # edit: g.txt
-# covers: cmd/iedit/events.go cmd/iedit/watch.go cmd/iedit/remote.go
+# covers: internal/screen/events.go internal/editor/watch.go internal/remote/remote.go
 # News from outside comes at once even with something typed and not
 # entered: a change on disk is said with a command half typed (kept, the
 # cursor where it was, and finished after); iedit --remote, for the file

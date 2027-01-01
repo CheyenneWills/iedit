@@ -1,7 +1,7 @@
 # vt: -r 16 -c 40
 # files: numbers.txt
 # edit: numbers.txt
-# covers: cmd/iedit/layout.go
+# covers: internal/screen/layout.go
 # TEXTWRAP ON: line 20 (100 characters) wraps over three rows of 34, with
 # the scale moved below them; typing past the end of a row carries on in
 # the next; insert and delete shift text across the rows; VERIFY limits

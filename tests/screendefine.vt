@@ -1,5 +1,5 @@
 # vt: -r 24 -c 80
-# covers: cmd/iedit/screens.go cmd/iedit/query.go
+# covers: internal/screen/screens.go internal/commands/query.go
 # SET SCREEN DEFINE: logical screens where they are put -- two 16 by 40
 # side by side, one 8 by 80 below, as in XEDIT's manual; QUERY SCREEN;
 # one that does not fit, and two that overlap, refused; SCREEN 1 again.

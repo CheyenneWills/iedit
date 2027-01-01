@@ -1,5 +1,5 @@
 # vt: -r 12 -c 60
-# covers: cmd/iedit/layout.go cmd/iedit/screen.go
+# covers: internal/screen/layout.go internal/screen/screen.go
 # With GUTTER ON at the left, beside a prefix area at the left, the
 # command line starts where the text does (one more = in the arrow), so
 # Up from it goes into the text rather than finding only the gutter's

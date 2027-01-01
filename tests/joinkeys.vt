@@ -1,7 +1,7 @@
 # vt: -r 12 -c 60
 # setup: printf 'hello\n    world\nab\ncd\n' > t.txt
 # edit: t.txt
-# covers: cmd/iedit/edit.go cmd/iedit/screen.go cmd/iedit/core.go
+# covers: internal/editor/edit.go internal/screen/screen.go internal/commands/aid.go
 # Del at or past the end of a line's text joins the next line there, its
 # leading whitespace left out; Backspace in the first column joins the
 # line to the end of the one above.  (The file, at the end: helloworld /

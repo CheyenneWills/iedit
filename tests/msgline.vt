@@ -1,7 +1,7 @@
 # vt: -r 14 -c 60
 # files: numbers.txt
 # edit: numbers.txt
-# covers: cmd/iedit/layout.go cmd/iedit/set.go
+# covers: internal/screen/layout.go internal/commands/set.go
 # SET MSGLINE ON pos [p] [OVERLAY] | OFF.  OVERLAY keeps no row for
 # messages: the file is shown on rows 2 and 3 until there is a message,
 # which covers its row, and is gone (the file back) after the next Enter.

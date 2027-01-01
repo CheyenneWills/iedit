@@ -1,5 +1,5 @@
 # vt: -r 12 -c 60
-# covers: cmd/iedit/set.go cmd/iedit/core.go cmd/iedit/cmds.go
+# covers: internal/commands/set.go internal/commands/aid.go internal/commands/cmds.go
 # setup: seq 1 20 > n.txt
 # edit: n.txt
 # Several commands on one key.  SET KEY ... COMMAND text: the text is

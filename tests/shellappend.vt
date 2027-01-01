@@ -1,7 +1,7 @@
 # vt: -r 12 -c 60
 # setup: printf 'one\ntwo\n' > f.txt && printf '#!/bin/sh\nwhile [ ! -f "$1" ]; do sleep 0.05; done\necho "$2"\n' > job.sh && chmod +x job.sh
 # edit: f.txt
-# covers: cmd/iedit/output.go cmd/iedit/core.go
+# covers: internal/screen/output.go internal/commands/aid.go
 # !command is SHELL -TERMINAL command: its output as it comes, in the
 # file !command.  Run again from that output file, a command's output
 # goes on after what is there, under a line naming it (!command).  (Each

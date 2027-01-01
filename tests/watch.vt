@@ -1,5 +1,5 @@
 # vt: -r 10 -c 60
-# covers: cmd/iedit/watch.go cmd/iedit/events.go cmd/iedit/git.go
+# covers: internal/editor/watch.go internal/screen/events.go internal/git/git.go
 # Changes made outside the editor are seen without a key being
 # pressed (inotify): a file changed on disk is reported once; a commit in
 # another terminal takes git's change markers away.

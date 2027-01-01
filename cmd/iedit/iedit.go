@@ -20,12 +20,20 @@ import (
     "os"
     "runtime/debug"
     "strings"
-)
 
-var (
-    profOpt string
-    noprof  bool
-    nosys   bool // -nosys: /etc/iedit is not looked in
+    "iedit/internal/commands"
+    "iedit/internal/config"
+    "iedit/internal/editor"
+    "iedit/internal/fuzzy"
+    "iedit/internal/git"
+    "iedit/internal/lsp"
+    "iedit/internal/macro"
+    "iedit/internal/remote"
+    "iedit/internal/screen"
+    "iedit/internal/spell"
+    "iedit/internal/syntax"
+    "iedit/internal/tables"
+    "iedit/internal/utils"
 )
 
 // main starts the editor: the command line read, the files opened, then
@@ -35,75 +43,75 @@ func main() {
     // (a run-time error nothing else recovers from: save what can be)
     defer func() {
         if e := recover(); e != nil {
-            emergencyExit("internal error: "+fmt.Sprint(e), debug.Stack())
+            editor.EmergencyExit("internal error: "+fmt.Sprint(e), debug.Stack())
         }
     }()
-    co, ok := parseCLIArgs(os.Args[1:])
+    co, ok := screen.ParseCLIArgs(os.Args[1:])
     if !ok {
-        fmt.Fprintln(os.Stderr, "iedit: "+co.bad)
+        fmt.Fprintln(os.Stderr, "iedit: "+co.Bad)
         usage()
     }
     // (-help: the options, briefly, with no terminal touched)
-    if co.help {
+    if co.Help {
         fmt.Print(cliHelp)
         os.Exit(0)
     }
     // (-version: as QUERY VERSION says it, with no terminal touched)
-    if co.ver {
-        fmt.Println("IEDIT " + ieditVersion())
+    if co.Ver {
+        fmt.Println("IEDIT " + config.IeditVersion())
         os.Exit(0)
     }
     // (--remote: the files sent to an editor running, if there is one --
     // before the terminal is touched)
-    if co.remote {
-        if rc, done := remoteClient(co); done {
+    if co.Remote {
+        if rc, done := remote.Client(co); done {
             os.Exit(rc)
         }
     }
-    termStart()
-    profOpt, noprof, nosys = co.prof, co.noprof, co.nosys
-    specs := co.specs
-    configTrustAsk()
-    edInit()
-    scrOpen()
-    fsStart()
-    remoteListen()
-    scr.idle = screenIdle
-    scr.cursorHook = func() { bracketHook(); blameHook() }
-    scr.overlayHelp = overlayHelp
-    scr.overlayRuns = helpLineRuns
-    scr.completeHook = completeWanted
+    editor.TermStart()
+    editor.ProfOpt, editor.Noprof, config.Nosys = co.Prof, co.Noprof, co.Nosys
+    specs := co.Specs
+    config.ConfigTrustAsk()
+    tables.Init()
+    screen.Open()
+    editor.FsStart()
+    remote.Listen()
+    editor.Scr.Idle = screenIdle
+    editor.Scr.CursorHook = func() { syntax.BracketHook(); git.BlameHook() }
+    editor.Scr.OverlayHelp = commands.OverlayHelp
+    editor.Scr.OverlayRuns = commands.HelpLineRuns
+    editor.Scr.CompleteHook = commands.CompleteWanted
     mem := false
     // (STAYOPEN: ON when the editor starts with the pick list -- no file
     // named, -pick, or only directories -- OFF when it starts with
     // files; the profile may say otherwise)
-    stayOpen = co.pick || len(specs) == 0
-    if !stayOpen {
-        stayOpen = true
+    editor.StayOpen = co.Pick || len(specs) == 0
+    if !editor.StayOpen {
+        editor.StayOpen = true
         for _, sp := range specs {
-            if !isDir(sp.name) {
-                stayOpen = false
+            if !config.IsDir(sp.Name) {
+                editor.StayOpen = false
                 break
             }
         }
     }
-    if co.pick || len(specs) == 0 {
+    if co.Pick || len(specs) == 0 {
         pats, root := "", ""
-        if co.pick {
-            if len(specs) > 0 && isDir(specs[0].name) {
-                root, specs = specs[0].name, specs[1:]
+        if co.Pick {
+            if len(specs) > 0 && config.IsDir(specs[0].Name) {
+                root, specs = specs[0].Name, specs[1:]
             }
             // (a pattern is a word: one with a blank in it cannot be given)
             var ps []string
             for _, sp := range specs {
-                ps = append(ps, sp.name)
+                ps = append(ps, sp.Name)
             }
             pats = strings.Join(ps, " ")
             specs = nil
         }
-        fname, dropped, ok := fuzzyStart(pats, root, true)
+        fname, dropped, ok := fuzzy.Start(pats, root, true)
         if !ok {
-            scrClose()
+            screen.Close()
             return
         }
         if len(dropped) > 0 {
@@ -113,121 +121,121 @@ func main() {
                 mem = true
                 fname = "UNNAMED"
             }
-            specs = append(specs, fileSpec{name: fname})
+            specs = append(specs, editor.FileSpec{Name: fname})
         }
     }
-    if co.pend != nil && len(specs) == 1 && !specs[0].hasPos {
-        specs[0].line, specs[0].col, specs[0].hasPos = co.pend.line, co.pend.col, true
+    if co.Pend != nil && len(specs) == 1 && !specs[0].HasPos {
+        specs[0].Line, specs[0].Col, specs[0].HasPos = co.Pend.Line, co.Pend.Col, true
     }
-    openSpecs(specs, mem, co.ro)
+    openSpecs(specs, mem, co.Ro)
     // (started by iedit --remote --wait in a terminal of its own: its
     // files are waited for)
-    remoteWaitStart()
-    if len(ring) == 0 && !reopenRing(co.ro) {
-        lspShutdown()
-        spellShutdown()
-        remoteShutdown()
-        outShutdown()
-        scrClose()
+    screen.RemoteWaitStart()
+    if len(editor.Ring) == 0 && !reopenRing(co.Ro) {
+        lsp.Shutdown()
+        spell.Shutdown()
+        remote.Shutdown()
+        screen.OutShutdown()
+        screen.Close()
         quitExit()
         return
     }
-    screensInit(ring[0])
-    for _, m := range synErrors {
-        msg(ring[0], m)
+    screen.ScreensInit(editor.Ring[0])
+    for _, m := range syntax.Errors {
+        editor.Msg(editor.Ring[0], m)
     }
     for {
-        a := screenAttention()
-        v := screens[curScr-1].view
+        a := screen.ScreenAttention()
+        v := editor.Screens[screen.CurScr-1].View
 
         // (taken before what was typed in the other screens is applied:
         // a read-only file changed there is refused as here)
-        snap := roSnapshot()
-        roRefused = false
-        applyOtherScreens(a)
-        ringSwitch, ringSwitchPos = nil, nil
-        screenMove = 0
-        beginStep(v)
+        snap := editor.RoSnapshot()
+        editor.RoRefused = false
+        commands.ApplyOtherScreens(a)
+        screen.RingSwitch, screen.RingSwitchPos = nil, nil
+        screen.ScreenMove = 0
+        editor.BeginStep(v)
         res, errText := protect(func() string {
-            r, _ := handleAid(v, a)
+            r, _ := commands.HandleAid(v, a)
             // (what SOS PFn stacked, read as commands)
-            if !endsEditing(r) && len(consoleStack) > 0 {
-                if s := consoleRun(v); s != "" {
+            if !editor.EndsEditing(r) && len(commands.ConsoleStack) > 0 {
+                if s := commands.ConsoleRun(v); s != "" {
                     r = s
                 }
             }
             // (a prefix command or the like changing a read-only file)
-            if roRefused {
-                roRefused = false
-                roRestore(snap)
-                msg(v, roMessage)
+            if editor.RoRefused {
+                editor.RoRefused = false
+                editor.RoRestore(snap)
+                editor.Msg(v, editor.RoMessage)
             }
             // (files sent by iedit --remote: opened now)
-            if r != "QUIT" && r != "CANCEL" && remotePending() {
-                remoteService(v)
+            if r != "QUIT" && r != "CANCEL" && remote.Pending() {
+                remote.Service(v)
             }
             // (SHELL -TERMINAL: the output come since, shown)
-            if outPending() {
-                outService()
+            if screen.OutPending() {
+                screen.OutService()
             }
             return r
         })
-        endStep(v)
-        for _, w := range ring {
-            journalFlush(w)
+        editor.EndStep(v)
+        for _, w := range editor.Ring {
+            editor.JournalFlush(w)
         }
-        for _, w := range ring {
-            autosaveCheck(w)
+        for _, w := range editor.Ring {
+            editor.AutosaveCheck(w)
         }
         if errText != "" {
-            msg(v, "Internal error: "+errText)
+            editor.Msg(v, "Internal error: "+errText)
         }
 
         if res == "CANCEL" {
-            if !cancelFiles() && !reopenRing(co.ro) {
+            if !cancelFiles() && !reopenRing(co.Ro) {
                 break
             }
         } else if res == "QUIT" {
-            if !quitInScreen(curScr, v) && !reopenRing(co.ro) {
+            if !quitInScreen(screen.CurScr, v) && !reopenRing(co.Ro) {
                 break
             }
-        } else if ringSwitch != nil {
-            showInScreen(curScr, ringSwitch)
-            if ringSwitchPos != nil {
-                gotoFilePos(screens[curScr-1].view, ringSwitchPos[0], ringSwitchPos[1])
+        } else if screen.RingSwitch != nil {
+            screen.ShowInScreen(screen.CurScr, screen.RingSwitch)
+            if screen.RingSwitchPos != nil {
+                screen.GotoFilePos(editor.Screens[screen.CurScr-1].View, screen.RingSwitchPos[0], screen.RingSwitchPos[1])
             }
         }
-        if screenMove != 0 {
+        if screen.ScreenMove != 0 {
             // (round, however far: SOS TABCMDB 5 with two screens)
-            k := len(screens)
-            curScr = ((curScr-1+screenMove)%k+k)%k + 1
+            k := len(editor.Screens)
+            screen.CurScr = ((screen.CurScr-1+screen.ScreenMove)%k+k)%k + 1
         }
-        remotePublish()
+        remote.Publish()
     }
-    lspShutdown()
-    spellShutdown()
-    remoteShutdown()
-    outShutdown()
-    scrClose()
+    lsp.Shutdown()
+    spell.Shutdown()
+    remote.Shutdown()
+    screen.OutShutdown()
+    screen.Close()
     quitExit()
 }
 
 // openSpecs edits the files specs names (a directory: the pick list of
 // the files below it), each with the profile run for it; mem: only in
 // memory (UNNAMED); ro: read-only.
-func openSpecs(specs []fileSpec, mem, ro bool) {
-    var l []fileSpec
+func openSpecs(specs []editor.FileSpec, mem, ro bool) {
+    var l []editor.FileSpec
     for _, sp := range specs {
-        if !mem && isDir(sp.name) {
-            if f, dropped, ok := fuzzyStart("", sp.name, false); ok {
+        if !mem && config.IsDir(sp.Name) {
+            if f, dropped, ok := fuzzy.Start("", sp.Name, false); ok {
                 if len(dropped) > 0 {
                     for _, dp := range dropped {
-                        if !isDir(dp.name) || len(dropped) == 1 {
+                        if !config.IsDir(dp.Name) || len(dropped) == 1 {
                             l = append(l, dp)
                         }
                     }
                 } else {
-                    sp.name = f
+                    sp.Name = f
                     l = append(l, sp)
                 }
             }
@@ -236,45 +244,37 @@ func openSpecs(specs []fileSpec, mem, ro bool) {
         }
     }
     specs = l
-    ring = []*View{}
+    editor.Ring = []*editor.View{}
     for _, sp := range specs {
-        v := loadFile(sp.name, mem)
-        v.fd.readonly = ro
-        ring = append(ring, v)
-        screensInit(v)
+        v := editor.LoadFile(sp.Name, mem)
+        v.Fd.Readonly = ro
+        editor.Ring = append(editor.Ring, v)
+        screen.ScreensInit(v)
         res := ""
-        if !noprof {
-            res, _ = runProfile(v, profileName(profOpt))
+        if !editor.Noprof {
+            res, _ = macro.RunProfile(v, macro.ProfileName(editor.ProfOpt))
         }
         if res == "QUIT" {
             // (as QUIT does: its journal and block go with it)
-            ringRemove(v)
+            commands.RingRemove(v)
         } else if res == "CANCEL" {
             cancelFiles()
             break
-        } else if sp.hasPos {
-            gotoFilePos(v, sp.line, sp.col)
+        } else if sp.HasPos {
+            screen.GotoFilePos(v, sp.Line, sp.Col)
         }
     }
 }
-
-// stayOpen: SET STAYOPEN ON -- when the last file is closed, the pick
-// list of files to edit instead of the editor ending.
-var stayOpen bool
-
-func setStayopen(v *View, s string) (string, bool) { return setOnoff(v, s, &stayOpen, 0) }
-
-func qStayopen(v *View, a string) (*QRes, bool) { return qr("STAYOPEN", onOff(stayOpen)) }
 
 // reopenRing: no file is left -- with SET STAYOPEN ON, the pick list
 // again, as at a start with no file named, and the files chosen edited;
 // false with STAYOPEN OFF, or when the pick list is left with Esc.
 func reopenRing(ro bool) bool {
-    for stayOpen {
+    for editor.StayOpen {
         // (on a clear screen, as at the start)
-        scrInvalidate()
-        scr.clearPending = true
-        fname, dropped, ok := fuzzyStart("", "", true)
+        screen.Invalidate()
+        editor.Scr.ClearPending = true
+        fname, dropped, ok := fuzzy.Start("", "", true)
         if !ok {
             return false
         }
@@ -283,11 +283,11 @@ func reopenRing(ro bool) bool {
             if fname == "" {
                 mem, fname = true, "UNNAMED"
             }
-            specs = []fileSpec{{name: fname}}
+            specs = []editor.FileSpec{{Name: fname}}
         }
         openSpecs(specs, mem, ro)
-        if len(ring) > 0 {
-            screensInit(ring[0])
+        if len(editor.Ring) > 0 {
+            screen.ScreensInit(editor.Ring[0])
             return true
         }
     }
@@ -297,8 +297,8 @@ func reopenRing(ro bool) bool {
 // quitExit ends the program with the status the last QUIT gave (as 0 to
 // 255: -1 is 255), if it gave one.
 func quitExit() {
-    if exitRC != 0 {
-        os.Exit(exitRC & 255)
+    if editor.ExitRC != 0 {
+        os.Exit(editor.ExitRC & 255)
     }
 }
 
@@ -308,7 +308,7 @@ func protect(f func() string) (r string, errText string) {
     defer func() {
         if e := recover(); e != nil {
             errText = fmt.Sprint(e)
-            if p := crashLog(errText, debug.Stack()); p != "" {
+            if p := editor.CrashLog(errText, debug.Stack()); p != "" {
                 errText += " (report in " + p + ")"
             }
         }
@@ -316,146 +316,32 @@ func protect(f func() string) (r string, errText string) {
     return f(), ""
 }
 
-// screenAttention lays out every logical screen, shows the messages that
-// do not fit the message lines, and reads one attention.
-func screenAttention() *Aid {
-    for {
-        lspService()
-        diskCheck()
-        lspLineMsgs(screens[curScr-1].view)
-        synLineMsgs(screens[curScr-1].view)
-        screensShow()
-        if showOverflow(screens[curScr-1].view) {
-            continue
-        }
-        a := scrRead()
-        if a.key == "RESIZE" {
-            screensGeometry()
-        }
-        if a.fld != nil && a.fld.scr != 0 {
-            curScr = a.fld.scr
-        } else if s := screenAt(a.row, a.col); s != 0 {
-            curScr = s
-        }
-        return a
-    }
-}
-
-// screensShow lays out every logical screen and puts the fields on the
-// terminal's screen (painted by the next scrPaint or scrRead).
-func screensShow() {
-    var fl []*Field
-    geo := make([]*ScrGeo, len(screens))
-    var order []int
-    for i := 1; i <= len(screens); i++ {
-        if i != curScr {
-            order = append(order, i)
-        }
-    }
-    order = append(order, curScr)
-    crsR, crsC := 1, 1
-    for _, i := range order {
-        s := screens[i-1]
-        ensureCurrent(s.view)
-        lay, r, c := layout(s.view, s.top, s.left, s.rows, s.cols, s.status)
-        for _, f := range lay {
-            f.scr = i
-            if f.cs == nil {
-                f.cs = s.view.codec
-            }
-            fl = append(fl, f)
-        }
-        if i == curScr {
-            crsR, crsC = r, c
-        }
-        geo[i-1] = &ScrGeo{s.top, s.left, s.rows, s.cols, scr.faTop, scr.faBot, scr.currow,
-            scr.cmdrow, scr.canleft, scr.textwrap, scr.tabcols, scr.autoindent}
-    }
-    // (the divider between screens: the current screen's color)
-    if v := curView(); scrKind == "V" && colorsOf(v)["DIVIDER"] != nil {
-        for _, s := range screens[1:] {
-            for i := 1; i <= s.rows; i++ {
-                fl = append(fl, field(fid(fkDivider), i, s.left-1, 1, true, areaAttr(v, "DIVIDER", true), " "))
-            }
-        }
-    }
-    scr.curscr = curScr
-    scr.geo = geo
-    titleUpdate(curView()) // (the terminal's title: the current file)
-    scrSet(fl, crsR, crsC)
-    curposShow()
-}
-
-// applyOtherScreens applies what was typed in the screens other than the
-// current one, and leaves in a only the current screen's changes.
-func applyOtherScreens(a *Aid) {
-    for i := 1; i <= len(screens); i++ {
-        if i == curScr {
-            continue
-        }
-        var mine []*Field
-        for _, f := range a.changed {
-            if f.scr == i {
-                mine = append(mine, f)
-            }
-        }
-        if len(mine) == 0 {
-            continue
-        }
-        v := screens[i-1].view
-        beginStep(v)
-        otherScreenChanges(v, mine, a.key)
-        endStep(v)
-    }
-    var cur []*Field
-    for _, f := range a.changed {
-        if f.scr == curScr {
-            cur = append(cur, f)
-        }
-    }
-    a.changed = cur
-}
-
-// otherScreenChanges: changes typed in a screen other than the current
-// one.
-func otherScreenChanges(v *View, changed []*Field, key string) {
-    v.msgs = nil
-    v.prefixIn = nil
-    applyChanges(v, changed)
-    run := true
-    switch key {
-    case "RESIZE", "LSP", "SCROLLUP", "SCROLLDOWN", "SCROLLLEFT", "SCROLLRIGHT", "CLEAR", "RESETALL":
-        run = false
-    }
-    prefixInput(v, v.prefixIn, run)
-}
-
 // quitInScreen: QUIT or FILE in screen i, showing view v: the file
 // leaves the ring, and every screen showing it shows the next file in
 // the ring instead (the screens stay as they are).  False when nothing is
 // left to edit.
-func quitInScreen(i int, v *View) bool {
-    fd := v.fd
-    nv, ok := ringRemove(v)
+func quitInScreen(i int, v *editor.View) bool {
+    fd := v.Fd
+    nv, ok := commands.RingRemove(v)
     if !ok {
         return false
     }
     // (this screen first: it gets the ring's view of the next file, unless
     // another screen shows it already)
     order := []int{i}
-    for j := 1; j <= len(screens); j++ {
+    for j := 1; j <= len(editor.Screens); j++ {
         if j != i {
             order = append(order, j)
         }
     }
     for _, j := range order {
-        if screens[j-1].view.fd != fd {
+        if editor.Screens[j-1].View.Fd != fd {
             continue
         }
-        if shownElsewhere(nv, j) {
-            screens[j-1].view = makeSibling(nv)
+        if screen.ShownElsewhere(nv, j) {
+            editor.Screens[j-1].View = screen.MakeSibling(nv)
         } else {
-            screens[j-1].view = nv
+            editor.Screens[j-1].View = nv
         }
     }
     return true
@@ -464,48 +350,48 @@ func quitInScreen(i int, v *View) bool {
 // cancelFiles: CANCEL: QUIT every file that has not been changed.  False
 // if none are left.
 func cancelFiles() bool {
-    exitRC = 0
-    var keep []*View
-    for _, w := range ring {
-        if w.fd.alt > 0 {
+    editor.ExitRC = 0
+    var keep []*editor.View
+    for _, w := range editor.Ring {
+        if w.Fd.Alt > 0 {
             keep = append(keep, w)
         }
     }
     // (those dropped: unchanged, as QUIT drops them -- a changed file
     // only in memory kept too)
-    var dropped []*FData
-    for _, w := range ring {
-        if w.fd.alt == 0 {
-            journalEnd(w)
-            blockForget(w.fd)
-            dropped = append(dropped, w.fd)
+    var dropped []*editor.FData
+    for _, w := range editor.Ring {
+        if w.Fd.Alt == 0 {
+            editor.JournalEnd(w)
+            commands.BlockForget(w.Fd)
+            dropped = append(dropped, w.Fd)
         }
     }
-    n := len(ring) - len(keep)
-    ring = keep
+    n := len(editor.Ring) - len(keep)
+    editor.Ring = keep
     for _, fd := range dropped {
-        remoteClosed(fd) // (an iedit --remote --wait waiting for it)
-        outClosed(fd)    // (SHELL -TERMINAL's command stopped)
+        remote.Closed(fd)    // (an iedit --remote --wait waiting for it)
+        screen.OutClosed(fd) // (SHELL -TERMINAL's command stopped)
     }
-    if len(ring) == 0 {
+    if len(editor.Ring) == 0 {
         return false
     }
-    for i := 1; i <= len(screens); i++ {
+    for i := 1; i <= len(editor.Screens); i++ {
         in := false
-        for _, w := range ring {
-            if screens[i-1].view.fd == w.fd {
+        for _, w := range editor.Ring {
+            if editor.Screens[i-1].View.Fd == w.Fd {
                 in = true
                 break
             }
         }
         if !in {
-            screens[i-1].view = ring[0]
-            if shownElsewhere(ring[0], i) {
-                screens[i-1].view = makeSibling(ring[0])
+            editor.Screens[i-1].View = editor.Ring[0]
+            if screen.ShownElsewhere(editor.Ring[0], i) {
+                editor.Screens[i-1].View = screen.MakeSibling(editor.Ring[0])
             }
         }
     }
-    msg(screens[curScr-1].view, itoa(len(ring))+" file(s) have been changed and were not quit; "+itoa(n)+" quit")
+    editor.Msg(editor.Screens[screen.CurScr-1].View, utils.Itoa(len(editor.Ring))+" file(s) have been changed and were not quit; "+utils.Itoa(n)+" quit")
     return true
 }
 
@@ -550,19 +436,19 @@ func usage() {
 // screenIdle: when typing pauses, show where the cursor is, and ask the
 // language server where else the name there is.
 func screenIdle() {
-    curposIdle()
-    i := scrCurfield()
+    screen.CurposIdle()
+    i := screen.Curfield()
     if i == 0 {
         return
     }
-    f := scr.fields[i-1]
-    if f.id.kind != fkData || f.scr < 1 || f.scr > len(screens) {
+    f := editor.Scr.Fields[i-1]
+    if f.Id.Kind != editor.FkData || f.Scr < 1 || f.Scr > len(editor.Screens) {
         return
     }
-    v := screens[f.scr-1].view
-    c := v.verifyL + v.hshift
-    if f.id.has >= 3 {
-        c = f.id.col
+    v := editor.Screens[f.Scr-1].View
+    c := v.VerifyL + v.Hshift
+    if f.Id.Has >= 3 {
+        c = f.Id.Col
     }
-    lspOccAsk(v, f.id.l, c+scr.ccol-f.col)
+    lsp.OccAsk(v, f.Id.L, c+editor.Scr.Ccol-f.Col)
 }

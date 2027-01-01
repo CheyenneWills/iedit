@@ -3,7 +3,7 @@
 # Ins again after each command typed there)
 # files: brk.c
 # edit: brk.c
-# covers: cmd/iedit/live.go cmd/iedit/brackets.go
+# covers: internal/syntax/live.go internal/syntax/brackets.go
 # Live coloring, before any attention key (insert mode on).  Brackets
 # typed are matched in the text as typed: "(" just typed at the end of
 # line 3 (the cursor after it) has no partner -- BRACKETERR; with ")"

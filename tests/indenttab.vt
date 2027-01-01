@@ -3,7 +3,7 @@
 # Ins again after each command typed there)
 # setup: printf '\tfoo\nbar\n\tbaz\n' > t.txt
 # edit: t.txt
-# covers: cmd/iedit/edit.go cmd/iedit/cmds.go cmd/iedit/screen.go
+# covers: internal/editor/edit.go internal/commands/cmds.go internal/screen/screen.go
 # SET INDENT 4, TABSIN 8, a file indented with tabs.  Tab and Shift-Tab
 # in the text are SOS TABF and TABB: level by level; with insert mode on
 # the text is pushed (pulled) and the indentation made again -- tabs,

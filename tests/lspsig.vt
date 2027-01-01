@@ -1,7 +1,7 @@
 # vt: -r 14 -c 64
 # files: lspsig.fake
 # edit: lspsig.fake
-# covers: cmd/iedit/lsp.go cmd/iedit/keys.go tests/fakelsp.py
+# covers: internal/lsp/lsp.go internal/screen/keys.go tests/fakelsp.py
 # Signature help.  Alt-S (LSP SIGNATURE) with the cursor in
 # the second argument of go(1, 2): the signature with that parameter
 # marked, its documentation (markdown's ** kept as it is), then the other

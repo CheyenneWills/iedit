@@ -1,5 +1,5 @@
 # vt: -r 12 -c 60
-# covers: cmd/iedit/layout.go cmd/iedit/core.go cmd/iedit/query.go
+# covers: internal/screen/layout.go internal/commands/aid.go internal/commands/query.go
 # LEFT past column 1 (as XEDIT): the text moves right, blank (and nothing
 # typed) before column 1, the scale dots there; QUERY VERSHIFT is -5.
 # RIGHT 8 then shows VERSHIFT 3.  With a VERIFY pair in hexadecimal, its

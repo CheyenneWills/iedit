@@ -1,7 +1,7 @@
 # vt: -r 14 -c 60
 # files: numbers.txt
 # edit: numbers.txt
-# covers: cmd/iedit/screen.go cmd/iedit/core.go
+# covers: internal/screen/screen.go internal/commands/aid.go
 # Ctrl-Z (key function UNDO) takes back what was typed and not yet sent,
 # a change at a time -- characters typed one after another are one --
 # putting the cursor back; with nothing typed left it is the editor's

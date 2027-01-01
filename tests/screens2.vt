@@ -1,7 +1,7 @@
 # vt: -r 24 -c 70
 # files: numbers.txt
 # edit: numbers.txt
-# covers: cmd/iedit/screens.go cmd/iedit/screen.go
+# covers: internal/screen/screens.go internal/screen/screen.go
 # Moving between logical screens: Tab goes on from one screen's prefix
 # area to the next screen's command line; Down from a screen's command
 # line goes to the next screen's Top of File (skipping its protected

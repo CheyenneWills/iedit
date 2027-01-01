@@ -1,5 +1,5 @@
 # vt: -r 14 -c 60
-# covers: cmd/iedit/drop.go cmd/iedit/iedit.go cmd/iedit/cmds.go
+# covers: internal/screen/drop.go cmd/iedit/iedit.go internal/commands/cmds.go
 # edit: -
 # setup: printf 'alpha line\nbeta target line\ngamma\n' > other.txt
 # iedit: -noprof sample.txt:4:75

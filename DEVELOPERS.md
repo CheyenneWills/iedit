@@ -6,7 +6,8 @@ The tree:
 
 | Directory            | What is in it                                       |
 |----------------------|-----------------------------------------------------|
-| `cmd/iedit/`         | the editor: one Go package, `main`                  |
+| `cmd/iedit/`         | the editor's `main`: starting up and the main loop  |
+| `internal/`          | the editor's packages (below)                       |
 | `cmd/iedit-synconv/` | the grammar converter (its own program)             |
 | `syntax/`, `macros/` | grammars and macros the editor comes with (the Python macros share `iedit.py`, `iegrep.py`, `ieproject.py`) |
 | `lsp/`, `docs/`      | language server configurations; the help            |
@@ -25,47 +26,38 @@ spaces: `make fmt` (`tools/gofmt4`) formats it, and `make test` checks
 it.  gofmt itself would put tabs back, so leave it (and an editor's
 format-on-save with it) off.
 
-The editor's files, in `cmd/iedit/`:
+The editor's packages, in `internal/`, lowest first (a package uses
+only those before it):
 
-| File          | What is in it                                              |
-|---------------|------------------------------------------------------------|
-| `iedit.go`    | the main loop                                              |
-| `events.go`   | the event loop: keys, window size, and the wakes           |
-| `crash.go`    | a panic or a signal: the files saved aside, a crash report |
-| `core.go`     | views and files, the command table, the attention handler  |
-| `types.go`    | the records: views, files, lines, fields ...               |
-| `edit.go`     | the change primitives, UNDO and REDO, CHANGE, DELETE ...   |
-| `cmds.go`     | most other commands                                        |
-| `target.go`   | targets and searching                                      |
-| `prefix.go`   | prefix commands and prefix macros                          |
-| `brackets.go` | matching brackets, folding, the gutter, auto-indent        |
-| `set.go`, `query.go` | SET; QUERY, EXTRACT and STATUS                      |
-| `readonly.go`, `curdir.go` | SET READONLY; SET CURDIR                      |
-| `fileid.go`, `reload.go` | SET FNAME/FTYPE/FMODE, line ends; RELOAD        |
-| `showmatch.go`, `title.go` | SET SHOWMATCH; the terminal's title (SET TITLE) |
-| `screen.go`, `keys.go` | the 3270-style screen and the keyboard            |
-| `keyctx.go`, `keyline.go` | key contexts; a key's commands and the current line |
-| `complete.go`, `drop.go` | Tab completion; file:line arguments, dropped files |
-| `layout.go`, `screens.go` | what goes on the screen; logical screens       |
-| `save.go`, `charset.go` | saving; UTF-8 and Latin-1                        |
-| `block.go`, `colcmds.go`, `getput.go` | blocks; column commands; GET/PUT   |
-| `config.go`, `profile.go` | the configuration path; the profile            |
-| `macro.go`, `macrojson.go` | macros; their replies, and the JSON protocol  |
-| `syntax.go`, `synquery.go` | grammar files and the lexer; QUERY SYNRULE    |
-| `spell.go`    | SET SPELL and SPELL (aspell or hunspell)                   |
-| `output.go`, `pty_*.go` | SHELL -TERMINAL: a command's output as it comes  |
-| `remote.go`, `remote_term.go` | iedit --remote; a terminal opened for it   |
-| `pipe.go`     | writing to the servers and programs without blocking       |
-| `watch*.go`   | files changed on disk: inotify, kqueue, polling            |
-| `clip.go`     | the system's clipboard                                     |
-| `markdown.go` | markdown help (the user's guide) shown as text             |
-| `lsp.go`, `json.go` | language servers                                     |
-| `git.go`, `journal.go`, `fuzzy.go` | git; the journal; FUZZY               |
-| `icon.go`     | helpers for Icon-style strings, character sets, scanning   |
+| Package    | What is in it                                              |
+|------------|------------------------------------------------------------|
+| `utils`    | Icon-style strings, character sets and scanning (`icon.go`); JSON; files and processes |
+| `config`   | the configuration path, and trusting what is found on it    |
+| `editor`   | the core: the records (`types.go`), views and files, the change primitives and UNDO (`edit.go`), targets, loading and saving, journals, watching files on disk, messages, the command, SET and QUERY tables and dispatch (`core.go`), UTF-8 and Latin-1 |
+| `syntax`   | grammar files and the lexer; brackets, folding and auto-indent; SHOWMATCH; live coloring; Markdown shown as text |
+| `screen`   | the 3270-style screen: what goes on it (`layout.go`), drawing it, the keyboard and mouse, the event loop (`events.go`), pick lists, key contexts, logical screens, the title, dropped files, SHELL -TERMINAL's output |
+| `commands` | the commands, prefix commands, SET, QUERY, EXTRACT and STATUS; the attention keys (`aid.go`); blocks; GET and PUT; Tab completion; the clipboard |
+| `git`      | git's markers, blame and IGIT                               |
+| `fuzzy`    | FUZZY and the file finder                                   |
+| `remote`   | iedit --remote                                              |
+| `macro`    | macros and the profile: REXX, the JSON and line protocols, lists of commands |
+| `lsp`      | language servers                                            |
+| `spell`    | SET SPELL and SPELL (aspell or hunspell)                    |
+| `tables`   | the editor put together: the command, SET and QUERY tables, naming every package's handlers |
+| `testkit`  | what the unit tests share (used by tests only)              |
 
-Every change to a file goes through three primitives in `edit.go`
-(replace, insert and delete lines), which keep line names and selection
-levels in step and log what UNDO needs.
+Go allows no import cycles, so where the core must call a package above
+it -- a file's grammar as it is read, git's markers as lines change,
+the language server told of a save -- it calls a function variable the
+package sets as it starts: each package's `hooks.go` lists those it
+calls.  The commands of the packages above `commands` (LSP, IGIT,
+SPELL, MACRO ...) are put in the tables by `tables`, which imports
+every package, so whatever sets the editor up through it has all of
+it.
+
+Every change to a file goes through three primitives in
+`internal/editor/edit.go` (replace, insert and delete lines), which
+keep line names and selection levels in step and log what UNDO needs.
 
 The lexer matches a grammar with a backtracking matcher written with
 continuations: each kind of pattern calls on to what follows with each
@@ -76,7 +68,7 @@ only from the changed line until the line states settle.
 Text is held one byte per character -- the file's non-ASCII characters
 are mapped to bytes 128-254 by its codec -- with each tab followed by
 `\xFF` fillers to its width.  Columns are 1-based throughout, as XEDIT
-counts them; `sub`, `from`, `subn`, `at` and `ch` in `icon.go` take
+counts them; `Sub`, `From`, `Subn`, `At` and `Ch` in `utils` take
 such positions and do not fail out of range.  Commands are
 `func(v *View, s string) (string, bool)`: the string is "QUIT",
 "CANCEL" or "", and false means the command failed.
@@ -96,11 +88,16 @@ such positions and do not fail out of range.  Commands are
   Long tests run only when the files they cover have changed.
 - The screen tests use `tests/config`, where `tests/fakelsp.py` is a
   small language server with fixed answers.
-- The unit tests are the `*_test.go` files (`go test`), most of them
-  ported from the Unicon version's unit tests.
-- The fuzz tests (`fuzz_test.go` in each program) give made-up input
-  to what reads it from people and files -- commands, targets, JSON,
-  grammar files, journals, other character sets; the converter's
+- The unit tests are the `*_test.go` files (`go test ./...`), most of
+  them ported from the Unicon version's unit tests.  Each is beside the
+  package it tests, in an external test package; what they share
+  (starting a test, making a view, running a command) is in
+  `internal/testkit`, and every test package's `TestMain` calls
+  `testkit.TestMain`.
+- The fuzz tests (`fuzz_test.go`, in `internal/commands` and the
+  converter) give made-up input to what reads it from people and files
+  -- commands, targets, JSON, grammar files, journals, other character
+  sets; the converter's
   regular expressions and grammars -- looking for crashes, hangs and
   broken views.  `make test` runs only their seeds and what they once
   found (`testdata/fuzz`).  The command fuzzer runs only built-in

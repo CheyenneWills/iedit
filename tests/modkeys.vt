@@ -1,7 +1,7 @@
 # vt: -r 12 -c 50
 # files: numbers.txt
 # edit: numbers.txt
-# covers: cmd/iedit/keys.go cmd/iedit/screen.go
+# covers: internal/screen/keys.go internal/screen/screen.go
 # Keys with Shift, Alt or Ctrl have names of their own (S-UP,
 # C-HOME, C-S-DEL ...) that SET KEY gives commands to; one given nothing
 # is the key without them: Ctrl-Up and Shift-Up move up, Ctrl-PgDn is

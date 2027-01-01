@@ -1,7 +1,7 @@
 # vt: -r 14 -c 60
 # files: numbers.txt
 # edit: numbers.txt
-# covers: cmd/iedit/screen.go cmd/iedit/keys.go
+# covers: internal/screen/screen.go internal/screen/keys.go
 # The default keys in the file area.  Tab and Shift-Tab go
 # field by field (prefix area, text, the next line's prefix area ...),
 # from the command line round to the first field at the top.  Enter in

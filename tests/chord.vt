@@ -1,5 +1,5 @@
 # vt: -r 12 -c 60
-# covers: cmd/iedit/keys.go cmd/iedit/screen.go cmd/iedit/set.go cmd/iedit/core.go
+# covers: internal/screen/keys.go internal/screen/screen.go internal/commands/set.go internal/commands/aid.go
 # setup: seq 1 20 > n.txt
 # edit: n.txt
 # Key chords.  SET KEY A-S,A-1 COMMAND DOWN 3: A-S now

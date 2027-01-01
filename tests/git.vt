@@ -1,7 +1,7 @@
 # vt: -r 16 -c 60 -a
 # files: numbers.txt
 # edit: numbers.txt
-# covers: cmd/iedit/git.go
+# covers: internal/git/git.go
 # SET IGIT ON: markers in the column between the prefix area and the text
 # for lines changed (yellow), added (green) and with lines deleted above
 # them (red, End of File for the last lines); IGIT STATUS, NEXT, PREV,

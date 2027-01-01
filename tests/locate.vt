@@ -1,5 +1,5 @@
 # vt: -r 12 -c 60
-# covers: cmd/iedit/target.go
+# covers: internal/editor/target.go
 # LOCATE: implicit and explicit, =, backward, not found (the current
 # line does not move, with STAY OFF or ON), WRAP, CASE, POINT (with a subcommand on the target
 # line), AND/NOT, ZONE, a letter as delimiter, COUNT.  A failed command

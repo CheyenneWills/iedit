@@ -1,5 +1,5 @@
 # vt: -r 10 -c 50
-# covers: cmd/iedit/layout.go cmd/iedit/set.go
+# covers: internal/screen/layout.go internal/commands/set.go
 # SET CMDLINE: TOP puts the command line on the second row (the cursor
 # there), the file area running on to the last row; a message (MSGLINE
 # ON 2: on the command line's row) is written over the command line

@@ -3,7 +3,7 @@
 # Ins again after each command typed there)
 # setup: printf 'hello world\n    indented text\n' > t.txt
 # edit: t.txt
-# covers: cmd/iedit/edit.go cmd/iedit/screen.go cmd/iedit/core.go
+# covers: internal/editor/edit.go internal/screen/screen.go internal/commands/aid.go
 # Enter in the text with insert mode on: the line split at the cursor,
 # the rest on a new line below (with AUTOINDENT at its indentation);
 # with insert mode off, Enter goes to the next line as before.  (The

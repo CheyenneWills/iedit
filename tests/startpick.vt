@@ -1,6 +1,6 @@
 # vt: -r 14 -c 64
 # edit: -
-# covers: cmd/iedit/iedit.go cmd/iedit/fuzzy.go
+# covers: cmd/iedit/iedit.go internal/fuzzy/fuzzy.go
 # Started with no file named, the editor offers the files
 # below the current directory and a new file with no name, first; typing
 # narrows the list (the new file then comes last).  Choosing the new file

@@ -1,7 +1,7 @@
 # vt: -r 12 -c 60
 # setup: seq 1 9 | sed 's/^/line /' > f.txt
 # edit: f.txt
-# covers: cmd/iedit/keyctx.go cmd/iedit/screen.go cmd/iedit/set.go cmd/iedit/cmds.go
+# covers: internal/screen/keyctx.go internal/screen/screen.go internal/commands/set.go internal/commands/cmds.go
 # Key contexts: Alt-Up given ? on the command line and :1 in the text
 # does each where the cursor is; a click on a reserved line given a
 # command runs it (the pointer's context, not the cursor's); SHOWKEY

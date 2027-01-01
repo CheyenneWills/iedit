@@ -1,7 +1,7 @@
 # vt: -a -r 14 -c 60
 # files: lsp.fake
 # edit: lsp.fake
-# covers: cmd/iedit/lsp.go cmd/iedit/json.go tests/fakelsp.py tests/config/lsp/fake.json
+# covers: internal/lsp/lsp.go internal/utils/json.go tests/fakelsp.py tests/config/lsp/fake.json
 # SET LSP ON with a (fake) language server: it asks for its
 # settings and says what it got; its diagnostics are marked beside
 # their lines (E, W: in the gap, or with SET GUTTER ON in the gutter's

@@ -1,5 +1,5 @@
 # vt: -r 16 -c 40
-# covers: cmd/iedit/screen.go cmd/iedit/core.go
+# covers: internal/screen/screen.go internal/commands/aid.go
 # setup: printf '    if x {\n\n\n    }\nthe end of a line well past the edge of the screen\n' > blank.txt
 # edit: blank.txt
 # Enter in the file text goes to the next line: with AUTOINDENT ON, at

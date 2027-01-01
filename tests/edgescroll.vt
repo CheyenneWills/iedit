@@ -1,7 +1,7 @@
 # vt: -r 16 -c 60
 # setup: for i in $(seq 1 40); do echo "line $i"; done > f.txt && git init -q -b main . && git add f.txt && GIT_AUTHOR_DATE=2026-01-02T03:04:05 GIT_COMMITTER_DATE=2026-01-02T03:04:05 git -c user.name=T -c user.email=t@t commit -qm one
 # edit: f.txt
-# covers: cmd/iedit/screen.go
+# covers: internal/screen/screen.go
 # Moving the cursor up (or down) past the last row of the file area it
 # can go to scrolls the file, even when the row past it cannot be typed
 # on: IGIT BLAME's line over the file area (MSGLINE OVERLAY), a RESERVED

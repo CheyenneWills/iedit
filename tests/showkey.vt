@@ -1,5 +1,5 @@
 # vt: -r 16 -c 76
-# covers: cmd/iedit/cmds.go cmd/iedit/screen.go cmd/iedit/keys.go
+# covers: internal/commands/cmds.go internal/screen/screen.go internal/screen/keys.go
 # SHOWKEY says what each key does -- a PF key's setting, an
 # AID key, a key with a function or a command (SET KEY), an editing key,
 # a printable character, a modified key given nothing (Alt-F1: as F1),

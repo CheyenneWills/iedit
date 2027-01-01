@@ -1,7 +1,7 @@
 # vt: -r 16 -c 60
 # files: numbers.txt
 # edit: numbers.txt
-# covers: cmd/iedit/screen.go cmd/iedit/keys.go
+# covers: internal/screen/screen.go internal/screen/keys.go
 # In the text of the file the cursor stays in the text.  Scrolling up
 # until Top of File is in view leaves it on Top of File (where the
 # cursor may rest); further Ups do nothing.  Downs scroll until End of

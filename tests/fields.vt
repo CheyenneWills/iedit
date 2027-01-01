@@ -1,5 +1,5 @@
 # vt: -r 14 -c 60
-# covers: cmd/iedit/screen.go cmd/iedit/keys.go cmd/iedit/layout.go
+# covers: internal/screen/screen.go internal/screen/keys.go internal/screen/layout.go
 # Field editing keys, protected areas, prefix input and resizing.
 # The arrows never move the cursor onto a protected area: Down from the
 # command line stays there (the status row is protected), and Up goes to

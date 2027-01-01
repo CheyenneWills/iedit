@@ -1,5 +1,5 @@
 # vt: -r 12 -c 60
-# covers: cmd/iedit/complete.go cmd/iedit/screen.go cmd/iedit/core.go
+# covers: internal/commands/complete.go internal/screen/screen.go internal/commands/aid.go
 # setup: mkdir -p src/lib && echo n > notes.txt && echo m > 'my file.txt' && echo c > src/main.c && echo h > src/main.h
 # Tab completes a file name after a command that takes one
 # (IEDIT, GET, FILE ...): a name it alone matches (a directory with /, a

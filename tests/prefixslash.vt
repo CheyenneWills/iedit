@@ -1,5 +1,5 @@
 # vt: -r 12 -c 60
-# covers: cmd/iedit/prefix.go
+# covers: internal/commands/prefix.go
 # The / prefix command makes its line current, and the cursor goes to
 # that line (its text), not to the command line.
 # (Tab and Shift-Tab in the text moving field by field, as when this

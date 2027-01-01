@@ -1,5 +1,5 @@
 # vt: -r 12 -c 50 --inband
-# covers: cmd/iedit/keys.go cmd/iedit/screen.go
+# covers: internal/screen/keys.go internal/screen/screen.go
 # A terminal that reports its size in-band (DEC mode 2048,
 # asked about with DECRQM) is not polled for it.  Here the pty keeps its
 # size on a resize and only the report says it changed, so the screen

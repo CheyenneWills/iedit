@@ -1,7 +1,7 @@
 # vt: -r 12 -c 60
 # (an Enter on the command line puts insert mode back to overtype:
 # Ins again after each command typed there)
-# covers: cmd/iedit/screen.go cmd/iedit/layout.go cmd/iedit/core.go
+# covers: internal/screen/screen.go internal/screen/layout.go internal/commands/aid.go
 # Inserting in a line shown only in part (VERIFY 1 30) moves
 # the rest of the line -- past column 30 -- along too, and deleting
 # pulls it back (each field carries its line's hidden tail).  Typing at

@@ -1,5 +1,5 @@
 # vt: -r 14 -c 60
-# covers: cmd/iedit/keys.go cmd/iedit/screen.go cmd/iedit/set.go cmd/iedit/query.go
+# covers: internal/screen/keys.go internal/screen/screen.go internal/commands/set.go internal/commands/query.go
 # Custom mouse button actions: Ctrl+Left drag still marks a BOX block
 # when C-MOUSE1 is bound; MIDDLE runs CLIPBOARD PASTE at the clicked
 # spot; C-LEFT click without drag runs SPLIT CURSOR at the clicked

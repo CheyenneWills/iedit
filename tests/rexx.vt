@@ -1,6 +1,6 @@
 # vt: -r 14 -c 64
 # needs: rexx/iedit-rexx-oorexx
-# covers: cmd/iedit/macro.go cmd/iedit/profile.go rexx/iedit-rexx.c
+# covers: internal/macro/macro.go internal/macro/profile.go rexx/iedit-rexx.c
 # A REXX macro (tests/macros/rxtest.xedit: found as NAME.xedit, and not
 # executable) run through the ooRexx host: EXTRACT sets stems (written
 # 'extract/curline/', or after COMMAND, too), a command's

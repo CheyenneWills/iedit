@@ -2,7 +2,7 @@
 # setup: mkdir -p proj/src && echo one > proj/src/a.c && echo two > proj/b.txt && echo three > proj/src/c.txt && echo four > top.c
 # edit: -
 # iedit: -noprof --pick proj !*.txt
-# covers: cmd/iedit/fuzzy.go cmd/iedit/iedit.go
+# covers: internal/fuzzy/fuzzy.go cmd/iedit/iedit.go
 # Iedit -pick (or --pick) starts with the pick list: a
 # directory first lists the files below it, and patterns narrow it, as
 # IEDIT (PICK has them (here !*.txt leaves out the .txt files); a.c and

@@ -45,10 +45,13 @@ Claude Code skills for repeated tasks are in `.claude/skills/`.
 
 ### Writing tests
 
-- Unit tests share global state; start each with `ut(t)`.  Helpers:
-  `aview(t, lines)` makes a view, `bc(v, "command")` runs a command,
-  `q(v, "item")` queries, `check(t, desc, got, want)` compares.  Try
-  `go test -shuffle=on` after adding tests.
+- A package's unit tests are beside it, in its external test package
+  (`package editor_test`, ...); tests of no one package are with
+  `commands`.  They share global state; start each with `testkit.Ut(t)`.
+  Helpers in `internal/testkit`: `Aview(t, lines)` makes a view,
+  `Bc(v, "command")` runs a command, `Q(v, "item")` queries,
+  `Check(t, desc, got, want)` compares.  Try `go test -shuffle=on`
+  after adding tests.
 - Screen tests are `tests/NAME.vt` scripts driven by `tools/vt.py`
   (keys, text, wait, screen, cursor, resize, shell); header lines are
   explained at the top of `tools/runtests.sh`.  The `iedit-screen-test`
@@ -64,15 +67,23 @@ Claude Code skills for repeated tasks are in `.claude/skills/`.
   indents).  Plain `gofmt`, or an editor's format-on-save, puts tabs
   back -- don't.
 - Columns and string positions are 1-based, as in XEDIT; use the
-  helpers in `icon.go` (`sub`, `from`, `subn`, `at`, `ch`), which do not
-  fail out of range.
+  helpers in `internal/utils/icon.go` (`Sub`, `From`, `Subn`, `At`,
+  `Ch`), which do not fail out of range.
 - A command is `func(v *View, s string) (string, bool)`: "QUIT",
-  "CANCEL" or "", and false when it fails (`succeed()`, `failed()`,
-  `emsg(v, text)`).
+  "CANCEL" or "", and false when it fails (`Succeed()`, `Failed()`,
+  `Emsg(v, text)`).
 - Every change to a file's lines goes through the primitives in
-  `edit.go`, which keep UNDO, line names and selection levels right.
+  `internal/editor/edit.go`, which keep UNDO, line names and selection
+  levels right.
 - Only the main goroutine changes the editor's state; other goroutines
-  hand news over (see `events.go`) and start with `defer crashGuard()`.
+  hand news over (see `internal/screen/events.go`) and start with
+  `defer editor.CrashGuard()`.
+- The editor is packages in `internal/`, lowest first: `utils`,
+  `config`, `editor` (the core), `syntax`, `screen`, `commands`, then
+  `git`, `fuzzy`, `remote`, `macro`, `lsp`, `spell`; a package imports
+  only lower ones.  Where a lower package must call a higher, it goes
+  through a function variable the higher sets (`hooks.go`).
+  DEVELOPERS.md says what each holds.
 - Comments say what a function is or does, in the style already there.
   Keep functions short enough to read; split long ones into named steps.
 - A new SET option, QUERY item or command needs an entry in
@@ -91,9 +102,10 @@ The editor reads its help files, so their layout matters (the
   capitals in a name are its shortest abbreviation and are what HELP
   matches -- never change their case.  Alternative names: ` / `.
 - `docs/guide.md` is shown by the editor's own Markdown renderer
-  (`markdown.go`): headings, paragraphs, lists, tables, quotes, code,
-  bold, emphasis and links only.  Its `##` headings are looked up by
-  `HELP GUIDE <words>` and referred to by name; don't rename them.
+  (`internal/syntax/markdown.go`): headings, paragraphs, lists, tables,
+  quotes, code, bold, emphasis and links only.  Its `##` headings are
+  looked up by `HELP GUIDE <words>` and referred to by name; don't
+  rename them.
 - Lines at most 72 columns; two spaces after a sentence's full stop.
 - US English (color, behavior, license).  The editor is called IEDIT.
 - Name XEDIT only where it matters (compatibility, `.xedit` files,

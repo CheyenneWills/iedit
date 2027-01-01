@@ -1,7 +1,7 @@
 # vt: -a -r 14 -c 60
 # files: sem.fake
 # edit: sem.fake
-# covers: cmd/iedit/lsp.go cmd/iedit/syntax.go tests/fakelsp.py
+# covers: internal/lsp/lsp.go internal/syntax/syntax.go tests/fakelsp.py
 # A language server's semantic tokens color names by their
 # class, over the grammar's (sem.fake has none), those of a class with a
 # color: PARAM, TYPE, FUNCTION here (CALL and VARIABLE have none, so

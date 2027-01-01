@@ -1,5 +1,5 @@
 # vt: -r 8 -c 60
-# covers: cmd/iedit/title.go cmd/iedit/iedit.go cmd/iedit/screen.go
+# covers: internal/screen/title.go cmd/iedit/iedit.go internal/screen/screen.go
 # setup: echo two > b.txt
 # edit: sample.txt
 # SET TITLE puts the file in the terminal's title bar (iedit -

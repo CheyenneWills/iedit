@@ -1,5 +1,5 @@
 # vt: -r 14 -c 60
-# covers: cmd/iedit/clip.go cmd/iedit/block.go
+# covers: internal/commands/clip.go internal/commands/block.go
 # setup: printf 'one\ntwo\nthree\nabcdef\nghijkl\n' > f.txt && printf 'from elsewhere\nsecond\n' > clip.txt
 # edit: f.txt
 # The system's clipboard, through the programs SET CLIPBOARD

@@ -1,7 +1,7 @@
 # vt: -r 12 -c 60
 # setup: printf 'abcdef\n\nxy\n\tindented\n' > t.txt
 # edit: t.txt
-# covers: cmd/iedit/edit.go cmd/iedit/screen.go cmd/iedit/core.go
+# covers: internal/editor/edit.go internal/screen/screen.go internal/commands/aid.go
 # TABSIN ON 4, TABS 1 10 20.  With insert mode on, PF4 (TABKEY) pushes
 # the text from the cursor right to the next TABS column -- tabs, then
 # blanks; with insert mode off it only moves the cursor.  Typing past the

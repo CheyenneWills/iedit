@@ -50,8 +50,8 @@ GIT_SHA := $(shell test -e .git && git rev-parse --short HEAD 2>/dev/null)
 PRERELEASE = $(or $(findstring alpha,$(VERSION)),$(findstring beta,$(VERSION)),$(findstring rc,$(VERSION)))
 VERSION_SHOWN = $(VERSION)$(if $(and $(GIT_SHA),$(PRERELEASE)),$(if $(findstring -g,$(VERSION)),,+$(GIT_SHA)))
 
-LDFLAGS = -X main.dataDirX=$(DATADIR) -X main.libexecDirX=$(LIBEXECDIR) \
-   -X main.sysConfDirX=$(SYSCONFDIR) -X main.versionX=$(VERSION_SHOWN)
+LDFLAGS = -X iedit/internal/config.dataDirX=$(DATADIR) -X iedit/internal/config.libexecDirX=$(LIBEXECDIR) \
+   -X iedit/internal/config.SysConfDirX=$(SYSCONFDIR) -X iedit/internal/config.versionX=$(VERSION_SHOWN)
 
 # the system a tarball is for: this one unless given
 GOOS ?= $(shell $(GO) env GOOS)
@@ -82,7 +82,7 @@ iedit-synconv: FORCE
 	$(GO) build -o iedit-synconv ./cmd/iedit-synconv
 
 test: iedit
-	@$(GO) run ./tools/gofmt4 -l cmd tools || \
+	@$(GO) run ./tools/gofmt4 -l cmd internal tools || \
 	   { echo "not formatted as gofmt4 does it: make fmt"; exit 1; }
 	$(GO) vet ./...
 	@# (it builds elsewhere too: what is Linux's alone is kept to Linux)
@@ -99,7 +99,7 @@ VET_TARGETS ?= darwin/arm64 darwin/amd64 freebsd/amd64 openbsd/amd64 netbsd/amd6
 # each fuzz test in turn (make test runs only their seeds)
 FUZZTIME ?= 30s
 fuzz:
-	@for p in ./cmd/iedit ./cmd/iedit-synconv; do \
+	@for p in $$($(GO) list ./cmd/... ./internal/...); do \
 	   for f in $$($(GO) test -list '^Fuzz' $$p | grep '^Fuzz'); do \
 	      echo "== $$p $$f"; \
 	      $(GO) test -run '^$$' -fuzz "^$$f\$$" -fuzztime=$(FUZZTIME) \
@@ -110,7 +110,7 @@ fuzz:
 # Go source is formatted as gofmt does, but indented 4 spaces: gofmt4,
 # not gofmt (which puts tabs back)
 fmt:
-	$(GO) run ./tools/gofmt4 -w cmd tools
+	$(GO) run ./tools/gofmt4 -w cmd internal tools
 
 install: iedit iedit-synconv install-data
 	$(INSTALL) -d $(DESTDIR)$(BINDIR)

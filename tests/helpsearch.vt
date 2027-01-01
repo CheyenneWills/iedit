@@ -1,5 +1,5 @@
 # vt: -a -r 14 -c 76
-# covers: cmd/iedit/screen.go
+# covers: internal/screen/screen.go
 # In the help (or any message panel), / searches: the line
 # found is brought into view and marked (PICKMATCH), and the bottom edge
 # says where; n and N go to the next and previous (round the ends), and

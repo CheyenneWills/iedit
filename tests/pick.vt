@@ -1,5 +1,5 @@
 # vt: -r 16 -c 64
-# covers: cmd/iedit/fuzzy.go cmd/iedit/cmds.go
+# covers: internal/fuzzy/fuzzy.go internal/commands/cmds.go
 # IEDIT (PICK lists the files below the current directory --
 # not hidden directories, binary files or SET FUZZY EXCLUDE's patterns
 # (*.o ...) -- and typing narrows the list, letters in a file's own name

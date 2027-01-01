@@ -1,5 +1,5 @@
 # vt: -r 16 -c 60
-# covers: cmd/iedit/markdown.go cmd/iedit/cmds.go docs/guide.md
+# covers: internal/syntax/markdown.go internal/commands/cmds.go docs/guide.md
 # The user's guide (docs/guide.md, markdown) in HELP: HELP
 # GUIDE and a section's first words shows that section, reflowed to
 # the screen's width (its table in columns); HELP TOPICS lists GUIDE

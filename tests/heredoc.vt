@@ -1,5 +1,5 @@
 # vt: -a -r 16 -c 50
-# covers: cmd/iedit/syntax.go syntax/sh.syn
+# covers: internal/syntax/syntax.go syntax/sh.syn
 # setup: printf '#!/bin/sh\ncat <<EOF >out\nif x\nEOF\nif y\n' > doc.sh
 # edit: doc.sh
 # Grammar variables (P . x, *x) carried in the state: a here-document is

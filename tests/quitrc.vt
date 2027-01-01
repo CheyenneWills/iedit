@@ -1,5 +1,5 @@
 # vt: -r 8 -c 60
-# covers: cmd/iedit/core.go cmd/iedit/iedit.go
+# covers: internal/commands/aid.go cmd/iedit/iedit.go
 # setup: echo two > b.txt
 # edit: sample.txt b.txt
 # QUIT n (and QQUIT n): n is the editor's exit status if the file is

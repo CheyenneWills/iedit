@@ -1,7 +1,7 @@
 # vt: -r 10 -c 60
 # setup: mkdir -m 700 run && printf 'one\ntwo is here\nthree\n' > g.txt && printf 'commit message\n' > h.txt
 # env: XDG_RUNTIME_DIR=$PWD/run
-# covers: cmd/iedit/remote.go cmd/iedit/drop.go cmd/iedit/iedit.go
+# covers: internal/remote/remote.go internal/screen/drop.go cmd/iedit/iedit.go
 # Iedit --remote sends files to the editor running (this
 # one): g.txt opened at line 2, column 3; with --wait, iedit --remote
 # returns only when the file has left the ring (QUIT), as git wants of

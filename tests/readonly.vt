@@ -1,7 +1,7 @@
 # vt: -r 12 -c 60
 # setup: printf 'one\ntwo\n' > g.txt
 # iedit: -noprof -readonly
-# covers: cmd/iedit/readonly.go cmd/iedit/edit.go cmd/iedit/iedit.go
+# covers: internal/editor/readonly.go internal/editor/edit.go cmd/iedit/iedit.go
 # Iedit -readonly: the ID line says R/O; the cursor goes into
 # the text, but what is typed there is refused at the next attention
 # (the line as it was, Alt=0), and so is a prefix D; IEDIT g.txt

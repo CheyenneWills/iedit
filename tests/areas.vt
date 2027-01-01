@@ -1,7 +1,7 @@
 # vt: -r 14 -c 60
 # files: numbers.txt
 # edit: numbers.txt
-# covers: cmd/iedit/screen.go cmd/iedit/layout.go
+# covers: internal/screen/screen.go internal/screen/layout.go
 # Tab / Shift-Tab jump between the command line, the text of the current
 # line and its prefix area; moving off an edge of the file area scrolls
 #; a change typed before scrolling is kept.  (SET KEY BTAB

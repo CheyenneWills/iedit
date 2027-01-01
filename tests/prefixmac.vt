@@ -1,5 +1,5 @@
 # vt: -r 16 -c 60
-# covers: cmd/iedit/prefix.go cmd/iedit/macro.go cmd/iedit/query.go cmd/iedit/cmds.go
+# covers: internal/commands/prefix.go internal/macro/macro.go internal/commands/query.go internal/commands/cmds.go
 # Prefix macros (tests/macros u, l, t.iedit), each
 # typed in a line's prefix area (CURSOR FILE n 1 puts the cursor on the
 # line's text; Shift-Tab goes back to its prefix area).  U2 runs u.iedit

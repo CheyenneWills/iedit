@@ -1,7 +1,7 @@
 # vt: -r 16 -c 64
 # files: lspedit.fake other.fake
 # edit: lspedit.fake
-# covers: cmd/iedit/lsp.go cmd/iedit/screen.go cmd/iedit/cmds.go tests/fakelsp.py
+# covers: internal/lsp/lsp.go internal/screen/screen.go internal/commands/cmds.go tests/fakelsp.py
 # The language server's changes.  COMPLETE from Ctrl-Space
 # with the cursor after "alp": a pick list of what matches, narrowed by
 # typing; the choice replaces the word (its extra edit adds a line at the

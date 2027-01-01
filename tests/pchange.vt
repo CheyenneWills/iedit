@@ -1,5 +1,5 @@
 # vt: -r 16 -c 60 -a
-# covers: macros/pgrep.iedit macros/pchange.iedit macros/prchange.iedit macros/iegrep.py macros/ieproject.py cmd/iedit/showmatch.go
+# covers: macros/pgrep.iedit macros/pchange.iedit macros/prchange.iedit macros/iegrep.py macros/ieproject.py internal/syntax/showmatch.go
 # setup: printf 'a\nold one\nb\nc\nd\nkeep old\ne\n' > a.txt && printf 'x\nold two\n' > b.txt && printf 'state/\n' > .gitignore && git init -q -b main . && git add a.txt b.txt .gitignore && git -c user.name=T -c user.email=t@t commit -qm one
 # edit: a.txt
 # PGREP -C 1 lists each line found with a line of context

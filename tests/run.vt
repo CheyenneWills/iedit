@@ -1,5 +1,5 @@
 # vt: -r 12 -c 64
-# covers: cmd/iedit/output.go cmd/iedit/cmds.go macros/run.iedit
+# covers: internal/screen/output.go internal/commands/cmds.go macros/run.iedit
 # RUN (macros/run.iedit) runs a shell command with SHELL -TERMINAL: what
 # it writes, standard error too, comes in a read-only file kept in
 # memory called !command, the return code on the row at its bottom; run

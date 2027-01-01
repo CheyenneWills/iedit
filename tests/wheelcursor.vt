@@ -1,7 +1,7 @@
 # vt: -r 16 -c 40
 # setup: seq 1 40 | sed 's/^/line /' > w.txt
 # edit: w.txt
-# covers: cmd/iedit/core.go cmd/iedit/layout.go
+# covers: internal/commands/aid.go internal/screen/layout.go
 # The wheel scrolls three lines; the cursor stays on its line as it
 # moves, and once that line is off the screen stays on the top (or
 # bottom) row of the file area.  SET KEY A-UP COMMAND ? brings back the

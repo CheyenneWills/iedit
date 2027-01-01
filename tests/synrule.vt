@@ -1,5 +1,5 @@
 # vt: -r 14 -c 70
-# covers: cmd/iedit/synquery.go cmd/iedit/syntax.go cmd/iedit/query.go
+# covers: internal/syntax/synquery.go internal/syntax/syntax.go internal/commands/query.go
 # setup: printf 'int main(void)\n{\n    return 0; /* done */\n}\n' > q.c
 # edit: q.c
 # QUERY SYNRULE says what colors a place, and why: the

@@ -1,5 +1,5 @@
 # vt: -r 10 -c 60
-# covers: cmd/iedit/core.go cmd/iedit/cmds.go cmd/iedit/colcmds.go
+# covers: internal/commands/aid.go internal/commands/cmds.go internal/commands/colcmds.go
 # setup: seq 1 20 > n.txt
 # edit: n.txt
 # Commands that take no operands refuse them, as XEDIT's do: TOP

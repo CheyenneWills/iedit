@@ -1,7 +1,7 @@
 # vt: -r 10 -c 60
 # setup: mkdir a b && echo one > a/f.txt && echo two > b/g.txt
 # edit: a/f.txt
-# covers: cmd/iedit/curdir.go
+# covers: internal/commands/files.go
 # SET CURDIR: the editor's directory changes, the file stays where it is
 # and its name (the ID line) is shown from the new directory; names typed
 # after it (GET) are taken from there; - goes back; a directory that is
